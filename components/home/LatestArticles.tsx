@@ -27,7 +27,7 @@ export async function LatestArticles({ locale, collection = "articles" }: { loca
         >
             <ArticleFeed items={items} locale={locale} headingLevel="h3" collection={config.id} />
             <Link href={config.href as LogicalHref} className="latest-articles__all">
-                {t("viewAll")} →
+                {t("viewAll")} {"->"}
             </Link>
         </Section>
     );

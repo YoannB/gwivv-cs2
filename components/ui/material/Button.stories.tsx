@@ -17,7 +17,7 @@ export const Primary: Story = {
     args: { variant: "primary", children: "Primary button" },
 };
 export const Loading: Story = {
-    args: { variant: "primary", loading: true, children: "Sending…" },
+    args: { variant: "primary", loading: true, children: "Sending..." },
 };
 export const Disabled: Story = {
     args: { variant: "secondary", disabled: true, children: "Secondary" },
@@ -83,7 +83,7 @@ export const External: Story = {
     },
 };
 export const Busy: Story = {
-    args: { variant: "primary", busy: true, children: "Saving…" },
+    args: { variant: "primary", busy: true, children: "Saving..." },
     parameters: {
         docs: {
             description: {
@@ -93,5 +93,5 @@ export const Busy: Story = {
     },
 };
 export const BusySecondary: Story = {
-    args: { variant: "secondary", busy: true, children: "Checking…" },
+    args: { variant: "secondary", busy: true, children: "Checking..." },
 };

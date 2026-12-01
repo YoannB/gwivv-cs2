@@ -27,7 +27,7 @@ export async function RangeTeaser({ locale }: { locale: string }) {
                 {RANGE_ENABLED ? (
                     <Link href="/range" className="range-teaser__cta">
                         {label}
-                        <span aria-hidden="true">→</span>
+                        <span aria-hidden="true">{"->"}</span>
                     </Link>
                 ) : (
                     <button type="button" className="range-teaser__cta range-teaser__cta--soon" disabled>

@@ -38,7 +38,7 @@ export async function Highlights({ locale }: { locale: string }) {
                             <p className="clips__sub highlights__sub">
                                 <BrandIcon id="youtube" size={14} />
                                 <time dateTime={isoDuration(video.seconds)}>{clock(video.seconds)}</time>
-                                {" · "}
+                                {" | "}
                                 <a
                                     href={`https://www.youtube.com/watch?v=${video.id}`}
                                     target="_blank"

@@ -32,9 +32,9 @@
         "aim": "Aim",
         "winrate": "Percentuale di vittorie",
         "matches": "Partite",
-        "faceitValue": "Livello {level} · {elo} ELO",
+        "faceitValue": "Livello {level} | {elo} ELO",
         "faceitAsOf": "Al {date}",
-        "loading": "Caricamento delle statistiche…",
+        "loading": "Caricamento delle statistiche...",
         "unavailable": "Statistiche non disponibili al momento.",
         "fetchedAt": "Lette su Leetify il {time}",
         "credit": "Data Provided by Leetify",
@@ -49,14 +49,14 @@
         "inProgress": "In corso",
         "matches": "Partite",
         "winrate": "Vittorie",
-        "premier": "Premier (min – max)",
+        "premier": "Premier (min - max)",
         "faceit": "Livello FACEIT",
         "unrated": "Non classificato",
         "asOf": "Da Leetify il {date}",
         "source": "Storico dei gradi su Leetify",
         "kd": "K/D",
-        "range": "{min} – {max}",
-        "levels": "{min} → {max}"
+        "range": "{min} - {max}",
+        "levels": "{min} -> {max}"
     },
     "highlights": {
         "title": "Highlights",
@@ -91,7 +91,7 @@
         "soon": "Prossimamente"
     },
     "range": {
-        "metaTitle": "Sage Range — allenamento di decisione e precisione",
+        "metaTitle": "Sage Range - allenamento di decisione e precisione",
         "metaDescription": "Un poligono originale nel browser: individua il bersaglio giusto, aspetta, poi colpisci. Tempo di reazione, time to damage e precisione alla testa, contro la top 10 mondiale.",
         "game": {
             "title": "Sage Range",
@@ -122,7 +122,7 @@
             "bestNone": "Ancora nessun punteggio",
             "boardTitle": "Top 10 mondiale",
             "boardEmpty": "Ancora nessun record. Sii il primo.",
-            "boardLoading": "Caricamento della classifica…",
+            "boardLoading": "Caricamento della classifica...",
             "boardUnavailable": "La classifica non è disponibile al momento.",
             "hudScore": "Punti",
             "hudTime": "Tempo",
@@ -160,7 +160,7 @@
             "shareText": "Ho fatto {score} su Sage Range ({difficulty}). Riesci a battermi?",
             "submitTitle": "Sei nella top 10 mondiale",
             "submit": "Salva il punteggio",
-            "submitting": "Verifica della sessione…",
+            "submitting": "Verifica della sessione...",
             "submitted": "Posizione n. {rank}",
             "submitError": "Impossibile salvare il punteggio. Riprova tra un attimo.",
             "mobileTitle": "Pensato per il mouse",
@@ -174,9 +174,9 @@
             "backToRange": "Torna al poligono",
             "sharedInvalid": "Questo link non contiene una sessione valida (forse è troncato o creato con regole precedenti).",
             "profileLabel": "Link del tuo profilo Steam",
-            "profilePlaceholder": "https://steamcommunity.com/id/…",
+            "profilePlaceholder": "https://steamcommunity.com/id/...",
             "profileHint": "Il tuo nome e il tuo avatar Steam compaiono in classifica, con un link al tuo profilo.",
-            "profileInvalid": "Non è un link di profilo Steam leggibile (steamcommunity.com/id/… o /profiles/…).",
+            "profileInvalid": "Non è un link di profilo Steam leggibile (steamcommunity.com/id/... o /profiles/...).",
             "nameBlocked": "Questo nome Steam non è ammesso in classifica.",
             "steamUnavailable": "Steam non ha risposto per confermare il tuo profilo. Il tuo miglior punteggio resta salvato su questo dispositivo: invialo più tardi dalla schermata iniziale del gioco.",
             "difficultyLocked": "Fai un punteggio in {level} per sbloccare il livello successivo.",
@@ -256,9 +256,9 @@
         "problemsEmpty": "Nessun problema rilevato.",
         "terminalLines": [
             "npm run demo",
-            "Lettura della configurazione…",
-            "Preparazione delle 6 lingue…",
-            "Generazione delle pagine statiche…",
+            "Lettura della configurazione...",
+            "Preparazione delle 6 lingue...",
+            "Generazione delle pagine statiche...",
             "Fatto: sequenza simulata, nessuna chiamata all'IA."
         ]
     },
@@ -335,7 +335,7 @@
         "successPrefix": "Risposta dell'IA: "
     },
     "common": {
-        "loading": "Caricamento…",
+        "loading": "Caricamento...",
         "close": "Chiudi",
         "newTab": "(nuova scheda)"
     },
@@ -351,7 +351,7 @@
                 {
                     "heading": "Editore del sito",
                     "body": [
-                        "Il presente sito web è edito da {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} – Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}. Impresa individuale senza capitale sociale; attività dichiarata il {declaredDate}.",
+                        "Il presente sito web è edito da {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} - Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}. Impresa individuale senza capitale sociale; attività dichiarata il {declaredDate}.",
                         "Direttore della pubblicazione: {publicationDirector}. Contatto: {contactEmail}."
                     ]
                 },
@@ -406,7 +406,7 @@
                 {
                     "heading": "Titolare del trattamento",
                     "body": [
-                        "Il titolare del trattamento è {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} – Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}.",
+                        "Il titolare del trattamento è {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} - Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}.",
                         "Contatto: {contactEmail}. Per qualsiasi questione relativa alla protezione dei dati, puoi utilizzare questo indirizzo e-mail."
                     ]
                 },
@@ -566,7 +566,7 @@
                             "when": ["consent"]
                         },
                         {
-                            "text": "Finché non presti il tuo accordo, vengono depositati solo i cookie strettamente necessari. La tua scelta è ricordata e può essere modificata in qualsiasi momento tramite il link “Cookie” nel footer.",
+                            "text": "Finché non presti il tuo accordo, vengono depositati solo i cookie strettamente necessari. La tua scelta è ricordata e può essere modificata in qualsiasi momento tramite il link \"Cookie\" nel footer.",
                             "when": ["consent"]
                         }
                     ]
@@ -588,7 +588,7 @@
                     "heading": "Le tue scelte",
                     "body": [
                         {
-                            "text": "Puoi accettare o rifiutare i cookie non essenziali in qualsiasi momento tramite il banner o la pagina “Cookie”.",
+                            "text": "Puoi accettare o rifiutare i cookie non essenziali in qualsiasi momento tramite il banner o la pagina \"Cookie\".",
                             "when": ["consent"]
                         },
                         "Puoi anche configurare il tuo browser per bloccare o eliminare i cookie; alcune funzionalità del sito potrebbero quindi non funzionare correttamente."
@@ -619,7 +619,7 @@
     },
     "meta": {
         "home": {
-            "title": "GWIVV CS2 — Giocatore di Counter-Strike 2",
+            "title": "GWIVV CS2 - Giocatore di Counter-Strike 2",
             "description": "GWIVV, giocatore di Counter-Strike 2: profilo, statistiche, highlights, loadout e il minigioco Sage Range."
         }
     },
@@ -634,6 +634,6 @@
         "policy": "Informativa sulla privacy di Disqus",
         "show": "Mostra i commenti",
         "always": "Mostra sempre i commenti",
-        "loading": "Caricamento dei commenti…"
+        "loading": "Caricamento dei commenti..."
     }
 }

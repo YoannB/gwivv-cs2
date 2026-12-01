@@ -69,7 +69,7 @@ export function Board({
                     </span>
                     <span className="sr-board__meta">
                         {formatPercent(e.headshotRate, locale)} HS
-                        {e.timeToDamageMs === null ? "" : ` · ${formatNumber(e.timeToDamageMs, locale)} ms`}
+                        {e.timeToDamageMs === null ? "" : ` | ${formatNumber(e.timeToDamageMs, locale)} ms`}
                     </span>
                     <span className="sr-board__score">{formatNumber(e.score, locale)}</span>
                 </li>

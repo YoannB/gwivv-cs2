@@ -146,7 +146,7 @@ export function StartScreen({
                 {leaderboard ? (
                     <section className="sr-panel">
                         <h2 className="sr-heading">
-                            {labels.boardTitle} · {labels.difficulty[difficulty]}
+                            {labels.boardTitle} | {labels.difficulty[difficulty]}
                         </h2>
                         <Board
                             entries={boards === undefined || boards === null ? boards : boards[difficulty]}
@@ -235,7 +235,7 @@ export function ResultsScreen({
     returnLink: ReactNode;
 }) {
     const armed = useArmed();
-    const ms = (v: number | null) => (v === null ? "—" : fill(labels.ms, { value: formatNumber(v, locale) }));
+    const ms = (v: number | null) => (v === null ? "-" : fill(labels.ms, { value: formatNumber(v, locale) }));
     const own = mode.kind === "own";
     const best = Math.max(saved ? bestScore(saved, summary.difficulty) : 0, own ? summary.score : 0);
     const shareText = fill(labels.shareText, {
@@ -249,7 +249,7 @@ export function ResultsScreen({
         <div className="sr-screen sr-results">
             <header className="sr-results__head">
                 <p className="sr-eyebrow">
-                    {labels.title} · {labels.difficulty[summary.difficulty]}
+                    {labels.title} | {labels.difficulty[summary.difficulty]}
                 </p>
                 <h1 className="sr-heading sr-heading--xl">{own ? labels.resultsTitle : labels.sharedTitle}</h1>
                 {mode.kind === "shared" ? (
@@ -268,7 +268,7 @@ export function ResultsScreen({
                         {formatNumber(summary.score, locale)}
                     </p>
                     <p className="sr-muted">
-                        {fill(labels.bonus, { value: formatNumber(summary.bonus, locale) })} · {labels.bestTitle}{" "}
+                        {fill(labels.bonus, { value: formatNumber(summary.bonus, locale) })} | {labels.bestTitle}{" "}
                         {best > 0 ? formatNumber(best, locale) : labels.bestNone}
                     </p>
                     {own && mode.newBest ? <p className="sr-badge">{labels.newBest}</p> : null}
@@ -289,8 +289,8 @@ export function ResultsScreen({
                 <Stat label={labels.statBestStreak} value={`×${summary.bestStreak}`} />
             </div>
             <p className="sr-errors">
-                {labels.statDecoys} {summary.decoyHits} · {labels.statEarly} {summary.early} · {labels.statEscaped}{" "}
-                {summary.escaped} · {labels.statWasted} {summary.wasted}
+                {labels.statDecoys} {summary.decoyHits} | {labels.statEarly} {summary.early} | {labels.statEscaped}{" "}
+                {summary.escaped} | {labels.statWasted} {summary.wasted}
             </p>
 
             {eligible && own && leaderboard ? (

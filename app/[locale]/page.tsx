@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 // Localized title/description + canonical/hreflang for the home (the root layout only holds
-// the site-wide defaults). `absolute` keeps the title free of the "%s · SITE_NAME" template.
+// the site-wide defaults). `absolute` keeps the title free of the "%s | SITE_NAME" template.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
     if (!hasLocale(routing.locales, locale)) notFound();

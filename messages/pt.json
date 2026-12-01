@@ -32,9 +32,9 @@
         "aim": "Aim",
         "winrate": "Taxa de vitórias",
         "matches": "Partidas",
-        "faceitValue": "Nível {level} · {elo} ELO",
+        "faceitValue": "Nível {level} | {elo} ELO",
         "faceitAsOf": "Em {date}",
-        "loading": "A carregar as estatísticas…",
+        "loading": "A carregar as estatísticas...",
         "unavailable": "Estatísticas indisponíveis de momento.",
         "fetchedAt": "Lidas no Leetify em {time}",
         "credit": "Data Provided by Leetify",
@@ -49,14 +49,14 @@
         "inProgress": "Em curso",
         "matches": "Partidas",
         "winrate": "Vitórias",
-        "premier": "Premier (mín. – máx.)",
+        "premier": "Premier (mín. - máx.)",
         "faceit": "Nível FACEIT",
         "unrated": "Sem classificação",
         "asOf": "Dados do Leetify de {date}",
         "source": "Histórico de patentes no Leetify",
         "kd": "K/D",
-        "range": "{min} – {max}",
-        "levels": "{min} → {max}"
+        "range": "{min} - {max}",
+        "levels": "{min} -> {max}"
     },
     "highlights": {
         "title": "Highlights",
@@ -91,7 +91,7 @@
         "soon": "Em breve"
     },
     "range": {
-        "metaTitle": "Sage Range — treino de decisão e precisão",
+        "metaTitle": "Sage Range - treino de decisão e precisão",
         "metaDescription": "Um estande de tiro original no navegador: identifique o alvo certo, espere e acerte. Tempo de reação, time to damage e precisão na cabeça, contra o top 10 mundial.",
         "game": {
             "title": "Sage Range",
@@ -122,7 +122,7 @@
             "bestNone": "Ainda sem pontuação",
             "boardTitle": "Top 10 mundial",
             "boardEmpty": "Ainda sem recorde. Seja o primeiro.",
-            "boardLoading": "Carregando a classificação…",
+            "boardLoading": "Carregando a classificação...",
             "boardUnavailable": "A classificação está indisponível no momento.",
             "hudScore": "Pontos",
             "hudTime": "Tempo",
@@ -160,7 +160,7 @@
             "shareText": "Fiz {score} no Sage Range ({difficulty}). Consegue superar?",
             "submitTitle": "Você entrou no top 10 mundial",
             "submit": "Salvar minha pontuação",
-            "submitting": "Verificando a sessão…",
+            "submitting": "Verificando a sessão...",
             "submitted": "Posição n.º {rank}",
             "submitError": "Não foi possível salvar a pontuação. Tente de novo em instantes.",
             "mobileTitle": "Feito para o mouse",
@@ -174,9 +174,9 @@
             "backToRange": "Voltar ao estande",
             "sharedInvalid": "Este link não contém uma sessão válida (pode estar cortado ou vir de regras antigas).",
             "profileLabel": "Link do seu perfil Steam",
-            "profilePlaceholder": "https://steamcommunity.com/id/…",
+            "profilePlaceholder": "https://steamcommunity.com/id/...",
             "profileHint": "Seu nome e seu avatar Steam aparecem na classificação, com um link para o seu perfil.",
-            "profileInvalid": "Este não é um link de perfil Steam legível (steamcommunity.com/id/… ou /profiles/…).",
+            "profileInvalid": "Este não é um link de perfil Steam legível (steamcommunity.com/id/... ou /profiles/...).",
             "nameBlocked": "Este nome Steam não é permitido na classificação.",
             "steamUnavailable": "A Steam não respondeu para confirmar seu perfil. Sua melhor pontuação fica salva neste dispositivo: envie-a mais tarde pela tela inicial do jogo.",
             "difficultyLocked": "Faça uma pontuação em {level} para desbloquear o próximo nível.",
@@ -256,9 +256,9 @@
         "problemsEmpty": "Nenhum problema detetado.",
         "terminalLines": [
             "npm run demo",
-            "A ler a configuração…",
-            "A preparar os 6 idiomas…",
-            "A gerar as páginas estáticas…",
+            "A ler a configuração...",
+            "A preparar os 6 idiomas...",
+            "A gerar as páginas estáticas...",
             "Concluído: sequência simulada, sem chamada à IA."
         ]
     },
@@ -335,7 +335,7 @@
         "successPrefix": "Resposta da IA: "
     },
     "common": {
-        "loading": "Carregamento…",
+        "loading": "Carregamento...",
         "close": "Fechar",
         "newTab": "(novo separador)"
     },
@@ -351,7 +351,7 @@
                 {
                     "heading": "Editor do site",
                     "body": [
-                        "O presente website é editado por {editorName}, empresário individual que exerce atividade sob a insígnia {tradeName}, registado sob o número SIREN {siren} (código APE {apeCode} – Programação informática), inscrito no registo nacional das empresas, com sede situada em {address}. Empresa individual sem capital social; atividade declarada em {declaredDate}.",
+                        "O presente website é editado por {editorName}, empresário individual que exerce atividade sob a insígnia {tradeName}, registado sob o número SIREN {siren} (código APE {apeCode} - Programação informática), inscrito no registo nacional das empresas, com sede situada em {address}. Empresa individual sem capital social; atividade declarada em {declaredDate}.",
                         "Diretor da publicação: {publicationDirector}. Contacto: {contactEmail}."
                     ]
                 },
@@ -406,7 +406,7 @@
                 {
                     "heading": "Responsável pelo tratamento",
                     "body": [
-                        "O responsável pelo tratamento é {editorName}, empresário individual que exerce atividade sob a insígnia {tradeName}, registado sob o número SIREN {siren} (código APE {apeCode} – Programação informática), inscrito no registo nacional das empresas, com sede situada em {address}.",
+                        "O responsável pelo tratamento é {editorName}, empresário individual que exerce atividade sob a insígnia {tradeName}, registado sob o número SIREN {siren} (código APE {apeCode} - Programação informática), inscrito no registo nacional das empresas, com sede situada em {address}.",
                         "Contacto: {contactEmail}. Para qualquer questão relativa à proteção de dados, pode utilizar este endereço de e-mail."
                     ]
                 },
@@ -566,7 +566,7 @@
                             "when": ["consent"]
                         },
                         {
-                            "text": "Até dar o seu acordo, apenas são depositados cookies estritamente necessários. A sua escolha é recordada e pode ser alterada a qualquer momento através da ligação “Cookies” no rodapé.",
+                            "text": "Até dar o seu acordo, apenas são depositados cookies estritamente necessários. A sua escolha é recordada e pode ser alterada a qualquer momento através da ligação \"Cookies\" no rodapé.",
                             "when": ["consent"]
                         }
                     ]
@@ -588,7 +588,7 @@
                     "heading": "As suas escolhas",
                     "body": [
                         {
-                            "text": "Pode aceitar ou recusar cookies não essenciais a qualquer momento através do banner ou da página “Cookies”.",
+                            "text": "Pode aceitar ou recusar cookies não essenciais a qualquer momento através do banner ou da página \"Cookies\".",
                             "when": ["consent"]
                         },
                         "Pode também configurar o seu browser para bloquear ou eliminar cookies; algumas funcionalidades do site poderão então não funcionar corretamente."
@@ -619,7 +619,7 @@
     },
     "meta": {
         "home": {
-            "title": "GWIVV CS2 — Jogador de Counter-Strike 2",
+            "title": "GWIVV CS2 - Jogador de Counter-Strike 2",
             "description": "GWIVV, jogador de Counter-Strike 2: perfil, estatísticas, highlights, loadout e o minijogo Sage Range."
         }
     },
@@ -634,6 +634,6 @@
         "policy": "Política de privacidade do Disqus",
         "show": "Mostrar os comentários",
         "always": "Mostrar sempre os comentários",
-        "loading": "A carregar os comentários…"
+        "loading": "A carregar os comentários..."
     }
 }

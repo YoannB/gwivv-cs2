@@ -7,7 +7,7 @@ import type { AppTerminalLine } from "./types";
 
 const LINES: AppTerminalLine[] = [
     { id: "1", kind: "command", text: "npm run generate-site" },
-    { id: "2", text: "Initializing the project…" },
+    { id: "2", text: "Initializing the project..." },
     { id: "3", kind: "success", text: "Creating the components" },
     { id: "4", kind: "success", text: "SEO optimization (meta, sitemap, robots.txt)" },
     { id: "5", kind: "success", text: "Site is live!" },

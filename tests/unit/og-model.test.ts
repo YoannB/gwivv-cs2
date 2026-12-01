@@ -93,16 +93,16 @@ describe("truncate", () => {
 
     it("cuts on a word boundary with an ellipsis, within the limit", () => {
         const out = truncate("Informations relatives à l'éditeur, à l'hébergeur", 30);
-        expect(out).toBe("Informations relatives à…");
+        expect(out).toBe("Informations relatives à...");
         expect(out.length).toBeLessThanOrEqual(30);
     });
 
     it("drops trailing punctuation before the ellipsis", () => {
-        expect(truncate("Mentions légales, et plus encore", 20)).toBe("Mentions légales…");
+        expect(truncate("Mentions légales, et plus encore", 20)).toBe("Mentions légales...");
     });
 
     it("cuts inside a word when the last space is too early", () => {
-        expect(truncate("a Supercalifragilisticexpialidocious", 12)).toBe("a Supercali…");
+        expect(truncate("a Supercalifragilisticexpialidocious", 12)).toBe("a Superca...");
     });
 });
 

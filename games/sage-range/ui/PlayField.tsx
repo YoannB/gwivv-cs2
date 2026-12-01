@@ -281,7 +281,7 @@ export function PlayField({
                 <HudItem label={labels.hudTime} value={hud.clock} />
                 <HudItem
                     label={labels.hudAccuracy}
-                    value={hud.accuracy === null ? "—" : formatPercent(hud.accuracy, locale)}
+                    value={hud.accuracy === null ? "-" : formatPercent(hud.accuracy, locale)}
                 />
                 <HudItem label={labels.hudStreak} value={`×${hud.streak}`} />
                 <span className={hud.penalty ? "sr-hud__penalty is-on" : "sr-hud__penalty"}>{labels.hudPenalty}</span>

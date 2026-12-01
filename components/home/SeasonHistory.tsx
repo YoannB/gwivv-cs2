@@ -117,7 +117,7 @@ export async function SeasonHistory({ locale }: { locale: string }) {
                                 {s.faceit ? (
                                     t("levels", { min: s.faceit.min, max: s.faceit.max })
                                 ) : (
-                                    <span className="seasons__none">—</span>
+                                    <span className="seasons__none">-</span>
                                 )}
                             </td>
                         </tr>
@@ -126,7 +126,7 @@ export async function SeasonHistory({ locale }: { locale: string }) {
             </table>
             <p className="seasons__source">
                 {t("asOf", { date: asOf })}
-                {" · "}
+                {" | "}
                 <a
                     href={`https://leetify.com/app/profile/${STEAM64_ID}/ranks`}
                     target="_blank"

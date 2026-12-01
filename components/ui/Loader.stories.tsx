@@ -14,7 +14,7 @@ import { Loader, SplashLoader } from "./Loader";
  * (TS2604/2786, "Story: {}").
  */
 const fallbackMessages = {
-    common: { loading: "Loading…" },
+    common: { loading: "Loading..." },
 } as unknown as ComponentProps<typeof NextIntlClientProvider>["messages"];
 
 const withTranslations = (Story: ComponentType) => (

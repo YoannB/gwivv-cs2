@@ -64,10 +64,10 @@ export const entryLogicalPath = (itemHref: string, slug: string): string => item
 export function truncate(text: string, max: number): string {
     const clean = text.replace(/\s+/g, " ").trim();
     if (clean.length <= max) return clean;
-    const cut = clean.slice(0, max - 1);
+    const cut = clean.slice(0, max - 3);
     const space = cut.lastIndexOf(" ");
     const head = space > max / 2 ? cut.slice(0, space) : cut;
-    return `${head.replace(/[\s,.;:!?—–-]+$/, "")}…`;
+    return `${head.replace(/[\s,.;:!?—–-]+$/, "")}...`;
 }
 
 /** Title font size (px) by length: short titles big, long ones smaller so 3 lines always fit. */

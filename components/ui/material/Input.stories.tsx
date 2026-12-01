@@ -163,7 +163,7 @@ export const Search: Story = {
     args: {
         label: "Search",
         type: "search",
-        placeholder: "Search for an article…",
+        placeholder: "Search for an article...",
     },
 };
 export const FormAttributes: Story = {
@@ -183,7 +183,7 @@ export const Types: Story = {
             <LabeledInput id="input-email" label="Email" type="email" value="user@example.com" />
             <LabeledInput id="input-password" label="Password" type="password" value="secret" />
             <LabeledInput id="input-number" label="Number" type="number" value="42" />
-            <LabeledInput id="input-search" label="Search" type="search" placeholder="Search…" value="" />
+            <LabeledInput id="input-search" label="Search" type="search" placeholder="Search..." value="" />
             <LabeledInput id="input-tel" label="Phone" type="tel" value="+33123456789" />
             <LabeledInput id="input-url" label="URL" type="url" value="https://example.com" />
         </div>
