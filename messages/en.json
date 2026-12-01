@@ -32,9 +32,9 @@
         "aim": "Aim",
         "winrate": "Win rate",
         "matches": "Matches",
-        "faceitValue": "Level {level} · {elo} ELO",
+        "faceitValue": "Level {level} | {elo} ELO",
         "faceitAsOf": "As of {date}",
-        "loading": "Loading the statistics…",
+        "loading": "Loading the statistics...",
         "unavailable": "Statistics are unavailable right now.",
         "fetchedAt": "Read from Leetify on {time}",
         "credit": "Data Provided by Leetify",
@@ -49,14 +49,14 @@
         "inProgress": "In progress",
         "matches": "Matches",
         "winrate": "Win rate",
-        "premier": "Premier (min – max)",
+        "premier": "Premier (min - max)",
         "faceit": "FACEIT level",
         "unrated": "Not rated",
         "asOf": "From Leetify on {date}",
         "source": "Rank history on Leetify",
         "kd": "K/D",
-        "range": "{min} – {max}",
-        "levels": "{min} → {max}"
+        "range": "{min} - {max}",
+        "levels": "{min} -> {max}"
     },
     "highlights": {
         "title": "Highlights",
@@ -91,7 +91,7 @@
         "soon": "Coming soon"
     },
     "range": {
-        "metaTitle": "Sage Range — decision and precision trainer",
+        "metaTitle": "Sage Range - decision and precision trainer",
         "metaDescription": "An original in-browser range: spot the right target, hold, then strike. Reaction time, time to damage and head precision, against the global top 10.",
         "game": {
             "title": "Sage Range",
@@ -122,7 +122,7 @@
             "bestNone": "No score yet",
             "boardTitle": "Global top 10",
             "boardEmpty": "No record yet. Be the first.",
-            "boardLoading": "Loading the leaderboard…",
+            "boardLoading": "Loading the leaderboard...",
             "boardUnavailable": "The leaderboard is unavailable right now.",
             "hudScore": "Score",
             "hudTime": "Time",
@@ -160,7 +160,7 @@
             "shareText": "I scored {score} on Sage Range ({difficulty}). Can you beat it?",
             "submitTitle": "You made the global top 10",
             "submit": "Save my score",
-            "submitting": "Verifying the session…",
+            "submitting": "Verifying the session...",
             "submitted": "Ranked #{rank}",
             "submitError": "The score could not be saved. Try again in a moment.",
             "mobileTitle": "Built for a mouse",
@@ -174,9 +174,9 @@
             "backToRange": "Back to the range",
             "sharedInvalid": "This link does not hold a valid session (it may be cut, or made under older rules).",
             "profileLabel": "Your Steam profile link",
-            "profilePlaceholder": "https://steamcommunity.com/id/…",
+            "profilePlaceholder": "https://steamcommunity.com/id/...",
             "profileHint": "Your Steam name and avatar appear on the board, linked to your profile.",
-            "profileInvalid": "This is not a Steam profile link we can read (steamcommunity.com/id/… or /profiles/…).",
+            "profileInvalid": "This is not a Steam profile link we can read (steamcommunity.com/id/... or /profiles/...).",
             "nameBlocked": "This Steam name is not allowed on the board.",
             "steamUnavailable": "Steam did not answer to confirm your profile. Your best score stays saved on this device: send it later from the game start screen.",
             "difficultyLocked": "Score on {level} to unlock the next level.",
@@ -234,7 +234,7 @@
         "bcSection": "Section",
         "bcPage": "Page",
         "langLabel": "Language selector",
-        "langCurrent": "{name} (auto‑detected)",
+        "langCurrent": "{name} (auto-detected)",
         "themeLabel": "Light / dark mode",
         "themeSub": "According to your system",
         "counterLabel": "Counter display",
@@ -256,9 +256,9 @@
         "problemsEmpty": "No problems detected.",
         "terminalLines": [
             "npm run demo",
-            "Reading the configuration…",
-            "Preparing the 6 locales…",
-            "Generating static pages…",
+            "Reading the configuration...",
+            "Preparing the 6 locales...",
+            "Generating static pages...",
             "Done: simulated sequence, no AI call."
         ]
     },
@@ -272,18 +272,18 @@
         "videoCaption": "Learn to build modern apps with Next.js 16",
         "articlesTitle": "Why choose {site}?",
         "why": [
-            "An ultra‑performant Next.js 16 foundation",
+            "An ultra-performant Next.js 16 foundation",
             "Optimized and multilingual SEO (6 languages)",
             "Reusable UI components (Material UI)",
             "Simple AI integration (OpenRouter)",
-            "One‑click deploy on Netlify"
+            "One-click deploy on Netlify"
         ],
         "ctaTitle": "Ready to start?",
         "ctaText": "Explore the components and test the AI now to see what you can build!",
         "ctaButton": "Test the AI",
         "a1": {
             "title": "Next.js 16: the complete tutorial (2026)",
-            "summary": "Learn how to build a full‑stack app with Next.js 16 in 13 concrete steps: App Router, RSC, Server Actions, Turbopack, PPR, Prisma, Auth.js and deployment.",
+            "summary": "Learn how to build a full-stack app with Next.js 16 in 13 concrete steps: App Router, RSC, Server Actions, Turbopack, PPR, Prisma, Auth.js and deployment.",
             "source": "YouTube",
             "duration": "12 min"
         },
@@ -295,7 +295,7 @@
         },
         "a3": {
             "title": "Next.js 16: Complete tutorial",
-            "summary": "A complete guide to master Next.js 16 and its 2026 features: stable 16.3.x, coordinated CVE security hardening, cache, images and EU‑sovereign hosting.",
+            "summary": "A complete guide to master Next.js 16 and its 2026 features: stable 16.3.x, coordinated CVE security hardening, cache, images and EU-sovereign hosting.",
             "source": "Tech Insider",
             "duration": "10 min"
         }
@@ -327,15 +327,16 @@
     "errors": {
         "rate": "Daily limit reached. Try again tomorrow.",
         "busy": "Too many requests in a short time. Try again in a minute.",
-        "timeout": "The AI is taking too long to respond (45s). Please retry.",
+        "timeout": "The AI is taking too long to respond (30s). Please retry.",
         "provider": "The AI provider is temporarily unavailable. Retry in a moment.",
         "invalid": "Invalid request.",
         "generic": "AI generation failed. Retry.",
         "empty": "The AI returned no text. Please retry.",
+        "unusable": "The AI reply could not be used. Please retry, this attempt was not counted.",
         "successPrefix": "AI reply: "
     },
     "common": {
-        "loading": "Loading…",
+        "loading": "Loading...",
         "close": "Close",
         "newTab": "(new tab)"
     },
@@ -351,7 +352,7 @@
                 {
                     "heading": "Site publisher",
                     "body": [
-                        "This website is published by {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} – Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}. Sole proprietorship without share capital; activity declared on {declaredDate}.",
+                        "This website is published by {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} - Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}. Sole proprietorship without share capital; activity declared on {declaredDate}.",
                         "Publication director: {publicationDirector}. Contact: {contactEmail}."
                     ]
                 },
@@ -406,7 +407,7 @@
                 {
                     "heading": "Data controller",
                     "body": [
-                        "The data controller is {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} – Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}.",
+                        "The data controller is {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} - Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}.",
                         "Contact: {contactEmail}. For any question regarding data protection, you may use this e-mail address."
                     ]
                 },
@@ -619,7 +620,7 @@
     },
     "meta": {
         "home": {
-            "title": "GWIVV CS2 — Counter-Strike 2 player",
+            "title": "GWIVV CS2 - Counter-Strike 2 player",
             "description": "GWIVV, Counter-Strike 2 player: profile, statistics, highlights, loadout and the Sage Range mini-game."
         }
     },
@@ -634,6 +635,6 @@
         "policy": "Disqus privacy policy",
         "show": "Show comments",
         "always": "Always show comments",
-        "loading": "Loading comments…"
+        "loading": "Loading comments..."
     }
 }

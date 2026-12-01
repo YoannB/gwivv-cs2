@@ -11,7 +11,7 @@ export default function RootNotFound() {
             <EmptyUniverse />
             <h1 className="not-found__code">404</h1>
             <Link href="/" className="latest-articles__all">
-                ← Home
+                {"<- Home"}
             </Link>
         </main>
     );

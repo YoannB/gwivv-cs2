@@ -83,7 +83,7 @@ export function PlayerStatsLive({
                 {leetifyCards.map(([label, value]) => (
                     <div key={label} className="stats__card">
                         <dt className="stats__label">{label}</dt>
-                        <dd className="stats__value">{value ?? "—"}</dd>
+                        <dd className="stats__value">{value ?? "-"}</dd>
                     </div>
                 ))}
             </dl>

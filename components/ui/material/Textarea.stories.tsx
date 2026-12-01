@@ -111,7 +111,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
     args: {
         label: "Comment",
-        placeholder: "Enter your feedback…",
+        placeholder: "Enter your feedback...",
         helperText: "You can use several lines.",
     },
 };
@@ -176,7 +176,7 @@ export const FormAttributes: Story = {
         id: "feedback-message",
         name: "message",
         label: "Your feedback",
-        placeholder: "Share your experience…",
+        placeholder: "Share your experience...",
         helperText: "These attributes ease integration into a form.",
     },
 };

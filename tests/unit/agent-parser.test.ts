@@ -26,6 +26,7 @@ describe("parseAgent — nominal path", () => {
             maxTokens: 200,
             timeoutMs: 25000,
             maxPromptChars: DEFAULT_MAX_PROMPT_CHARS,
+            output: { kind: "text", fields: [] },
             systemPrompt: "Salue dans la langue {locale}.",
         });
     });
@@ -83,6 +84,18 @@ describe("parseAgent — maxPromptChars (server bound on the prompt)", () => {
     });
     it("rejects a negative value", () => {
         expect(() => parseAgent("---\nid: x\nmaxPromptChars: -5\n---\nb")).toThrow(/must be > 0/);
+    });
+});
+
+describe("parseAgent — output contract (output / outputFields)", () => {
+    it("reads a JSON contract with required fields", () => {
+        expect(parseAgent("---\nid: x\noutput: json\noutputFields: corrected, notes\n---\nb").output).toEqual({
+            kind: "json",
+            fields: ["corrected", "notes"],
+        });
+    });
+    it("rejects an unknown output kind (authoring error, never a silent default)", () => {
+        expect(() => parseAgent("---\nid: x\noutput: xml\n---\nb")).toThrow(/"output"/);
     });
 });
 

@@ -28,7 +28,7 @@ export async function LatestClips({ locale }: { locale: string }) {
                             <h3 className="clips__title">{clip.title}</h3>
                             <p className="clips__sub">
                                 <time dateTime={clip.date}>{date.format(new Date(clip.date))}</time>
-                                {" · "}
+                                {" | "}
                                 <a
                                     href={`https://leetify.com/app/highlight/${clip.id}`}
                                     target="_blank"

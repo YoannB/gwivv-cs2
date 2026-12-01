@@ -1,5 +1,6 @@
 "use client";
 import { ApiError, postJson } from "@/lib/api";
+import { parseRemaining } from "@/lib/usage";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { useDailyLimiter } from "./use-daily-limiter";
@@ -15,17 +16,21 @@ import { useAiPending, useStore } from "./use-store";
 // the store's GLOBAL state, so any call in progress disables all AI buttons at once
 // (on purpose: a single AI call at a time in the app).
 //
-// CREDIT INVARIANT: postJson THROWS on !res.ok (502/504/429), so the catch branch
-// consumes nothing. increment() is AFTER the `await`, AFTER the `if (!reply)` guard AND
-// AFTER `onSuccess` accepted the reply: a credit is consumed ONLY on a genuinely useful reply
-// (non-empty text the app could use).
+// CREDIT INVARIANT: the SERVER decides what a call costs (it refunds an error, an empty reply
+// and a reply that broke the agent's output contract — `unusable`). When it sends
+// `quota.remaining`, the counter is ALIGNED on it (sync), on success and on error alike. Without
+// it (server quota not enforced, or an old server), the local fallback applies: postJson THROWS
+// on !res.ok, so the catch branch consumes nothing, and increment() runs only AFTER the `await`,
+// the `if (!reply)` guard AND `onSuccess` accepting the reply.
 //
 // CONSUMING THE REPLY: by default a useful reply is shown as a success toast (demo
 // behavior). Pass `onSuccess` to hand the trimmed reply to the app instead (fill an output
 // field, diff it, scroll to it): the success toast is then skipped, everything else (guard,
 // quota, error toasts) stays here. `onSuccess` may return `false` to REJECT an unusable reply
-// (e.g. an output contract the model broke): the hook then shows the generic error toast and
-// consumes no credit, exactly like an empty reply. Returning nothing (void) accepts it. Like
+// (an application-level rejection the server cannot see): the hook shows the generic error
+// toast and does not increment, BUT the server already counted that reply, so the synced counter
+// shows it as used. A FORMAT check belongs in the agent's output contract (`output: json`,
+// docs/ai-capabilities.md), where a broken reply is refunded. Returning nothing (void) accepts it. Like
 // `buildBody`, keep it a stable reference (module level or useCallback), otherwise `call`
 // changes on every render.
 export type AiCallCtx = { locale: string; input?: string };
@@ -39,7 +44,7 @@ export function useAiCall(
 ) {
     const store = useStore();
     const pending = useAiPending();
-    const { canCall, increment } = useDailyLimiter();
+    const { canCall, increment, sync } = useDailyLimiter();
     const locale = useLocale();
     const te = useTranslations("errors");
     const call = useCallback(
@@ -47,10 +52,20 @@ export function useAiCall(
             if (pending || !canCall) return; // block re-click / editing during the call
             store.setAiPending(true);
             try {
-                const { text } = await postJson<{ text: string }>(endpoint, buildBody({ locale, input }));
+                const { text, quota } = await postJson<{ text: string; quota?: unknown }>(
+                    endpoint,
+                    buildBody({ locale, input }),
+                );
+                const remaining = parseRemaining(quota);
+                // The server's count wins; the local increment is only the fallback.
+                const settle = (useful: boolean) => {
+                    if (remaining !== undefined) sync(remaining);
+                    else if (useful) increment();
+                };
                 const reply = (text ?? "").trim();
                 // Empty reply (silent free model): report it, and leave BEFORE the increment.
                 if (!reply) {
+                    settle(false);
                     store.pushToast({
                         severity: "error",
                         message: te("empty"),
@@ -60,6 +75,7 @@ export function useAiCall(
                 }
                 // Reply rejected by the app (unusable): report it, and leave BEFORE the increment.
                 if (onSuccess?.(reply) === false) {
+                    settle(false);
                     store.pushToast({
                         severity: "error",
                         message: te("generic"),
@@ -67,7 +83,7 @@ export function useAiCall(
                     });
                     return;
                 }
-                increment(); // exactly once, here, only on a useful reply.
+                settle(true); // exactly once, here: server count, or +1 on a useful reply.
                 if (!onSuccess)
                     store.pushToast({
                         severity: "success",
@@ -77,6 +93,7 @@ export function useAiCall(
             } catch (e) {
                 // Network / provider / timeout / rate error: postJson threw, increment() is never reached.
                 const code = e instanceof ApiError ? e.code : "generic";
+                if (e instanceof ApiError && e.remaining !== undefined) sync(e.remaining);
                 store.pushToast({
                     severity: "error",
                     message: te(code),
@@ -86,7 +103,7 @@ export function useAiCall(
                 store.setAiPending(false);
             }
         },
-        [pending, canCall, store, increment, locale, te, endpoint, buildBody, onSuccess],
+        [pending, canCall, store, increment, sync, locale, te, endpoint, buildBody, onSuccess],
     );
     return { call, pending, canCall };
 }

@@ -36,7 +36,8 @@ jobs:
             NEXT_PUBLIC_AI_DAILY_LIMIT: "3"
             # The AI layer is on only when the build sees a key (only a boolean is inlined).
             # Fake value: no spec reaches the provider (browser specs mock /api/*, the
-            # server-contract specs stop at validation).
+            # server-contract specs stop at validation or talk to the FAKE OpenRouter that
+            # playwright.config.ts starts and wires with OPENROUTER_BASE_URL).
             OPENROUTER_API_KEY: "ci-placeholder-never-sent"
             # A consent-requiring tracker must be configured for the cookie banner (and its
             # E2E) to exist; ads mirror the local .env.local used to write the specs.
@@ -46,6 +47,8 @@ jobs:
             NEXT_PUBLIC_DISQUS_SHORTNAME: "e2e-fake"
             # E2E runs `next start` (NODE_ENV=production) with no Netlify Blobs store: fail-open
             # lets the server-contract specs reach validation. CI ONLY, never in a deployment.
+            # Consequence: the server quota is NOT enforced here (no `quota` field in replies);
+            # the refund is proven by the quota unit tests and by the E2E under `next dev`.
             AI_QUOTA_FAIL_MODE: "open"
         steps:
             - uses: actions/checkout@v7

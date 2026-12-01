@@ -1,17 +1,22 @@
 "use client";
+import { parseRemaining } from "./usage";
+
 export class ApiError extends Error {
     constructor(
         public code: string,
         public status: number,
         message?: string,
+        /** Server credits left today (`quota.remaining`), when the server sent it. */
+        public remaining?: number,
     ) {
         super(message ?? code);
         this.name = "ApiError";
     }
 }
 
-// Client > server (25 s model + 4 s max quota): the server's "timeout" reply arrives before
-// the browser gives up. The whole stays below the ~30 s Netlify function limit.
+// Client > server: the handler answers within REQUEST_BUDGET_MS (25 s, lib/ai/output.ts) of its
+// start, leaving room for a cold start, so its reply arrives before the browser gives up. The
+// whole stays below the ~30 s Netlify function limit.
 const TIMEOUT_MS = 30_000;
 
 export async function postJson<T>(path: string, body: unknown, externalSignal?: AbortSignal): Promise<T> {
@@ -29,7 +34,12 @@ export async function postJson<T>(path: string, body: unknown, externalSignal?: 
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
             const err = (data as { error?: { code?: string; message?: string } }).error;
-            throw new ApiError(err?.code ?? "generic", res.status, err?.message);
+            throw new ApiError(
+                err?.code ?? "generic",
+                res.status,
+                err?.message,
+                parseRemaining((data as { quota?: unknown }).quota),
+            );
         }
         return data as T;
     } catch (e) {

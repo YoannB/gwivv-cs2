@@ -1,3 +1,5 @@
+import { parseOutputContract, type OutputContract } from "./output";
+
 export interface AgentDef {
     id: string;
     name: string;
@@ -7,6 +9,8 @@ export interface AgentDef {
     timeoutMs: number;
     /** Server bound on the user prompt length (characters, after trim). See composeRun. */
     maxPromptChars: number;
+    /** Output contract checked on the server (front matter `output` / `outputFields`). */
+    output: OutputContract;
     systemPrompt: string;
 }
 
@@ -65,6 +69,7 @@ export function parseAgent(raw: string): AgentDef {
         maxTokens: finiteOrThrow(meta.maxTokens, "maxTokens", DEFAULTS.maxTokens),
         timeoutMs: finiteOrThrow(meta.timeoutMs, "timeoutMs", DEFAULTS.timeoutMs),
         maxPromptChars: positiveOrThrow(meta.maxPromptChars, "maxPromptChars", DEFAULT_MAX_PROMPT_CHARS),
+        output: parseOutputContract(meta.output, meta.outputFields),
         systemPrompt: m[2].trim(),
     };
 }

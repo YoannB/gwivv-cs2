@@ -158,7 +158,7 @@ describe("reserve", () => {
         const { deps } = makeDeps();
         expect(await reserve(deps, CFG, "h1", NOON)).toEqual({
             ok: true,
-            ticket: { ipKey: IP_KEY, globalKey: G_KEY },
+            ticket: { ipKey: IP_KEY, globalKey: G_KEY, used: 1 },
         });
         expect(await read(deps.store, IP_KEY)).toEqual({
             day: 1,
@@ -249,7 +249,7 @@ describe("refund", () => {
     it("missing (purged) keys: no write", async () => {
         const store = flakyStore(0);
         const { deps } = makeDeps(store);
-        await refund(deps, { ipKey: IP_KEY, globalKey: G_KEY });
+        await refund(deps, { ipKey: IP_KEY, globalKey: G_KEY, used: 1 });
         expect(store.writes).toBe(0);
     });
 });

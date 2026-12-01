@@ -169,6 +169,16 @@ export function refundCount(n: number): number {
     return Math.max(0, n - 1);
 }
 
+/**
+ * Credits left today for the IP, as sent to the browser (`quota.remaining`) so its counter
+ * follows the server. `used` = the IP's count after its reservation; `refunded` = that
+ * reservation was given back (error, empty or unusable reply). Information only: the server
+ * still decides every call.
+ */
+export function remainingCredits(dailyLimit: number, used: number, refunded: boolean): number {
+    return Math.max(0, dailyLimit - used + (refunded ? 1 : 0));
+}
+
 /** CAS retry delay: exponential + jitter, bounded (rand ∈ [0, 1)). */
 export function casBackoffMs(attempt: number, rand: number): number {
     return Math.min(250, Math.round(10 * 2 ** attempt * (0.5 + rand)));

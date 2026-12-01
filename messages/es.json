@@ -32,9 +32,9 @@
         "aim": "Aim",
         "winrate": "Tasa de victorias",
         "matches": "Partidas",
-        "faceitValue": "Nivel {level} · {elo} ELO",
+        "faceitValue": "Nivel {level} | {elo} ELO",
         "faceitAsOf": "A {date}",
-        "loading": "Cargando las estadísticas…",
+        "loading": "Cargando las estadísticas...",
         "unavailable": "Las estadísticas no están disponibles en este momento.",
         "fetchedAt": "Leídas en Leetify el {time}",
         "credit": "Data Provided by Leetify",
@@ -49,14 +49,14 @@
         "inProgress": "En curso",
         "matches": "Partidas",
         "winrate": "Victorias",
-        "premier": "Premier (mín. – máx.)",
+        "premier": "Premier (mín. - máx.)",
         "faceit": "Nivel FACEIT",
         "unrated": "Sin clasificar",
         "asOf": "Datos de Leetify del {date}",
         "source": "Historial de rangos en Leetify",
         "kd": "K/D",
-        "range": "{min} – {max}",
-        "levels": "{min} → {max}"
+        "range": "{min} - {max}",
+        "levels": "{min} -> {max}"
     },
     "highlights": {
         "title": "Highlights",
@@ -91,7 +91,7 @@
         "soon": "Próximamente"
     },
     "range": {
-        "metaTitle": "Sage Range — entrenamiento de decisión y precisión",
+        "metaTitle": "Sage Range - entrenamiento de decisión y precisión",
         "metaDescription": "Una galería de tiro original en el navegador: detecta el blanco correcto, espera y golpea. Tiempo de reacción, time to damage y precisión a la cabeza, frente al top 10 mundial.",
         "game": {
             "title": "Sage Range",
@@ -122,7 +122,7 @@
             "bestNone": "Aún no hay puntuación",
             "boardTitle": "Top 10 mundial",
             "boardEmpty": "Aún no hay récords. Sé el primero.",
-            "boardLoading": "Cargando la clasificación…",
+            "boardLoading": "Cargando la clasificación...",
             "boardUnavailable": "La clasificación no está disponible ahora mismo.",
             "hudScore": "Puntos",
             "hudTime": "Tiempo",
@@ -160,7 +160,7 @@
             "shareText": "He hecho {score} en Sage Range ({difficulty}). ¿Lo superas?",
             "submitTitle": "Entras en el top 10 mundial",
             "submit": "Guardar mi puntuación",
-            "submitting": "Verificando la sesión…",
+            "submitting": "Verificando la sesión...",
             "submitted": "Puesto n.º {rank}",
             "submitError": "No se pudo guardar la puntuación. Inténtalo de nuevo en un momento.",
             "mobileTitle": "Pensado para el ratón",
@@ -174,9 +174,9 @@
             "backToRange": "Volver a la galería",
             "sharedInvalid": "Este enlace no contiene una sesión válida (puede estar cortado o venir de reglas antiguas).",
             "profileLabel": "Enlace de tu perfil de Steam",
-            "profilePlaceholder": "https://steamcommunity.com/id/…",
+            "profilePlaceholder": "https://steamcommunity.com/id/...",
             "profileHint": "Tu nombre y tu avatar de Steam aparecen en la clasificación, con un enlace a tu perfil.",
-            "profileInvalid": "No es un enlace de perfil de Steam legible (steamcommunity.com/id/… o /profiles/…).",
+            "profileInvalid": "No es un enlace de perfil de Steam legible (steamcommunity.com/id/... o /profiles/...).",
             "nameBlocked": "Este nombre de Steam no está permitido en la clasificación.",
             "steamUnavailable": "Steam no respondió para confirmar tu perfil. Tu mejor puntuación queda guardada en este dispositivo: envíala más tarde desde la pantalla de inicio del juego.",
             "difficultyLocked": "Consigue una puntuación en {level} para desbloquear el nivel siguiente.",
@@ -256,9 +256,9 @@
         "problemsEmpty": "No se detectaron problemas.",
         "terminalLines": [
             "npm run demo",
-            "Leyendo la configuración…",
-            "Preparando los 6 idiomas…",
-            "Generando las páginas estáticas…",
+            "Leyendo la configuración...",
+            "Preparando los 6 idiomas...",
+            "Generando las páginas estáticas...",
             "Listo: secuencia simulada, sin llamada a la IA."
         ]
     },
@@ -327,15 +327,16 @@
     "errors": {
         "rate": "Límite diario alcanzado. Inténtalo de nuevo mañana.",
         "busy": "Demasiadas solicitudes en poco tiempo. Inténtalo de nuevo en un minuto.",
-        "timeout": "La IA tarda demasiado en responder (45 s). Vuelve a intentarlo.",
+        "timeout": "La IA tarda demasiado en responder (30 s). Vuelve a intentarlo.",
         "provider": "El proveedor de IA está temporalmente no disponible. Vuelve a intentarlo en unos momentos.",
         "invalid": "Solicitud inválida.",
         "generic": "La generación de IA ha fallado. Vuelve a intentarlo.",
         "empty": "La IA no devolvió ningún texto. Vuelve a intentarlo.",
+        "unusable": "La respuesta de la IA no se puede usar. Vuelve a intentarlo, este intento no se ha contado.",
         "successPrefix": "Respuesta de la IA: "
     },
     "common": {
-        "loading": "Cargando…",
+        "loading": "Cargando...",
         "close": "Cerrar",
         "newTab": "(nueva pestaña)"
     },
@@ -351,7 +352,7 @@
                 {
                     "heading": "Editor del sitio",
                     "body": [
-                        "El presente sitio web es editado por {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} – Programación informática), registrado en el registro nacional de empresas, cuyo domicilio social está situado en {address}. Empresa individual sin capital social; actividad declarada el {declaredDate}.",
+                        "El presente sitio web es editado por {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} - Programación informática), registrado en el registro nacional de empresas, cuyo domicilio social está situado en {address}. Empresa individual sin capital social; actividad declarada el {declaredDate}.",
                         "Director de la publicación: {publicationDirector}. Contacto: {contactEmail}."
                     ]
                 },
@@ -406,7 +407,7 @@
                 {
                     "heading": "Responsable del tratamiento",
                     "body": [
-                        "El responsable del tratamiento es {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} – Programación informática), registrado en el registro nacional de empresas, con domicilio social situado en {address}.",
+                        "El responsable del tratamiento es {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} - Programación informática), registrado en el registro nacional de empresas, con domicilio social situado en {address}.",
                         "Contacto: {contactEmail}. Para cualquier cuestión relacionada con la protección de datos, puede utilizar esta dirección de correo electrónico."
                     ]
                 },
@@ -619,7 +620,7 @@
     },
     "meta": {
         "home": {
-            "title": "GWIVV CS2 — Jugador de Counter-Strike 2",
+            "title": "GWIVV CS2 - Jugador de Counter-Strike 2",
             "description": "GWIVV, jugador de Counter-Strike 2: perfil, estadísticas, highlights, equipo y el minijuego Sage Range."
         }
     },
@@ -634,6 +635,6 @@
         "policy": "Política de privacidad de Disqus",
         "show": "Mostrar los comentarios",
         "always": "Mostrar siempre los comentarios",
-        "loading": "Cargando los comentarios…"
+        "loading": "Cargando los comentarios..."
     }
 }

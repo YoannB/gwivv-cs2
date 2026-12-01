@@ -32,9 +32,9 @@
         "aim": "Aim",
         "winrate": "Taux de victoire",
         "matches": "Matchs",
-        "faceitValue": "Niveau {level} · {elo} ELO",
+        "faceitValue": "Niveau {level} | {elo} ELO",
         "faceitAsOf": "Au {date}",
-        "loading": "Chargement des statistiques…",
+        "loading": "Chargement des statistiques...",
         "unavailable": "Statistiques indisponibles pour le moment.",
         "fetchedAt": "Lues sur Leetify le {time}",
         "credit": "Data Provided by Leetify",
@@ -49,14 +49,14 @@
         "inProgress": "En cours",
         "matches": "Matchs",
         "winrate": "Victoires",
-        "premier": "Premier (min – max)",
+        "premier": "Premier (min - max)",
         "faceit": "Niveau FACEIT",
         "unrated": "Non classé",
         "asOf": "Relevé sur Leetify le {date}",
         "source": "Historique des rangs sur Leetify",
         "kd": "K/D",
-        "range": "{min} – {max}",
-        "levels": "{min} → {max}"
+        "range": "{min} - {max}",
+        "levels": "{min} -> {max}"
     },
     "highlights": {
         "title": "Highlights",
@@ -91,7 +91,7 @@
         "soon": "Bientôt disponible"
     },
     "range": {
-        "metaTitle": "Sage Range — entraînement à la décision et à la précision",
+        "metaTitle": "Sage Range - entraînement à la décision et à la précision",
         "metaDescription": "Un stand de tir original dans le navigateur : repérer la bonne cible, attendre, puis frapper. Temps de réaction, time to damage et précision à la tête, face au top 10 mondial.",
         "game": {
             "title": "Sage Range",
@@ -122,7 +122,7 @@
             "bestNone": "Aucun score pour l'instant",
             "boardTitle": "Top 10 mondial",
             "boardEmpty": "Aucun record pour l'instant. Soyez le premier.",
-            "boardLoading": "Chargement du classement…",
+            "boardLoading": "Chargement du classement...",
             "boardUnavailable": "Le classement est indisponible pour le moment.",
             "hudScore": "Score",
             "hudTime": "Temps",
@@ -160,7 +160,7 @@
             "shareText": "J'ai fait {score} sur Sage Range ({difficulty}). Tu fais mieux ?",
             "submitTitle": "Vous entrez dans le top 10 mondial",
             "submit": "Enregistrer mon score",
-            "submitting": "Vérification de la session…",
+            "submitting": "Vérification de la session...",
             "submitted": "Classé n° {rank}",
             "submitError": "Le score n'a pas pu être enregistré. Réessayez dans un instant.",
             "mobileTitle": "Conçu pour la souris",
@@ -174,9 +174,9 @@
             "backToRange": "Retour au stand",
             "sharedInvalid": "Ce lien ne contient pas de session valide (il est peut-être tronqué, ou issu d'anciennes règles).",
             "profileLabel": "Lien de votre profil Steam",
-            "profilePlaceholder": "https://steamcommunity.com/id/…",
+            "profilePlaceholder": "https://steamcommunity.com/id/...",
             "profileHint": "Votre pseudo et votre avatar Steam apparaissent au classement, avec un lien vers votre profil.",
-            "profileInvalid": "Ce n'est pas un lien de profil Steam lisible (steamcommunity.com/id/… ou /profiles/…).",
+            "profileInvalid": "Ce n'est pas un lien de profil Steam lisible (steamcommunity.com/id/... ou /profiles/...).",
             "nameBlocked": "Ce pseudo Steam n'est pas accepté au classement.",
             "steamUnavailable": "Steam n'a pas répondu pour confirmer votre profil. Votre meilleur score reste enregistré sur cet appareil : envoyez-le plus tard depuis l'accueil du jeu.",
             "difficultyLocked": "Faites un score en {level} pour débloquer le niveau suivant.",
@@ -239,7 +239,7 @@
         "themeSub": "Selon votre système",
         "counterLabel": "Affichage du compteur",
         "counterRemaining": "{count} appels restants",
-        "copyLabel": "Copier dans le presse‑papier",
+        "copyLabel": "Copier dans le presse-papier",
         "copyCopied": "Copié !",
         "testAi": "Tester l'IA",
         "resetDone": "Limiteur réinitialisé.",
@@ -256,9 +256,9 @@
         "problemsEmpty": "Aucun problème détecté.",
         "terminalLines": [
             "npm run demo",
-            "Lecture de la configuration…",
-            "Préparation des 6 langues…",
-            "Génération des pages statiques…",
+            "Lecture de la configuration...",
+            "Préparation des 6 langues...",
+            "Génération des pages statiques...",
             "Terminé : séquence simulée, aucun appel IA."
         ]
     },
@@ -327,15 +327,16 @@
     "errors": {
         "rate": "Limite quotidienne atteinte. Réessayez demain.",
         "busy": "Trop de demandes en peu de temps. Réessayez dans une minute.",
-        "timeout": "L'IA met trop de temps à répondre (45 s). Merci de réessayer.",
+        "timeout": "L'IA met trop de temps à répondre (30 s). Merci de réessayer.",
         "provider": "Le fournisseur IA est momentanément indisponible. Réessayez dans quelques instants.",
         "invalid": "Requête invalide.",
         "generic": "La génération IA a échoué. Réessayez.",
         "empty": "L'IA n'a renvoyé aucun texte. Merci de réessayer.",
+        "unusable": "La réponse de l'IA est inutilisable. Réessayez, cet essai n'a pas été décompté.",
         "successPrefix": "Réponse de l'IA : "
     },
     "common": {
-        "loading": "Chargement…",
+        "loading": "Chargement...",
         "close": "Fermer",
         "newTab": "(nouvel onglet)"
     },
@@ -351,7 +352,7 @@
                 {
                     "heading": "Éditeur du site",
                     "body": [
-                        "Le présent site est édité par {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} – Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}. Entreprise individuelle sans capital social ; activité déclarée le {declaredDate}.",
+                        "Le présent site est édité par {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} - Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}. Entreprise individuelle sans capital social ; activité déclarée le {declaredDate}.",
                         "Directeur de la publication : {publicationDirector}. Contact : {contactEmail}."
                     ]
                 },
@@ -406,7 +407,7 @@
                 {
                     "heading": "Responsable de traitement",
                     "body": [
-                        "Le responsable du traitement est {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} – Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}.",
+                        "Le responsable du traitement est {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} - Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}.",
                         "Contact : {contactEmail}. Pour toute question relative à la protection des données, vous pouvez utiliser cette adresse e-mail."
                     ]
                 },
@@ -619,7 +620,7 @@
     },
     "meta": {
         "home": {
-            "title": "GWIVV CS2 — Joueur Counter-Strike 2",
+            "title": "GWIVV CS2 - Joueur Counter-Strike 2",
             "description": "GWIVV, joueur Counter-Strike 2 : profil, statistiques, highlights, loadout et le mini-jeu Sage Range."
         }
     },
@@ -634,6 +635,6 @@
         "policy": "Politique de confidentialité de Disqus",
         "show": "Afficher les commentaires",
         "always": "Toujours afficher les commentaires",
-        "loading": "Chargement des commentaires…"
+        "loading": "Chargement des commentaires..."
     }
 }

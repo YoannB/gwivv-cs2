@@ -35,6 +35,7 @@ describe("clientErrorPayload — AiError", () => {
         ["provider", "provider"],
         ["invalid", "invalid"],
         ["nokey", "not configured"],
+        ["unusable", "unusable output"],
         ["generic", "failed"],
     ];
 
