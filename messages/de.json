@@ -327,7 +327,7 @@
     "errors": {
         "rate": "Tageslimit erreicht. Versuche es morgen erneut.",
         "busy": "Zu viele Anfragen in kurzer Zeit. Versuche es in einer Minute erneut.",
-        "timeout": "Die KI braucht zu lange für eine Antwort (45 s). Bitte erneut versuchen.",
+        "timeout": "Die KI braucht zu lange für eine Antwort (30 s). Bitte erneut versuchen.",
         "provider": "Der KI-Anbieter ist vorübergehend nicht verfügbar. Bitte versuche es in wenigen Augenblicken erneut.",
         "invalid": "Ungültige Anfrage.",
         "generic": "Die KI-Generierung ist fehlgeschlagen. Bitte erneut versuchen.",

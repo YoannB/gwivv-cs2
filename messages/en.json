@@ -327,7 +327,7 @@
     "errors": {
         "rate": "Daily limit reached. Try again tomorrow.",
         "busy": "Too many requests in a short time. Try again in a minute.",
-        "timeout": "The AI is taking too long to respond (45s). Please retry.",
+        "timeout": "The AI is taking too long to respond (30s). Please retry.",
         "provider": "The AI provider is temporarily unavailable. Retry in a moment.",
         "invalid": "Invalid request.",
         "generic": "AI generation failed. Retry.",

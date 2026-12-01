@@ -327,7 +327,7 @@
     "errors": {
         "rate": "Límite diario alcanzado. Inténtalo de nuevo mañana.",
         "busy": "Demasiadas solicitudes en poco tiempo. Inténtalo de nuevo en un minuto.",
-        "timeout": "La IA tarda demasiado en responder (45 s). Vuelve a intentarlo.",
+        "timeout": "La IA tarda demasiado en responder (30 s). Vuelve a intentarlo.",
         "provider": "El proveedor de IA está temporalmente no disponible. Vuelve a intentarlo en unos momentos.",
         "invalid": "Solicitud inválida.",
         "generic": "La generación de IA ha fallado. Vuelve a intentarlo.",
