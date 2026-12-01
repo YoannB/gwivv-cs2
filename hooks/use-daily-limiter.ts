@@ -16,6 +16,8 @@ export function useDailyLimiter() {
         canCall: AI_ENABLED && canCall(usage, limit),
         hidden: !AI_ENABLED,
         increment: () => store.incrementUsage(),
+        // Server's `quota.remaining` wins over the local count (hooks/use-ai-call.ts).
+        sync: (serverRemaining: number) => store.syncUsage(serverRemaining, limit),
         reset: () => store.resetUsage(), // only called by the dev button (rendering gated on NODE_ENV)
     };
 }

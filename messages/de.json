@@ -332,6 +332,7 @@
         "invalid": "Ungültige Anfrage.",
         "generic": "Die KI-Generierung ist fehlgeschlagen. Bitte erneut versuchen.",
         "empty": "Die KI hat keinen Text zurückgegeben. Bitte erneut versuchen.",
+        "unusable": "Die KI-Antwort war unbrauchbar. Bitte erneut versuchen, dieser Versuch wurde nicht gezählt.",
         "successPrefix": "KI-Antwort: "
     },
     "common": {

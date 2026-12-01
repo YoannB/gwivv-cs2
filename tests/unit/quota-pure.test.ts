@@ -16,6 +16,7 @@ import {
     readQuotaConfig,
     refundCount,
     refundIpState,
+    remainingCredits,
     retryAfterFor,
     secondsUntilQuotaMidnight,
     staleDays,
@@ -267,6 +268,18 @@ describe("refunds", () => {
     });
     it("never negative (global)", () => {
         expect(refundCount(0)).toBe(0);
+    });
+});
+
+describe("remainingCredits (quota.remaining sent to the browser)", () => {
+    it("counted reservation", () => {
+        expect(remainingCredits(3, 1, false)).toBe(2);
+    });
+    it("refunded reservation gives its credit back", () => {
+        expect(remainingCredits(3, 3, true)).toBe(1);
+    });
+    it("never negative (limit lowered during the day)", () => {
+        expect(remainingCredits(2, 5, false)).toBe(0);
     });
 });
 

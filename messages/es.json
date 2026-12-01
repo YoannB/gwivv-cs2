@@ -332,6 +332,7 @@
         "invalid": "Solicitud inválida.",
         "generic": "La generación de IA ha fallado. Vuelve a intentarlo.",
         "empty": "La IA no devolvió ningún texto. Vuelve a intentarlo.",
+        "unusable": "La respuesta de la IA no se puede usar. Vuelve a intentarlo, este intento no se ha contado.",
         "successPrefix": "Respuesta de la IA: "
     },
     "common": {

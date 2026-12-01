@@ -332,6 +332,7 @@
         "invalid": "Requête invalide.",
         "generic": "La génération IA a échoué. Réessayez.",
         "empty": "L'IA n'a renvoyé aucun texte. Merci de réessayer.",
+        "unusable": "La réponse de l'IA est inutilisable. Réessayez, cet essai n'a pas été décompté.",
         "successPrefix": "Réponse de l'IA : "
     },
     "common": {

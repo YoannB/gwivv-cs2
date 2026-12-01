@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { canCall, normalizeUsage, remaining, todayISO } from "@/lib/usage";
+import { canCall, normalizeUsage, parseRemaining, remaining, syncedUsage, todayISO } from "@/lib/usage";
 import { describe, expect, it } from "vitest";
 
 const NOT_TODAY = "1970-01-01";
@@ -127,5 +127,32 @@ describe("canCall — && short-circuit branches", () => {
 
     it("returns false when exceeded", () => {
         expect(canCall({ date: "2026-10-20", count: 6 }, 5)).toBe(false);
+    });
+});
+
+describe("parseRemaining — server quota.remaining (tolerant)", () => {
+    it("reads a non-negative integer", () => {
+        expect(parseRemaining({ remaining: 2 })).toBe(2);
+        expect(parseRemaining({ remaining: 0 })).toBe(0);
+    });
+    it("ignores a missing or non-object quota", () => {
+        expect(parseRemaining(undefined)).toBeUndefined();
+        expect(parseRemaining(null)).toBeUndefined();
+        expect(parseRemaining(3)).toBeUndefined();
+        expect(parseRemaining({})).toBeUndefined();
+    });
+    it("ignores a non-integer, negative or non-numeric remaining", () => {
+        expect(parseRemaining({ remaining: 1.5 })).toBeUndefined();
+        expect(parseRemaining({ remaining: -1 })).toBeUndefined();
+        expect(parseRemaining({ remaining: "2" })).toBeUndefined();
+    });
+});
+
+describe("syncedUsage — the server's count wins", () => {
+    it("count = limit - remaining, dated today", () => {
+        expect(syncedUsage(3, 1)).toEqual({ date: todayISO(), count: 2 });
+    });
+    it("never negative when the server has more credits than the local limit", () => {
+        expect(syncedUsage(3, 5)).toEqual({ date: todayISO(), count: 0 });
     });
 });

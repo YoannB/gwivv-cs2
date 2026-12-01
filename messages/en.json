@@ -332,6 +332,7 @@
         "invalid": "Invalid request.",
         "generic": "AI generation failed. Retry.",
         "empty": "The AI returned no text. Please retry.",
+        "unusable": "The AI reply could not be used. Please retry, this attempt was not counted.",
         "successPrefix": "AI reply: "
     },
     "common": {

@@ -1,7 +1,8 @@
 import { routing } from "@/i18n/routing";
 import { run } from "@/lib/ai/agent";
 import { AiError, clientErrorPayload, statusFor } from "@/lib/ai/errors";
-import { quotaDeniedResponse, refundQuota, reserveQuota } from "@/lib/ai/quota";
+import { REQUEST_BUDGET_MS } from "@/lib/ai/output";
+import { quotaDeniedResponse, quotaField, refundQuota, reserveQuota } from "@/lib/ai/quota";
 import { clientIpFrom, hitRateLimit } from "@/lib/ai/rate-limit";
 import { NextResponse } from "next/server";
 export const runtime = "nodejs";
@@ -13,6 +14,9 @@ export const runtime = "nodejs";
 // Same server quota as /api/run (shared counter, like the client quota).
 const HELLO_PROMPT = "Greet the visitor.";
 export async function POST(request: Request) {
+    // Request budget starts NOW: on Netlify the browser leaving never aborts this handler, so it
+    // must answer before the browser gives up (30 s), cold start included (lib/ai/output.ts).
+    const deadlineAt = Date.now() + REQUEST_BUDGET_MS;
     const ip = clientIpFrom(request.headers);
     if (!hitRateLimit(ip)) {
         return NextResponse.json(clientErrorPayload(new AiError("busy", undefined, 429)), {
@@ -36,12 +40,17 @@ export async function POST(request: Request) {
             agentId: "hello",
             inputs: { locale },
             request,
+            deadlineAt,
             logTag: "hello",
         });
-        if (!text.trim()) await refundQuota(gate.ticket);
-        return NextResponse.json({ text });
+        const empty = !text.trim();
+        if (empty) await refundQuota(gate.ticket);
+        return NextResponse.json({ text, ...quotaField(gate.ticket, empty) });
     } catch (e) {
         await refundQuota(gate.ticket);
-        return NextResponse.json(clientErrorPayload(e), { status: statusFor(e) });
+        return NextResponse.json(
+            { ...clientErrorPayload(e), ...quotaField(gate.ticket, true) },
+            { status: statusFor(e) },
+        );
     }
 }

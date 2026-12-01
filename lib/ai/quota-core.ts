@@ -95,6 +95,8 @@ export async function casUpdate<R extends Decision<object> | null>(
 export interface QuotaTicket {
     ipKey: string;
     globalKey: string;
+    /** Credits this IP has used today, this reservation included (feeds `quota.remaining`). */
+    used: number;
 }
 export type ReserveOutcome =
     { ok: true; ticket: QuotaTicket } | { ok: false; reason: QuotaDenyReason; retryAfter: number };
@@ -132,10 +134,12 @@ export async function reserve(deps: CasDeps, cfg: QuotaConfig, ipHash: string, n
     const ticket: QuotaTicket = {
         ipKey: ipKey(day, ipHash),
         globalKey: globalKey(day),
+        used: 0,
     };
 
     const ip = await casUpdate(deps, ticket.ipKey, (raw) => decideIp(parseIpState(raw), minute, cfg));
     if (!ip.ok) return deny(ip.reason);
+    ticket.used = ip.next.day;
 
     let global: Decision<object>;
     try {

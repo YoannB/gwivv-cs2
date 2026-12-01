@@ -4,6 +4,7 @@ import path from "node:path";
 import "server-only";
 import { composeRun, type ComposedRun } from "./compose";
 import { AiError } from "./errors";
+import { checkOutput, modelTimeoutMs, TEXT_OUTPUT, type OutputContract } from "./output";
 import { parseAgent, type AgentDef } from "./parse-agent";
 import { resolveModel } from "./provider";
 import { loadSkill } from "./skill-io";
@@ -129,16 +130,24 @@ export interface RunInput {
     includeResources?: string[]; // subset of skill relPaths to send (all of them otherwise)
     request: Request;
     logTag: string;
+    /** Epoch ms by which the handler must answer (REQUEST_BUDGET_MS from its start). */
+    deadlineAt?: number;
 }
 
 // SINGLE orchestrator: load (fs) -> validate -> compose (pure) -> network. Any
 // load/validation/composition error (malformed/missing capability, empty prompt) = invalid
 // request (400), mapped HERE before the network; runPrompt only sees model failures.
+//
+// Then the OUTPUT CONTRACT (lib/ai/output.ts): an agent declaring `output: json` gets its reply
+// extracted and checked; a reply that breaks it throws AiError("unusable", 502), so the route
+// refunds the credit (only a usable reply counts). No agent (or `output: text`) = unchanged.
 export async function run(input: RunInput): Promise<{ text: string }> {
     let composed: ComposedRun;
+    let contract: OutputContract = TEXT_OUTPUT;
 
     try {
         const agent = input.agentId ? loadAgent(input.agentId) : undefined;
+        if (agent) contract = agent.output;
         const skill = input.skillId ? loadSkill(input.skillId) : undefined;
         const rawInputs = input.inputs ?? {};
         const inputs = skill ? validateSkillInputs(skill, rawInputs) : rawInputs;
@@ -154,9 +163,23 @@ export async function run(input: RunInput): Promise<{ text: string }> {
         throw new AiError("invalid", e instanceof Error ? e.message : undefined, 400);
     }
 
-    return runPrompt({
+    // Request budget: the model gets what is left of it (never more than the agent's timeoutMs).
+    const timeoutMs = modelTimeoutMs(composed.timeoutMs, input.deadlineAt, Date.now());
+    if (timeoutMs === null) throw new AiError("timeout", "request budget spent before the model call", 504);
+
+    const { text } = await runPrompt({
         ...composed,
+        timeoutMs,
         request: input.request,
         logTag: input.logTag,
     });
+
+    const checked = checkOutput(contract, text);
+    if (!checked.ok) {
+        console.warn(
+            `[ai:${input.logTag}] unusable output (${checked.reason}) len=${text.length} excerpt=${text.slice(0, 160)}`,
+        );
+        throw new AiError("unusable", checked.reason, 502);
+    }
+    return { text: checked.text };
 }

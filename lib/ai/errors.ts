@@ -1,4 +1,4 @@
-export type AiErrorCode = "rate" | "busy" | "timeout" | "provider" | "invalid" | "generic" | "nokey";
+export type AiErrorCode = "rate" | "busy" | "timeout" | "provider" | "invalid" | "generic" | "nokey" | "unusable";
 export class AiError extends Error {
     constructor(
         public code: AiErrorCode,
@@ -34,6 +34,8 @@ function publicMessage(code: AiErrorCode): string {
             return "invalid";
         case "nokey":
             return "not configured";
+        case "unusable":
+            return "unusable output";
         default:
             return "failed";
     }

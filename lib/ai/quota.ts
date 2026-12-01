@@ -19,7 +19,7 @@ import {
     type CasStore,
     type QuotaTicket,
 } from "./quota-core";
-import { hashIp, readQuotaConfig } from "./quota-pure";
+import { hashIp, readQuotaConfig, remainingCredits } from "./quota-pure";
 
 // Same source as the client (constants/site.ts, inlined at build time) => consistent limits.
 const CONFIG = readQuotaConfig(process.env, AI_DAILY_LIMIT);
@@ -158,9 +158,22 @@ export function resetDevQuota(): boolean {
     return true;
 }
 
+/** Server credits left, sent to the browser so its counter follows the server (information
+ *  only, the server still decides). `{}` when the quota is not enforced (fail-open: no ticket). */
+export type QuotaField = { quota?: { remaining: number } };
+export function quotaField(ticket: QuotaTicket | null, refunded: boolean): QuotaField {
+    if (!ticket) return {};
+    return { quota: { remaining: remainingCredits(CONFIG.dailyLimit, ticket.used, refunded) } };
+}
+
 export function quotaDeniedResponse(gate: Extract<QuotaGate, { ok: false }>): NextResponse {
-    return NextResponse.json(clientErrorPayload(gate.error), {
-        status: gate.error.status,
-        headers: gate.retryAfter === undefined ? undefined : { "Retry-After": String(gate.retryAfter) },
-    });
+    // Daily or global cap: nothing left today. Burst / store failure: unknown, no field.
+    const field: QuotaField = gate.error.code === "rate" ? { quota: { remaining: 0 } } : {};
+    return NextResponse.json(
+        { ...clientErrorPayload(gate.error), ...field },
+        {
+            status: gate.error.status,
+            headers: gate.retryAfter === undefined ? undefined : { "Retry-After": String(gate.retryAfter) },
+        },
+    );
 }

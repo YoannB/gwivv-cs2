@@ -3,7 +3,7 @@
 // no synchronous state update in a useEffect (see docs/react-effects.md).
 import { COOKIE_CONSENT, COOKIE_THEME, getCookie } from "./cookies";
 import { LS_THEME_MODE, LS_USAGE, readLS } from "./storage";
-import { normalizeUsage, todayISO, type UsageState } from "./usage";
+import { normalizeUsage, syncedUsage, todayISO, type UsageState } from "./usage";
 export type ThemeMode = "light" | "dark" | "system";
 export interface Consent {
     necessary: true;
@@ -82,6 +82,8 @@ export interface Store {
     setConsent(c: Consent | null): void;
     reopenConsent(): void;
     incrementUsage(): void;
+    /** Aligns the counter on the server's `quota.remaining` (the server is the authority). */
+    syncUsage(remaining: number, limit: number): void;
     resetUsage(): void;
     setAiPending(v: boolean): void;
     pushToast(t: Omit<ToastItem, "id">): string;
@@ -98,6 +100,16 @@ export function createStore(init: Partial<AppState>): Store {
         state = { ...state, ...patch };
         emit();
     };
+    const setUsage = (next: UsageState) => {
+        if (typeof window !== "undefined") {
+            try {
+                window.localStorage.setItem(LS_USAGE, JSON.stringify(next));
+            } catch {
+                /* quota */
+            }
+        }
+        set({ usage: next });
+    };
     return {
         getState: () => state,
         getServerState: () => SERVER_DEFAULT,
@@ -112,27 +124,10 @@ export function createStore(init: Partial<AppState>): Store {
         reopenConsent: () => set({ consentPromptOpen: true }),
         incrementUsage: () => {
             const u = normalizeUsage(state.usage);
-            const next = { date: u.date, count: u.count + 1 };
-            if (typeof window !== "undefined") {
-                try {
-                    window.localStorage.setItem(LS_USAGE, JSON.stringify(next));
-                } catch {
-                    /* quota */
-                }
-            }
-            set({ usage: next });
+            setUsage({ date: u.date, count: u.count + 1 });
         },
-        resetUsage: () => {
-            const next = { date: todayISO(), count: 0 };
-            if (typeof window !== "undefined") {
-                try {
-                    window.localStorage.setItem(LS_USAGE, JSON.stringify(next));
-                } catch {
-                    /* quota */
-                }
-            }
-            set({ usage: next });
-        },
+        syncUsage: (remaining, limit) => setUsage(syncedUsage(limit, remaining)),
+        resetUsage: () => setUsage({ date: todayISO(), count: 0 }),
         setAiPending: (v) => set({ aiPending: v, aiPendingSince: v ? Date.now() : null }),
         pushToast: (t) => {
             const id = Math.random().toString(36).slice(2);

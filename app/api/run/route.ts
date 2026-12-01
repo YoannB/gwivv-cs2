@@ -1,18 +1,24 @@
 import { routing } from "@/i18n/routing";
 import { run } from "@/lib/ai/agent";
 import { AiError, clientErrorPayload, statusFor } from "@/lib/ai/errors";
-import { quotaDeniedResponse, refundQuota, reserveQuota } from "@/lib/ai/quota";
+import { REQUEST_BUDGET_MS } from "@/lib/ai/output";
+import { quotaDeniedResponse, quotaField, refundQuota, reserveQuota } from "@/lib/ai/quota";
 import { clientIpFrom, hitRateLimit } from "@/lib/ai/rate-limit";
 import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 // UNIFIED AI route. Quota: hitRateLimit (memory, free) then reserveQuota (shared store)
-// BEFORE the LLM; credit refunded (refundQuota) if run throws or the reply is empty.
+// BEFORE the LLM; credit refunded (refundQuota) if run throws (including an `unusable` reply
+// that broke the agent's output contract) or the reply is empty. Every answer carries
+// `quota.remaining` when the quota is enforced, so the browser counter follows the server.
 // Body: { prompt (required), agentId?, skillId?, inputs?, includeResources? }.
 // The route owns the HTTP concerns (rate limit, body parsing, locale resolution, merging the
 // locale into inputs); composition and network live in lib/ai (run -> composeRun +
 // runPrompt). Adding a capability = drop capabilities/agents/<id>.md or
 // capabilities/skills/<id>/SKILL.md (+ resources), then call this route with the id.
 export async function POST(request: Request) {
+    // Request budget starts NOW: on Netlify the browser leaving never aborts this handler, so it
+    // must answer before the browser gives up (30 s), cold start included (lib/ai/output.ts).
+    const deadlineAt = Date.now() + REQUEST_BUDGET_MS;
     const ip = clientIpFrom(request.headers);
     if (!hitRateLimit(ip)) {
         return NextResponse.json(clientErrorPayload(new AiError("busy", undefined, 429)), { status: 429 });
@@ -49,12 +55,17 @@ export async function POST(request: Request) {
             inputs,
             includeResources,
             request,
+            deadlineAt,
             logTag,
         });
-        if (!text.trim()) await refundQuota(gate.ticket);
-        return NextResponse.json({ text });
+        const empty = !text.trim();
+        if (empty) await refundQuota(gate.ticket);
+        return NextResponse.json({ text, ...quotaField(gate.ticket, empty) });
     } catch (e) {
         await refundQuota(gate.ticket);
-        return NextResponse.json(clientErrorPayload(e), { status: statusFor(e) });
+        return NextResponse.json(
+            { ...clientErrorPayload(e), ...quotaField(gate.ticket, true) },
+            { status: statusFor(e) },
+        );
     }
 }

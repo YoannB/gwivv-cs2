@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 const createOpenRouter = vi.hoisted(() => vi.fn());
 const SERVER_ENV = vi.hoisted(() => ({
     openrouterApiKey: "",
+    openrouterBaseUrl: "",
 }));
 
 vi.mock("server-only", () => ({}));
@@ -20,6 +21,7 @@ async function loadProvider() {
     vi.resetModules();
     createOpenRouter.mockReset();
     SERVER_ENV.openrouterApiKey = "";
+    SERVER_ENV.openrouterBaseUrl = "";
 
     return await import("@/lib/ai/provider");
 }
@@ -67,5 +69,21 @@ describe("resolveModel — delegation to the OpenRouter client", () => {
         expect(result).toBe(model);
         expect(client).toHaveBeenCalledWith("openrouter/free");
         expect(createOpenRouter).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("openrouterClient — OPENROUTER_BASE_URL (E2E fake provider)", () => {
+    it("passes baseURL only when it is set", async () => {
+        const provider = await loadProvider();
+        SERVER_ENV.openrouterApiKey = "sk-or-test";
+        SERVER_ENV.openrouterBaseUrl = "http://127.0.0.1:4010/api/v1";
+        createOpenRouter.mockReturnValue(vi.fn());
+
+        provider.openrouterClient();
+
+        expect(createOpenRouter).toHaveBeenCalledWith({
+            apiKey: "sk-or-test",
+            baseURL: "http://127.0.0.1:4010/api/v1",
+        });
     });
 });
