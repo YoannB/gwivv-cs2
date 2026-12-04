@@ -13,7 +13,10 @@
         "cookies": "Cookies",
         "github": "GitHub",
         "menu": "Menü",
-        "range": "Sage Range"
+        "range": "Sage Range",
+        "mainLabel": "Hauptmenü",
+        "footerLabel": "Fußzeile",
+        "breadcrumbLabel": "Brotkrumen"
     },
     "hero": {
         "eyebrow": "Counter-Strike-2-Spieler",
@@ -317,7 +320,8 @@
             "analytics": "Reichweitenmessung",
             "ads": "Werbung",
             "comments": "Kommentare (Disqus, Drittanbieterdienst)"
-        }
+        },
+        "label": "Cookie-Einwilligung"
     },
     "theme": {
         "light": "Hell",
@@ -338,7 +342,9 @@
     "common": {
         "loading": "Laden...",
         "close": "Schließen",
-        "newTab": "(neuer Tab)"
+        "newTab": "(neuer Tab)",
+        "skipToContent": "Zum Inhalt springen",
+        "notifications": "Benachrichtigungen"
     },
     "pages": {
         "sitemap": {

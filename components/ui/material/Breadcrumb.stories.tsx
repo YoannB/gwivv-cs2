@@ -1,5 +1,6 @@
 // components/ui/material/Breadcrumb.stories.tsx
 import type { Meta, StoryObj } from "@storybook/react";
+import { NextIntlClientProvider } from "next-intl";
 import { Breadcrumb } from "../Breadcrumb";
 import type { AppBreadcrumbItem } from "../types";
 
@@ -7,6 +8,14 @@ const meta = {
     title: "UI/Breadcrumb",
     component: Breadcrumb,
     tags: ["autodocs"],
+    // The landmark name comes from messages (`nav.breadcrumbLabel`): a provider in isolation.
+    decorators: [
+        (Story) => (
+            <NextIntlClientProvider locale="en" messages={{ nav: { breadcrumbLabel: "Breadcrumb" } }}>
+                <Story />
+            </NextIntlClientProvider>
+        ),
+    ],
     parameters: {
         docs: {
             description: {

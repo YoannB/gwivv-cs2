@@ -12,6 +12,7 @@ const CHANNEL_HREF = SOCIAL_LINKS.find((l) => l.id === "youtube")?.href ?? "http
 export async function Highlights({ locale }: { locale: string }) {
     if (HIGHLIGHTS.length === 0) return null;
     const t = await getTranslations({ locale, namespace: "highlights" });
+    const tc = await getTranslations({ locale, namespace: "common" });
     return (
         <section id="highlights" className="panel highlights" aria-labelledby="highlights-title">
             <div className="panel__head">
@@ -20,6 +21,7 @@ export async function Highlights({ locale }: { locale: string }) {
                 </h2>
                 <a className="panel__more" href={CHANNEL_HREF} target="_blank" rel="noopener noreferrer">
                     {t("channel")}
+                    <span className="sr-only"> {tc("newTab")}</span>
                 </a>
             </div>
             <ul className="highlights__grid">
@@ -38,13 +40,14 @@ export async function Highlights({ locale }: { locale: string }) {
                             <p className="clips__sub highlights__sub">
                                 <BrandIcon id="youtube" size={14} />
                                 <time dateTime={isoDuration(video.seconds)}>{clock(video.seconds)}</time>
-                                {" | "}
+                                <span aria-hidden="true">{" | "}</span>
                                 <a
                                     href={`https://www.youtube.com/watch?v=${video.id}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
                                     {t("watch")}
+                                    <span className="sr-only"> {tc("newTab")}</span>
                                 </a>
                             </p>
                         </div>

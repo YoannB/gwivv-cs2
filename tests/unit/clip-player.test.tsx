@@ -54,4 +54,12 @@ describe("ClipPlayer", () => {
         expect(frame?.getAttribute("title")).toBe("M4A1-S 4K on Cbble");
         expect(container.querySelector("button")).toBeNull();
     });
+
+    it("moves the focus to the player, which replaced the focused button", () => {
+        render();
+        const button = container.querySelector("button") as HTMLButtonElement;
+        button.focus();
+        act(() => button.click());
+        expect(document.activeElement).toBe(container.querySelector("iframe"));
+    });
 });

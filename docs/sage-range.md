@@ -61,7 +61,8 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
 ## Host side (this site)
 
 - Route: `app/[locale]/range/page.tsx` (static Server Component: metadata + labels from
-  `messages/<locale>.json` → `range.game`, never in `CLIENT_MESSAGES`) and `RangeClient.tsx`
+  `messages/<locale>.json` → `range.game`, plus the site's `common.newTab` as `newTab`; never in
+  `CLIENT_MESSAGES`) and `RangeClient.tsx`
   (adapters). Pathname `/range` in every locale (`i18n/pathnames.ts`); header entry
   `nav.range` (`accent`), footer and sitemaps follow `NAV`. `RANGE_ENABLED` turns the home teaser
   into a link.

@@ -1,6 +1,6 @@
 "use client";
 // The start screen, the results screen and the small-touch-screen notice.
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import type { Difficulty } from "../core/config";
 import type { GameState } from "../core/engine";
 import { fill, formatNumber, formatPercent } from "../core/format";
@@ -260,7 +260,11 @@ export function ResultsScreen({
             </header>
 
             <div className="sr-results__score">
-                <div className={`sr-grade sr-grade--${summary.grade}`} aria-label={`${labels.grade} ${summary.grade}`}>
+                <div
+                    className={`sr-grade sr-grade--${summary.grade}`}
+                    role="img"
+                    aria-label={`${labels.grade} ${summary.grade}`}
+                >
                     {summary.grade}
                 </div>
                 <div>
@@ -384,6 +388,8 @@ function SubmitScore({
         { kind: "idle" | "sending" } | { kind: "error"; message: string } | { kind: "done"; rank: number | null }
     >({ kind: "idle" });
     const [entries, setEntries] = useState<Boards | null>(null);
+    const hintId = useId();
+    const errorId = useId();
 
     const submit = async (e: FormEvent) => {
         e.preventDefault();
@@ -440,11 +446,15 @@ function SubmitScore({
                     placeholder={labels.profilePlaceholder}
                     autoComplete="url"
                     spellCheck={false}
+                    aria-describedby={status.kind === "error" ? `${errorId} ${hintId}` : hintId}
+                    aria-invalid={status.kind === "error" || undefined}
                 />
             </label>
-            <p className="sr-muted">{labels.profileHint}</p>
+            <p id={hintId} className="sr-muted">
+                {labels.profileHint}
+            </p>
             {status.kind === "error" ? (
-                <p className="sr-error" role="alert">
+                <p id={errorId} className="sr-error" role="alert">
                     {status.message}
                 </p>
             ) : null}

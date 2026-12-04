@@ -5,7 +5,11 @@ import { useState } from "react";
 
 // Click-to-play facade: the thumbnail and a play button first, the provider's iframe only once the
 // visitor asks for it (no third-party request before the click). Labels arrive as props, so the
-// component needs no client messages.
+// component needs no client messages. The click replaces the focused button with the player, so
+// the player takes the focus (a ref callback, not an effect): a keyboard user stays on the video
+// instead of falling back to the top of the page.
+const focusOnMount = (frame: HTMLIFrameElement | null) => frame?.focus();
+
 export function ClipPlayer({
     title,
     thumbnail,
@@ -22,6 +26,7 @@ export function ClipPlayer({
         <div className="clip-player">
             {playing ? (
                 <iframe
+                    ref={focusOnMount}
                     className="clip-player__frame"
                     src={embed}
                     title={title}

@@ -3,9 +3,10 @@
 import MuiBreadcrumb from "@mui/material/Breadcrumbs";
 import Link from "next/link";
 import type { AppBreadcrumbItem } from "../types";
-export function Breadcrumb({ items }: { items: AppBreadcrumbItem[] }) {
+// `ariaLabel`: the localized name of the breadcrumb landmark (the neutral wrapper reads it from messages).
+export function Breadcrumb({ items, ariaLabel }: { items: AppBreadcrumbItem[]; ariaLabel: string }) {
     return (
-        <MuiBreadcrumb separator="/" aria-label="breadcrumb">
+        <MuiBreadcrumb separator="/" aria-label={ariaLabel}>
             {items.map((it, i) =>
                 it.href && i < items.length - 1 ? (
                     <Link key={i} href={it.href} className="bc-link">

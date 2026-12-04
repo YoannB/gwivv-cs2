@@ -120,7 +120,9 @@ function BaseButton({
                 textTransform: "none",
                 fontWeight: 700,
                 // Label on the gradient: a token (styles/tokens.css), overridable per theme by a site.
-                color: isPrimary ? "var(--btn-fg)" : undefined,
+                // Ghost/outlined labels: the violet TEXT token (AA on the surfaces, both themes); the
+                // disabled rule below still wins (higher specificity).
+                color: isPrimary ? "var(--btn-fg)" : "var(--accent-1-text)",
                 backgroundImage: isPrimary
                     ? "linear-gradient(120deg,var(--accent-1),var(--accent-2),var(--accent-1))"
                     : undefined,
