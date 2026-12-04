@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { ARTICLES_ENABLED, RANGE_ENABLED } from "../../constants/site";
 import { blockDisqus } from "./support/disqus";
+import { hasEntries } from "./support/entries";
 import { lp } from "./support/locale-path";
 import { localized } from "./support/pathnames";
 
@@ -80,6 +81,8 @@ for (const theme of THEMES) {
 
             test(`${locale} article`, async ({ page }) => {
                 test.skip(!ARTICLES_ENABLED, "articles section disabled (ARTICLES_ENABLED = false)");
+                // Site: content/articles/ may be empty (the demo entries were removed); no entry to scan.
+                test.skip(!hasEntries("articles"), "no entry in content/articles/");
                 await page.goto(await firstArticleUrl(page, locale));
                 await ready(page);
                 await scan(page);
