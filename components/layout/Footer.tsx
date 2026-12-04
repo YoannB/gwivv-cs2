@@ -32,7 +32,7 @@ export function Footer() {
                     </Link>
                     <p className="muted">{t("tagline")}</p>
                 </div>
-                <nav className="site-footer__nav" aria-label="Footer">
+                <nav className="site-footer__nav" aria-label={tn("footerLabel")}>
                     {NAV.map((n) => (
                         <Link key={n.href} href={n.href as "/"}>
                             {tn(n.key.split(".")[1] as "home")}

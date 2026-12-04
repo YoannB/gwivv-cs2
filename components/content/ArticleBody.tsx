@@ -26,6 +26,12 @@ const components: Components = {
         ),
     // eslint-disable-next-line @next/next/no-img-element, @typescript-eslint/no-unused-vars -- Markdown images: unknown intrinsic size
     img: ({ node, alt, ...props }) => <img alt={alt ?? ""} loading="lazy" {...props} />,
+    // Code blocks and wide tables scroll horizontally (styles/articles.css): tabIndex=0 lets a
+    // keyboard user focus and scroll them (WCAG 2.1.1, axe scrollable-region-focusable).
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    pre: ({ node, ...props }) => <pre tabIndex={0} {...props} />,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    table: ({ node, ...props }) => <table tabIndex={0} {...props} />,
 };
 
 export function ArticleBody({ markdown }: { markdown: string }) {

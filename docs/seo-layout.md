@@ -194,3 +194,54 @@ and made the home page jump to the showcase on load (guarded in `site-config.spe
 callback only) and shows everything at once under `prefers-reduced-motion`. A scripted demo is
 a SIMULATION: it must not call `/api/*` nor show AI quota/error states (see the
 `TerminalShowcase` demo and `tests/e2e/site-config.spec.ts`).
+
+## Accessibility
+
+Target: WCAG 2.1 AA on everything axe-core can check. What the base guarantees:
+
+- Skip link: the FIRST focusable element of every localized page (`app/[locale]/layout.tsx`,
+  `common.skipToContent`), off-screen until focused (`.skip-link`, `styles/a11y.css`), pointing at
+  `<main id="main" tabIndex={-1}>` so focus really moves into the content (no ring on `<main>`). The
+  root 404 (`app/not-found.tsx`) has none: it has no chrome before its `<main>` and no messages.
+- Landmarks: `banner`, `main`, `contentinfo`, and NAMED navigations (`nav.mainLabel`,
+  `nav.footerLabel`, `nav.breadcrumbLabel`); every accessible name read by a visitor comes from
+  `messages/<locale>.json` (no hard-coded English `aria-label`). `<html lang>` follows the locale.
+- The cookie banner is a named `region` (`cookie.label`), not a `dialog`: it is non-blocking (no
+  backdrop, no focus trap). Make it a real modal (focus trap, `aria-modal`, `inert` page) or keep it
+  a region; never `role="dialog"` on a non-modal block.
+- The pre-hydration splash is `aria-hidden` and holds no focusable element.
+- The language switcher is a disclosure (button + list of buttons, `aria-expanded`,
+  `aria-current` on the active language): Tab moves, Enter/Space picks, Escape closes and returns
+  focus to the button. Do not give it `listbox`/`menu` roles without implementing arrow keys.
+- Article code blocks and wide tables scroll horizontally, so they are focusable (`tabIndex=0`,
+  `components/content/ArticleBody.tsx`): a keyboard user can scroll them.
+- `:focus-visible` ring everywhere, `prefers-reduced-motion` kill-switch (`styles/a11y.css`).
+
+Spec: `tests/e2e/a11y.spec.ts` runs `@axe-core/playwright` (tags `wcag2a`, `wcag2aa`, `wcag21a`,
+`wcag21aa`) on home, articles list, an article, legal, privacy, cookies, sitemap and 404, in BOTH
+themes and in `fr` + `en`, and checks the keyboard path (skip link first, Enter focuses `<main>`,
+Escape on the language switcher). No rule is disabled; the only exclusions are third-party iframes
+(YouTube, Disqus), by selector. A new page type adds a line to its page list. A violation on a
+brand colour is a DESIGN decision (`PALETTE` / `styles/tokens.css`): report it, do not silently
+shift the palette. Example: the accents fail as TEXT (`--accent-1` ~4.2:1 on the surfaces, `--accent-2`
+~1.6:1 on the light backgrounds), so text uses `--accent-1-text` / `--accent-2-text`
+(`styles/tokens.css`; ghost/outlined button labels, the brand word, the cookie banner link) while
+fills, gradients and borders keep the accents; a site changing its accents re-checks both tokens.
+
+axe catches roughly a third of the real problems. Manual checklist for a derived site (15 min,
+Windows, NVDA + Chrome or Firefox), on home, a listing, an entry and a legal page:
+
+1. Keyboard only (unplug the mouse): Tab from the address bar; the skip link appears first and
+   Enter lands in the content. Every control is reachable, in a logical order, with a visible
+   focus ring; nothing traps focus (cookie banner, video, language menu: Escape closes it).
+2. Zoom 200% and a 320px-wide window: no horizontal scroll, no clipped text, the menu works.
+3. NVDA (Insert+F7, Elements list): landmarks are named and in the page language; headings start
+   at one `h1` and do not skip levels; links make sense out of context ("Learn more" is
+   acceptable only next to its subject).
+4. NVDA, read the page (Insert+Down): images are announced with a useful alt or skipped when
+   decorative; the language switch is announced as a collapsed/expanded button; toasts and
+   AI results are announced (live regions) without moving focus.
+5. Forms (AI inputs): each field has an announced label, errors are announced and tied to the
+   field; nothing relies on colour alone.
+6. `prefers-reduced-motion` (Windows: Settings > Accessibility > Visual effects > Animation
+   effects off): animations stop, nothing essential is lost.

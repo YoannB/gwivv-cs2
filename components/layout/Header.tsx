@@ -80,7 +80,7 @@ export function Header() {
                 ) : null}
 
                 {HEADER_NAV_ENABLED ? (
-                    <nav id="site-nav" className={cn("site-nav", open && "is-open")} aria-label="Main">
+                    <nav id="site-nav" className={cn("site-nav", open && "is-open")} aria-label={t("mainLabel")}>
                         {HEADER_SECTIONS.map((s) => (
                             <Link
                                 key={s.id}

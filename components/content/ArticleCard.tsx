@@ -13,13 +13,12 @@ export function ArticleCard({ r }: { r: SeoResource }) {
 
     return (
         <Card as="article" className="article-card">
-            <a
-                href={r.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="article-card__thumb"
-                aria-label={t(r.titleKey)}
-            >
+            <a href={r.url} target="_blank" rel="noopener noreferrer" className="article-card__thumb">
+                {/* The link's name is its CONTENT (title + new-tab hint), not an aria-label: an
+                    aria-label replaced the visible initials (axe label-content-name-mismatch). */}
+                <span className="sr-only">
+                    {t(r.titleKey)} {t("common.newTab")}
+                </span>
                 {r.kind === "video" && r.videoId ? (
                     <Image
                         src={`https://i.ytimg.com/vi/${r.videoId}/hqdefault.jpg`}

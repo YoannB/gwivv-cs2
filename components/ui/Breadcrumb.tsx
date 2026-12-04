@@ -2,7 +2,9 @@
 "use client";
 import { Breadcrumb as MuiBreadcrumb } from "./material/Breadcrumb";
 import type { AppBreadcrumbItem } from "./types";
+import { useTranslations } from "next-intl";
 
 export function Breadcrumb({ items }: { items: AppBreadcrumbItem[] }) {
-    return <MuiBreadcrumb items={items} />;
+    const t = useTranslations("nav");
+    return <MuiBreadcrumb items={items} ariaLabel={t("breadcrumbLabel")} />;
 }

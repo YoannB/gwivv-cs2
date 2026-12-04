@@ -1,13 +1,15 @@
 // components/ui/ToastRegion.tsx  (reads the neutral store, renders neutral Toasts)
 "use client";
 import { useStore, useToasts } from "@/hooks/use-store";
+import { useTranslations } from "next-intl";
 import { Toast } from "./Toast";
 
 export function ToastRegion() {
     const toasts = useToasts();
     const store = useStore();
+    const t = useTranslations("common");
     return (
-        <div className="toast-region" role="region" aria-label="Notifications" aria-live="polite">
+        <div className="toast-region" role="region" aria-label={t("notifications")} aria-live="polite">
             {toasts.map((t) => (
                 <Toast
                     key={t.id}

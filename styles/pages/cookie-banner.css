@@ -31,7 +31,7 @@
 }
 .cookie-banner__link {
     font-size: 0.82rem;
-    color: var(--accent-2);
+    color: var(--accent-2-text);
     text-decoration: underline;
 }
 .cookie-banner__purposes {

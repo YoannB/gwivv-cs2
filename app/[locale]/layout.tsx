@@ -8,9 +8,12 @@ import { routing } from "@/i18n/routing";
 import { pickMessages, type Messages } from "@/lib/client-messages";
 import { AppProviders } from "@/providers/AppProviders";
 import { hasLocale } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+
+// Target of the skip link (and of any "back to content" anchor).
+const MAIN_ID = "main";
 
 // Segment layout: validates the locale, loads messages, sets up the providers and the chrome.
 // <html>/<body> and the beforeInteractive script live in app/layout.tsx (root).
@@ -30,11 +33,20 @@ export default async function LocaleLayout({
     // Client Components only get the namespaces they read (i18n/client-messages.ts); Server
     // Components keep the full catalogue through getTranslations.
     const messages = pickMessages((await getMessages({ locale })) as Messages, CLIENT_MESSAGES);
+    const t = await getTranslations({ locale, namespace: "common" });
 
     return (
         <AppProviders locale={locale} messages={messages} initialThemeMode="system" initialConsent={null}>
+            {/* Skip link: the FIRST focusable element of every page, visually hidden until focused
+          (styles/a11y.css). A plain <a> (no client routing): the browser moves focus to the target,
+          which takes it because <main> has tabIndex={-1} (focusable by script/fragment only). */}
+            <a href={`#${MAIN_ID}`} className="skip-link">
+                {t("skipToContent")}
+            </a>
             <Header />
-            <main>{children}</main>
+            <main id={MAIN_ID} tabIndex={-1}>
+                {children}
+            </main>
             <Footer />
             <CookieBanner />
             <GtmScript />

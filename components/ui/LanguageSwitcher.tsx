@@ -4,7 +4,7 @@ import { routing, usePathname, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { switchTarget } from "@/lib/locale-switch";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 // Type derived from routing: matches exactly what `replace` expects as its `locale` option,
 // whether or not next-intl preserves the `routing.locales` literals. Single source of truth.
@@ -13,6 +13,10 @@ type ActiveLocale = (typeof routing.locales)[number];
 // Locale switch: `pathname` (logical key, from next-intl's usePathname) as
 // 1st argument; `locale` + `scroll` as 2nd argument (options). NEVER put `locale`
 // in the `to` object: its type only includes { pathname, query? } (see TS error 2353).
+//
+// Keyboard: a DISCLOSURE (button + list of buttons), not an ARIA listbox/menu: Tab / Shift+Tab move
+// through the languages, Enter/Space pick one (native buttons), Escape closes and gives focus back to
+// the toggle. The former listbox roles promised arrow-key navigation the widget never had.
 export function LanguageSwitcher() {
     const locale = useLocale();
     const t = useTranslations("showcase");
@@ -20,6 +24,8 @@ export function LanguageSwitcher() {
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
+    const btnRef = useRef<HTMLButtonElement>(null);
+    const menuId = useId();
     // Only the SERVED locales (NEXT_PUBLIC_LOCALES) are offered.
     const served = LOCALES.filter((l) => l.active);
     const current = served.find((l) => l.code === locale) ?? served[0];
@@ -45,34 +51,45 @@ export function LanguageSwitcher() {
         router.replace(target as Parameters<typeof router.replace>[0], { locale: code as ActiveLocale, scroll: false });
     };
 
+    const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key !== "Escape" || !open) return;
+        e.preventDefault();
+        setOpen(false);
+        btnRef.current?.focus();
+    };
+
     return (
-        <div className="lang" ref={ref}>
+        <div className="lang" ref={ref} onKeyDown={onKeyDown}>
             <button
+                ref={btnRef}
                 type="button"
                 className="lang__btn"
-                aria-haspopup="listbox"
                 aria-expanded={open}
-                aria-label={t("langLabel")}
+                aria-controls={open ? menuId : undefined}
                 onClick={() => setOpen((o) => !o)}
             >
-                <span className="lang__flag">{current.flag}</span>
+                {/* Accessible name = "<label> <CODE>": it CONTAINS the visible text (WCAG 2.5.3, axe
+                    label-content-name-mismatch), which an aria-label replacing "FR" did not. */}
+                <span className="sr-only">{t("langLabel")}</span>
+                <span className="lang__flag" aria-hidden="true">
+                    {current.flag}
+                </span>
                 <span>{current.code.toUpperCase()}</span>
                 <span className="lang__caret" aria-hidden="true">
                     ▾
                 </span>
             </button>
             {open && (
-                <ul className="lang__menu" role="listbox">
+                <ul id={menuId} className="lang__menu">
                     {served.map((l) => (
                         <li key={l.code}>
                             <button
                                 type="button"
-                                role="option"
-                                aria-selected={l.code === locale}
+                                aria-current={l.code === locale ? "true" : undefined}
                                 className={cn("lang__opt", l.code === locale && "is-active")}
                                 onClick={() => switchTo(l.code)}
                             >
-                                <span>{l.flag}</span>
+                                <span aria-hidden="true">{l.flag}</span>
                                 <span>{l.native}</span>
                             </button>
                         </li>

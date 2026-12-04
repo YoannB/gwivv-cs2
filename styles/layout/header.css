@@ -24,7 +24,7 @@
     min-width: 0;
 }
 .brand b {
-    color: var(--accent-2);
+    color: var(--accent-2-text);
     font-weight: 800;
 }
 .site-nav {
