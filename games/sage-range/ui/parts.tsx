@@ -1,6 +1,6 @@
 "use client";
 // Small presentational pieces shared by the game screens.
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import type { Difficulty } from "../core/config";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import type { BoardEntry } from "../core/leaderboard";
@@ -33,6 +33,29 @@ export function TargetIcon({ kind }: { kind: "valid" | "decoy" }) {
     );
 }
 
+/**
+ * Keyboard of a `radiogroup` of buttons (WAI-ARIA radio group): arrow keys, Home and End move to
+ * the previous/next enabled option AND select it (by clicking it, so its own handler runs); only
+ * the checked option is in the Tab order (`tabIndex`, set by each option). Put it on the group.
+ */
+export function onRadioKeys(e: KeyboardEvent<HTMLElement>) {
+    const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')];
+    const i = radios.indexOf(e.target as HTMLButtonElement);
+    const moves: Record<string, number> = {
+        ArrowRight: i + 1,
+        ArrowDown: i + 1,
+        ArrowLeft: i - 1,
+        ArrowUp: i - 1,
+        Home: 0,
+        End: radios.length - 1,
+    };
+    if (i < 0 || !(e.key in moves)) return;
+    e.preventDefault();
+    const next = radios[(moves[e.key] + radios.length) % radios.length];
+    next.focus();
+    next.click();
+}
+
 export function Board({
     entries,
     labels,
@@ -60,7 +83,14 @@ export function Board({
                             aria-hidden="true"
                         />
                         {e.url ? (
-                            <a className="sr-board__name" href={e.url} target="_blank" rel="noopener noreferrer">
+                            <a
+                                className="sr-board__name"
+                                href={e.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                // Visible name first (axe label-content-name-mismatch), then the hint.
+                                aria-label={`${e.name} ${labels.newTab}`}
+                            >
                                 {e.name}
                             </a>
                         ) : (
@@ -95,13 +125,19 @@ export function DifficultyPicker({
         fill(labels.difficultyLocked, { level: labels.difficulty[levels[levels.indexOf(d) - 1]] });
     return (
         <div className="sr-difficulty">
-            <div className="sr-difficulty__options" role="radiogroup" aria-label={labels.difficultyTitle}>
+            <div
+                className="sr-difficulty__options"
+                role="radiogroup"
+                aria-label={labels.difficultyTitle}
+                onKeyDown={onRadioKeys}
+            >
                 {levels.map((d) => (
                     <button
                         key={d}
                         type="button"
                         role="radio"
                         aria-checked={value === d}
+                        tabIndex={value === d ? 0 : -1}
                         className={value === d ? "sr-difficulty__option is-on" : "sr-difficulty__option"}
                         onClick={() => onChange(d)}
                         disabled={isLocked(d)}

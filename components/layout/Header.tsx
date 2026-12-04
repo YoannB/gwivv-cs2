@@ -43,6 +43,7 @@ export function Header() {
         if (!onHome || isModifiedClick(e)) return;
         if (goToSection(id)) e.preventDefault();
     };
+    const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
     const tagline = t.has("tagline") ? t("tagline") : null;
     const taglineSub = t.has("taglineSub") ? t("taglineSub") : null;
 
@@ -99,8 +100,9 @@ export function Header() {
                                 className={cn(
                                     "site-nav__link",
                                     n.accent && "site-nav__link--accent",
-                                    (pathname === n.href || pathname.startsWith(`${n.href}/`)) && "is-active",
+                                    isCurrent(n.href) && "is-active",
                                 )}
+                                aria-current={isCurrent(n.href) ? "page" : undefined}
                                 onClick={close}
                             >
                                 {t(n.key.split(".")[1])}

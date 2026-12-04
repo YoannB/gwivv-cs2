@@ -18,6 +18,8 @@ export interface PlayerStatsLabels {
     readonly unavailable: string;
     /** Contains "{time}". */
     readonly fetchedAt: string;
+    /** Hidden hint of the links that open a new tab (common.newTab). */
+    readonly newTab: string;
 }
 
 export interface FaceitCard {
@@ -77,6 +79,7 @@ export function PlayerStatsLive({
                     <dd className="stats__note">
                         <a href={faceit.href} target="_blank" rel="noopener noreferrer">
                             {faceit.note}
+                            <span className="sr-only"> {labels.newTab}</span>
                         </a>
                     </dd>
                 </div>

@@ -8,6 +8,7 @@ import Image from "next/image";
 // Server Component: static, no interaction.
 export async function Hero({ locale }: { locale: string }) {
     const t = await getTranslations({ locale, namespace: "hero" });
+    const tc = await getTranslations({ locale, namespace: "common" });
     return (
         <section id="profile" className="hero" aria-labelledby="hero-title">
             <div className="hero__inner">
@@ -33,6 +34,7 @@ export async function Hero({ locale }: { locale: string }) {
                                 >
                                     <BrandIcon id={link.id} />
                                     <span>{link.label}</span>
+                                    <span className="sr-only"> {tc("newTab")}</span>
                                 </a>
                             </li>
                         ))}

@@ -15,6 +15,7 @@ import {
     type Settings,
 } from "../core/settings";
 import { drawCrosshair } from "../render/draw";
+import { onRadioKeys } from "./parts";
 import type { SageRangeLabels } from "./types";
 
 const format = (n: number) => n.toFixed(2);
@@ -107,13 +108,19 @@ export function SettingsPanel({
                 <div className="sr-settings__crosshair">
                     <CrosshairPreview crosshair={settings.crosshair} />
                     <div className="sr-settings__controls">
-                        <div className="sr-settings__styles" role="radiogroup" aria-label={labels.crosshairStyle}>
+                        <div
+                            className="sr-settings__styles"
+                            role="radiogroup"
+                            aria-label={labels.crosshairStyle}
+                            onKeyDown={onRadioKeys}
+                        >
                             {CROSSHAIR_STYLES.map((style) => (
                                 <button
                                     key={style}
                                     type="button"
                                     role="radio"
                                     aria-checked={settings.crosshair.style === style}
+                                    tabIndex={settings.crosshair.style === style ? 0 : -1}
                                     className={settings.crosshair.style === style ? "sr-chip is-on" : "sr-chip"}
                                     onClick={() => setCrosshair({ style })}
                                 >

@@ -15,7 +15,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function RangePage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "range" });
-    const labels = t.raw("game") as SageRangeLabels;
+    const tc = await getTranslations({ locale, namespace: "common" });
+    // The new-tab hint is the site's shared one (common.newTab), not a copy under range.game.
+    const labels: SageRangeLabels = { ...(t.raw("game") as Omit<SageRangeLabels, "newTab">), newTab: tc("newTab") };
     return (
         <div className="range-page container">
             <RangeClient labels={labels} locale={locale} />

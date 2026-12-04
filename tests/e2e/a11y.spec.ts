@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ARTICLES_ENABLED } from "../../constants/site";
+import { ARTICLES_ENABLED, RANGE_ENABLED } from "../../constants/site";
 import { blockDisqus } from "./support/disqus";
 import { lp } from "./support/locale-path";
 import { localized } from "./support/pathnames";
@@ -66,6 +66,8 @@ for (const theme of THEMES) {
                 ["404", lp(locale, "/this-page-does-not-exist")],
             ];
             if (ARTICLES_ENABLED) pages.push(["articles list", localized(locale, "/articles")]);
+            // Site page (not in Axons): the Sage Range start screen.
+            if (RANGE_ENABLED) pages.push(["range", localized(locale, "/range")]);
 
             for (const [name, url] of pages) {
                 test(`${locale} ${name}`, async ({ page }) => {

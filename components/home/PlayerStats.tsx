@@ -12,6 +12,7 @@ const FACEIT_HREF = SOCIAL_LINKS.find((l) => l.id === "faceit")?.href ?? "https:
 // Leetify" link, Leetify's metrics shown as returned.
 export async function PlayerStats({ locale }: { locale: string }) {
     const t = await getTranslations({ locale, namespace: "stats" });
+    const tc = await getTranslations({ locale, namespace: "common" });
     const elo = new Intl.NumberFormat(locale).format(FACEIT_SNAPSHOT.elo);
     const asOf = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
         new Date(FACEIT_SNAPSHOT.date),
@@ -42,6 +43,7 @@ export async function PlayerStats({ locale }: { locale: string }) {
                             height={112}
                             unoptimized
                         />
+                        <span className="sr-only"> {tc("newTab")}</span>
                     </a>
                     <a
                         className="stats__view"
@@ -50,6 +52,7 @@ export async function PlayerStats({ locale }: { locale: string }) {
                         rel="noopener noreferrer"
                     >
                         {t("viewOnLeetify")}
+                        <span className="sr-only"> {tc("newTab")}</span>
                     </a>
                 </p>
             </div>
@@ -71,6 +74,7 @@ export async function PlayerStats({ locale }: { locale: string }) {
                     loading: t("loading"),
                     unavailable: t("unavailable"),
                     fetchedAt: t.raw("fetchedAt") as string,
+                    newTab: tc("newTab"),
                 }}
             />
             <SeasonHistory locale={locale} />

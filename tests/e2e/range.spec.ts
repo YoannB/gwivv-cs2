@@ -68,6 +68,29 @@ test.describe("Sage Range", () => {
         await other.close();
     });
 
+    test("keyboard: a radio group is one Tab stop, arrow keys move and select", async ({ page, isMobile }) => {
+        test.skip(isMobile, "touch devices get the explanatory screen");
+        await page.goto(RANGE);
+        await expect(page.locator(".sr")).toHaveAttribute("data-phase", "menu");
+        // Crosshair styles on the start screen; a fresh browser has the default (the first one).
+        const styles = page.locator(".sr-settings__styles [role=radio]");
+        await expect(styles.first()).toHaveAttribute("aria-checked", "true");
+        // Only the checked option is in the Tab order.
+        await expect(page.locator('.sr-settings__styles [tabindex="0"]')).toHaveCount(1);
+        await styles.first().focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(styles.nth(1)).toHaveAttribute("aria-checked", "true");
+        await expect(styles.nth(1)).toBeFocused();
+        await expect(styles.nth(1)).toHaveAttribute("tabindex", "0");
+        // Wraps around backwards, then Home goes back to the first.
+        await page.keyboard.press("ArrowLeft");
+        await page.keyboard.press("ArrowLeft");
+        await expect(styles.last()).toHaveAttribute("aria-checked", "true");
+        await page.keyboard.press("Home");
+        await expect(styles.first()).toHaveAttribute("aria-checked", "true");
+        await expect(styles.first()).toBeFocused();
+    });
+
     test("touch: an explanatory screen instead of a shrunk game", async ({ page, isMobile }) => {
         test.skip(!isMobile, "desktop flow covered above");
         await page.goto(RANGE);

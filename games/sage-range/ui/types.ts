@@ -72,6 +72,8 @@ export interface SageRangeLabels {
     ms: string;
     replay: string;
     returnToProfile: string;
+    /** Hidden hint appended to the name of a link that opens a new tab, e.g. "(new tab)". */
+    newTab: string;
     changeDifficulty: string;
     share: string;
     shareCopied: string;

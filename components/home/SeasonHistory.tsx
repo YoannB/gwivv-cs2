@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 export async function SeasonHistory({ locale }: { locale: string }) {
     if (SEASONS.length === 0) return null;
     const t = await getTranslations({ locale, namespace: "seasons" });
+    const tc = await getTranslations({ locale, namespace: "common" });
     const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 0 });
     const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
@@ -126,13 +127,14 @@ export async function SeasonHistory({ locale }: { locale: string }) {
             </table>
             <p className="seasons__source">
                 {t("asOf", { date: asOf })}
-                {" | "}
+                <span aria-hidden="true">{" | "}</span>
                 <a
                     href={`https://leetify.com/app/profile/${STEAM64_ID}/ranks`}
                     target="_blank"
                     rel="noopener noreferrer"
                 >
                     {t("source")}
+                    <span className="sr-only"> {tc("newTab")}</span>
                 </a>
             </p>
         </div>

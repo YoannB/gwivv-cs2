@@ -9,6 +9,7 @@ export async function LatestClips({ locale }: { locale: string }) {
     const clips = CLIPS.slice(0, CLIPS_ON_HOME);
     if (clips.length === 0) return null;
     const t = await getTranslations({ locale, namespace: "clips" });
+    const tc = await getTranslations({ locale, namespace: "common" });
     const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
     return (
         <section id="clips" className="clips" aria-labelledby="clips-title">
@@ -28,13 +29,14 @@ export async function LatestClips({ locale }: { locale: string }) {
                             <h3 className="clips__title">{clip.title}</h3>
                             <p className="clips__sub">
                                 <time dateTime={clip.date}>{date.format(new Date(clip.date))}</time>
-                                {" | "}
+                                <span aria-hidden="true">{" | "}</span>
                                 <a
                                     href={`https://leetify.com/app/highlight/${clip.id}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
                                     {t("source")}
+                                    <span className="sr-only"> {tc("newTab")}</span>
                                 </a>
                             </p>
                         </div>
