@@ -230,6 +230,13 @@ export interface Clip {
 /** Latest clips, newest first: the home shows the first three. */
 export const CLIPS: readonly Clip[] = [
     {
+        id: "b489f742-7d8c-4629-b5b0-6bd85c74ef5c",
+        title: "3K on Dust2",
+        date: "2026-12-06",
+        thumbnail: "https://dnkm.s3.gra.io.cloud.ovh.net/21596729-91ae-47f5-90c9-f61f28d81f3d.jpg",
+        embed: "https://dinkem.gg/clips/21596729-91ae-47f5-90c9-f61f28d81f3d/embed",
+    },
+    {
         id: "5df2767c-de9e-4b32-a7c4-b20eefd67491",
         title: "4K on Cbble",
         date: "2026-11-27",
