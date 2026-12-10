@@ -195,8 +195,9 @@
             "bestShow": "See this run",
             "bestSend": "Send my best",
             "settingsTitle": "Settings",
-            "sensitivity": "Sensitivity",
-            "sensitivityHint": "Applied while the game holds your mouse (it is captured when a session starts; Esc frees it). 1.00 = your desktop cursor speed.",
+            "sensitivity": "CS2 sensitivity",
+            "sensitivityHint": "Your in-game CS2 value: the crosshair turns 0.022 degrees per mouse count times this value, as at the centre of a CS2 screen (16:9). Applied while the game holds your mouse (captured when a session starts; Esc frees it).",
+            "rawInputNote": "Raw mouse input is not available in this browser: the sensitivity is approximate. For a closer match, turn off pointer acceleration in your system.",
             "crosshair": "Crosshair",
             "crosshairStyle": "Crosshair style",
             "crosshairStyles": {
@@ -208,6 +209,7 @@
             },
             "crosshairColor": "Crosshair colour",
             "crosshairSize": "Size",
+            "sound": "Sound effects",
             "settingsReset": "Reset settings"
         }
     },

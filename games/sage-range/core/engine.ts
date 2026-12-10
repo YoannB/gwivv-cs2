@@ -48,6 +48,8 @@ export interface Target {
     readonly headR: number;
     /** Head centre sits this far above the body centre. */
     readonly headDy: number;
+    /** Neck: half-width of the column from the head centre down to the torso (a body hit). */
+    readonly neckA: number;
     readonly travel: number;
     readonly vest: boolean;
     readonly helmet: boolean;
@@ -175,12 +177,17 @@ export function multiplier(streak: number): number {
     return 100 + Math.min(streak, POINTS.streakCap) * POINTS.streakStep;
 }
 
-/** Where a shot lands on a target: "head", "body" or null. */
+/**
+ * Where a shot lands on a target: "head", "body" or null. The zones are the drawn silhouette
+ * (`render/draw.ts`): head disc (a helmet is drawn inside it), neck column, rounded torso.
+ */
 export function hitZone(target: Target, x: number, y: number): "head" | "body" | null {
     const dx = x - target.x;
     const hy = y - (target.y - target.headDy);
     if (dx * dx + hy * hy <= target.headR * target.headR) return "head";
     const ax = Math.abs(dx);
+    // The neck counts as the body: the head bonus stays on the head the player sees.
+    if (ax <= target.neckA && hy >= 0 && y <= target.y - target.bodyB) return "body";
     const ay = Math.abs(y - target.y);
     if (ax > target.bodyA || ay > target.bodyB) return null;
     const cx = ax - (target.bodyA - target.corner);
@@ -342,22 +349,32 @@ function canOpen(state: GameState): boolean {
 }
 
 /**
- * Strafing like a player: speed builds up by `accel` per tick to the target's top speed, and at the
- * end of its lane it brakes and comes back (the same acceleration, so it pauses briefly at the edge).
+ * Distance covered while braking from `speed` to a stop, losing `accel` per tick (integer maths):
+ * (speed - accel) + (speed - 2 accel) + … over the positive terms. A target that cannot brake
+ * (no acceleration) or does not move needs no room.
+ */
+export function brakeDistance(speed: number, accel: number): number {
+    if (speed <= 0 || accel <= 0) return 0;
+    const n = Math.floor((speed - 1) / accel);
+    return n * speed - (accel * n * (n + 1)) / 2;
+}
+
+/**
+ * Strafing like a player: speed builds up by `accel` per tick to the target's top speed, and it
+ * starts braking (the same acceleration) on the last tick that still lets it stop inside its lane,
+ * so it slows down, stops at the edge and comes straight back, without a hard stop or a freeze.
  */
 function strafe(target: Target, accel: number): void {
-    const goal = target.dir * target.maxSpeed;
-    target.vq = target.vq < goal ? Math.min(goal, target.vq + accel) : Math.max(goal, target.vq - accel);
-    target.xq += target.vq;
     const max = (target.homeX + target.travel) * 100;
     const min = (target.homeX - target.travel) * 100;
-    if (target.xq >= max) {
-        target.xq = max;
-        target.dir = -1;
-    } else if (target.xq <= min) {
-        target.xq = min;
-        target.dir = 1;
-    }
+    // Speed towards the current direction after this tick, and the room left in that direction.
+    const next = Math.min(target.maxSpeed, target.vq * target.dir + accel);
+    const room = target.dir > 0 ? max - target.xq : target.xq - min;
+    if (next > 0 && next + brakeDistance(next, accel) > room) target.dir = target.dir > 0 ? -1 : 1;
+    const goal = target.dir * target.maxSpeed;
+    target.vq = target.vq < goal ? Math.min(goal, target.vq + accel) : Math.max(goal, target.vq - accel);
+    // The braking rule keeps it inside; the clamp only guards a target placed outside its lane.
+    target.xq = Math.min(max, Math.max(min, target.xq + target.vq));
     target.x = Math.trunc(target.xq / 100);
 }
 
@@ -387,6 +404,7 @@ function spawn(state: GameState): void {
     const rail = nextInt(rng, 0, RAILS.length - 1);
     const size = Math.round((cfg.size * RAILS[rail].scale) / 100);
     const bodyA = Math.round(size * 0.7);
+    const headR = Math.round(size * 0.38);
     const maxSpeed = nextInt(rng, cfg.maxSpeed[0], cfg.maxSpeed[1]);
     const travel = maxSpeed > 0 ? cfg.travel : 0;
     const half = bodyA + travel;
@@ -413,8 +431,9 @@ function spawn(state: GameState): void {
             bodyA,
             bodyB: size,
             corner: Math.round(size * 0.35),
-            headR: Math.round(size * 0.38),
+            headR,
             headDy: size + Math.round(size * 0.48),
+            neckA: Math.round(headR * 0.55),
             travel,
             vest: cfg.armor.vest,
             helmet: cfg.armor.helmet,

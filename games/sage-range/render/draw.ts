@@ -3,6 +3,7 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, EMERGE_TICKS, RAILS, RETREAT_TICKS } from "../core/config";
 import { looksValid, type GameState, type Target } from "../core/engine";
 import { crosshairGeometry, type CrosshairSettings } from "../core/settings";
+import { backdropLayer, paintRange, railLineY, VANISH_X, type BackdropCache } from "./backdrop";
 import { drawFx, type Fx } from "./fx";
 import { PALETTE } from "./palette";
 
@@ -29,6 +30,20 @@ export function computeView(width: number, height: number, dpr: number): View {
     };
 }
 
+/** Pixels the game canvas may hold, about a 1920 x 1080 screen: bounds the work per frame on any display. */
+export const MAX_CANVAS_PIXELS = 1920 * 1080;
+
+/**
+ * Device pixels per CSS pixel for a canvas of `width` x `height` CSS pixels: the screen's ratio, at most 2,
+ * lowered further so the bitmap never exceeds MAX_CANVAS_PIXELS (a 4K or high-density screen draws a
+ * slightly softer image instead of four times the pixels).
+ */
+export function canvasDpr(width: number, height: number, deviceDpr: number): number {
+    const dpr = Math.min(deviceDpr || 1, 2);
+    const area = width * height;
+    return area * dpr * dpr > MAX_CANVAS_PIXELS ? Math.sqrt(MAX_CANVAS_PIXELS / area) : dpr;
+}
+
 /** CSS-pixel point on the canvas → arena point, or null in the letterbox. */
 export function toArena(view: View, x: number, y: number): { x: number; y: number } | null {
     const ax = Math.round((x - view.offsetX) / view.scale);
@@ -37,8 +52,6 @@ export function toArena(view: View, x: number, y: number): { x: number; y: numbe
     return { x: ax, y: ay };
 }
 
-const HORIZON = 330;
-const VANISH_X = ARENA_WIDTH / 2;
 const DISTANCES = ["50 m", "25 m", "10 m"];
 
 export interface FrameInput {
@@ -48,11 +61,29 @@ export interface FrameInput {
     /** Pointer in CSS pixels, null when outside the canvas. */
     pointer: { x: number; y: number } | null;
     backdrop: HTMLImageElement | null;
+    /** The static range, painted once and reused (`render/backdrop.ts`). */
+    backdropCache: BackdropCache;
     font: string;
     /** Countdown digit to show (3, 2, 1), or null. */
     countdown: number | null;
     crosshair: CrosshairSettings;
     nowMs: number;
+    /**
+     * Render interpolation: how far real time is between the last two ticks (0..1, the
+     * simulation's leftover time / TICK_MS), and each target's x before the last tick, by id.
+     */
+    alpha: number;
+    prevX: ReadonlyMap<number, number>;
+}
+
+/**
+ * Where to draw a target that moved from `prev` to `x` during the last tick, `alpha` of the way
+ * into the next one: the engine moves in 1/60 s steps, a 144 Hz screen draws in between. Without a
+ * previous position (spawned on the last tick) it is drawn where it is. Render only: the hit test
+ * stays on the tick grid.
+ */
+export function interpolatedX(x: number, prev: number | undefined, alpha: number): number {
+    return prev === undefined ? x : prev + (x - prev) * alpha;
 }
 
 export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): void {
@@ -61,16 +92,13 @@ export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): voi
     ctx.fillStyle = "#070707";
     ctx.fillRect(0, 0, view.width, view.height);
 
-    const shake = fx.shakeMs > 0 ? (fx.shakeMs / 220) * 6 : 0;
-    const sx = shake ? (Math.random() - 0.5) * shake : 0;
-    const sy = shake ? (Math.random() - 0.5) * shake : 0;
     ctx.setTransform(
         view.dpr * view.scale,
         0,
         0,
         view.dpr * view.scale,
-        view.dpr * (view.offsetX + sx),
-        view.dpr * (view.offsetY + sy),
+        view.dpr * view.offsetX,
+        view.dpr * view.offsetY,
     );
     ctx.save();
     ctx.beginPath();
@@ -78,8 +106,13 @@ export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): voi
     ctx.clip();
 
     drawRange(ctx, input);
+    // Drawn time, in ticks: between the state before the last tick and the current one.
+    const time = state.tick - 1 + input.alpha;
     const ordered = [...state.targets].sort((a, b) => a.rail - b.rail);
-    for (const target of ordered) drawTarget(ctx, target, state.tick, input.nowMs);
+    for (const target of ordered) {
+        const x = interpolatedX(target.x, input.prevX.get(target.id), input.alpha);
+        drawTarget(ctx, x === target.x ? target : { ...target, x }, time, input.nowMs);
+    }
     drawFx(ctx, fx, input.font);
     drawPenalty(ctx, state);
     if (input.countdown !== null) drawCountdown(ctx, input.countdown, input.font);
@@ -89,26 +122,13 @@ export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): voi
     if (input.pointer) drawCrosshair(ctx, input.pointer.x, input.pointer.y, fx.recoil, input.crosshair);
 }
 
-function drawRange(ctx: CanvasRenderingContext2D, { backdrop, state, font, nowMs }: FrameInput): void {
-    // Optional picture, dimmed: the drawn range stays the main read.
-    if (backdrop && backdrop.complete && backdrop.naturalWidth > 0) {
-        const k = Math.max(ARENA_WIDTH / backdrop.naturalWidth, ARENA_HEIGHT / backdrop.naturalHeight);
-        const w = backdrop.naturalWidth * k;
-        const h = backdrop.naturalHeight * k;
-        // Blurred: the picture sets the mood, it must never show shapes a player could take for targets.
-        ctx.globalAlpha = 0.36;
-        ctx.filter = "blur(6px)";
-        ctx.drawImage(backdrop, (ARENA_WIDTH - w) / 2, (ARENA_HEIGHT - h) / 2, w, h);
-        ctx.filter = "none";
-        ctx.globalAlpha = 1;
-    }
-    const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
-    sky.addColorStop(0, "rgba(16,16,16,0.85)");
-    sky.addColorStop(1, "rgba(25,25,25,0.55)");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, ARENA_WIDTH, HORIZON);
+function drawRange(ctx: CanvasRenderingContext2D, input: FrameInput): void {
+    const { state, font, nowMs } = input;
+    const layer = backdropLayer(input.backdropCache, input.view, input.backdrop, state.config.size);
+    if (layer) ctx.drawImage(layer, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    else paintRange(ctx, state.config.size);
 
-    // Ceiling light bars, converging to the back wall.
+    // Ceiling light bars, converging to the back wall (they flicker: drawn per frame).
     for (let i = 0; i < 5; i += 1) {
         const y = 30 + i * 52;
         const half = 520 - i * 80;
@@ -117,36 +137,13 @@ function drawRange(ctx: CanvasRenderingContext2D, { backdrop, state, font, nowMs
         ctx.fillRect(VANISH_X - half, y, half * 2, 4 - i * 0.5);
     }
 
-    // Floor with perspective lanes.
-    const floor = ctx.createLinearGradient(0, HORIZON, 0, ARENA_HEIGHT);
-    floor.addColorStop(0, "rgba(30,22,15,0.82)");
-    floor.addColorStop(1, "rgba(12,10,8,0.95)");
-    ctx.fillStyle = floor;
-    ctx.fillRect(0, HORIZON, ARENA_WIDTH, ARENA_HEIGHT - HORIZON);
-    ctx.strokeStyle = "rgba(249,115,22,0.12)";
-    ctx.lineWidth = 1.5;
-    for (let i = -8; i <= 8; i += 1) {
-        ctx.beginPath();
-        ctx.moveTo(VANISH_X + i * 26, HORIZON);
-        ctx.lineTo(VANISH_X + i * 240, ARENA_HEIGHT);
-        ctx.stroke();
-    }
-
-    // Back wall line and the three rails.
-    ctx.fillStyle = "rgba(255,255,255,0.05)";
-    ctx.fillRect(0, HORIZON - 2, ARENA_WIDTH, 2);
+    // Distance labels (per frame: the display font may load after the layer was painted).
     RAILS.forEach((rail, i) => {
-        const size = Math.round((state.config.size * rail.scale) / 100);
-        const y = rail.y + size + 6;
-        ctx.fillStyle = "rgba(10,10,10,0.9)";
-        ctx.fillRect(0, y, ARENA_WIDTH, 10 + i * 4);
-        ctx.fillStyle = `rgba(249,115,22,${0.25 + i * 0.12})`;
-        ctx.fillRect(0, y, ARENA_WIDTH, 2);
         ctx.fillStyle = "rgba(242,240,235,0.35)";
         ctx.font = `600 ${14 + i * 3}px ${font}`;
         ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
-        ctx.fillText(DISTANCES[i], 18, y - 4);
+        ctx.fillText(DISTANCES[i], 18, railLineY(rail, state.config.size) - 4);
     });
 
     // Session progress, a thin bar along the top.
@@ -158,24 +155,26 @@ function drawRange(ctx: CanvasRenderingContext2D, { backdrop, state, font, nowMs
 }
 
 /** How far the target is raised: 0 hidden behind its rail, 1 fully up. */
-function raise(target: Target, tick: number): number {
-    const elapsed = tick - target.phaseStart;
+function raise(target: Target, time: number): number {
+    const elapsed = Math.max(0, time - target.phaseStart);
     if (target.phase === "emerge") return Math.min(1, elapsed / EMERGE_TICKS);
     if (target.phase === "retreat") return Math.max(0, 1 - elapsed / RETREAT_TICKS);
     return 1;
 }
 
-/** Generic range silhouette (bust): torso, neck, head. Matches the engine's hit zones. */
+/** Generic range silhouette (bust): torso, neck, head. The same shapes as the engine's hit zones (`hitZone`). */
 function silhouette(ctx: CanvasRenderingContext2D, t: Target): void {
     ctx.beginPath();
     ctx.roundRect(t.x - t.bodyA, t.y - t.bodyB, t.bodyA * 2, t.bodyB * 2, t.corner);
-    const neck = t.headR * 0.55;
-    ctx.rect(t.x - neck, t.y - t.headDy, neck * 2, t.headDy - t.bodyB + 2);
+    ctx.rect(t.x - t.neckA, t.y - t.headDy, t.neckA * 2, t.headDy - t.bodyB + 2);
     ctx.moveTo(t.x + t.headR, t.y - t.headDy);
     ctx.arc(t.x, t.y - t.headDy, t.headR, 0, Math.PI * 2);
 }
 
-/** Armour, drawn only when worn: a vest plate on the torso, a helmet shell over the head. */
+/**
+ * Armour, drawn only when worn: a vest plate on the torso, a helmet shell over the head. Both stay
+ * inside the silhouette: a helmet never makes the head (its hit zone) look bigger than it is.
+ */
 function gear(ctx: CanvasRenderingContext2D, t: Target, color: string): void {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
@@ -188,18 +187,16 @@ function gear(ctx: CanvasRenderingContext2D, t: Target, color: string): void {
         ctx.stroke();
     }
     if (t.helmet) {
-        const hy = t.y - t.headDy;
+        // The dome of the head down to just below its centre, closed by a straight brim (a chord).
         ctx.beginPath();
-        ctx.arc(t.x, hy, t.headR * 1.08, Math.PI * 1.08, Math.PI * 1.92);
-        ctx.lineTo(t.x + t.headR * 1.15, hy - t.headR * 0.05);
-        ctx.lineTo(t.x - t.headR * 1.15, hy - t.headR * 0.05);
+        ctx.arc(t.x, t.y - t.headDy, t.headR, Math.PI * 0.94, Math.PI * 2.06);
         ctx.closePath();
         ctx.fill();
     }
 }
 
-function drawTarget(ctx: CanvasRenderingContext2D, t: Target, tick: number, nowMs: number): void {
-    const up = raise(t, tick);
+function drawTarget(ctx: CanvasRenderingContext2D, t: Target, time: number, nowMs: number): void {
+    const up = raise(t, time);
     if (up <= 0) return;
     const railY = t.y + t.bodyB + 6;
     const drop = (1 - up) * (t.bodyB + t.headDy + t.headR + 8);
@@ -230,14 +227,15 @@ function drawTarget(ctx: CanvasRenderingContext2D, t: Target, tick: number, nowM
         grad.addColorStop(0, PALETTE.orangeBright);
         grad.addColorStop(1, PALETTE.orange);
         ctx.globalAlpha = open ? 1 : 0.5;
-        if (open) {
-            ctx.shadowColor = PALETTE.orange;
-            ctx.shadowBlur = 22;
-        }
         silhouette(ctx, t);
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.shadowBlur = 0;
+        if (open) {
+            // A bright outline marks it open (no blurred glow: shadows are costly on small GPUs).
+            ctx.strokeStyle = PALETTE.orangeBright;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
         // Head core and body rings: the scoring zones.
         ctx.beginPath();
         ctx.arc(t.x, t.y - t.headDy, t.headR * 0.55, 0, Math.PI * 2);
@@ -281,11 +279,11 @@ function drawTarget(ctx: CanvasRenderingContext2D, t: Target, tick: number, nowM
     // Timing ring: fills while the target holds (wait), then drains while it is open (shoot).
     if (t.phase === "guard" && revealed) {
         // Full ring = ready, but the opening itself comes after a hidden hold: wait for it.
-        const k = Math.min(1, (tick - t.phaseStart) / Math.max(1, t.guardTicks));
+        const k = Math.min(1, (time - t.phaseStart) / Math.max(1, t.guardTicks));
         const a = k < 1 ? 0.55 : 0.45 + Math.sin(nowMs / 140) * 0.2;
         ring(ctx, t, k, valid ? `rgba(255,191,85,${a})` : "rgba(136,136,136,0.4)", true);
     } else if (open) {
-        const k = 1 - (tick - t.phaseStart) / t.openTicks;
+        const k = 1 - (time - t.phaseStart) / t.openTicks;
         const pulse = 0.75 + Math.sin(nowMs / 60) * 0.25;
         ring(ctx, t, k, valid ? `rgba(255,191,85,${pulse})` : "rgba(136,136,136,0.55)", false);
     }
@@ -339,11 +337,8 @@ function drawCountdown(ctx: CanvasRenderingContext2D, digit: number, font: strin
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = PALETTE.orange;
-    ctx.shadowColor = PALETTE.orange;
-    ctx.shadowBlur = 30;
     ctx.font = `700 220px ${font}`;
     ctx.fillText(String(digit), ARENA_WIDTH / 2, ARENA_HEIGHT / 2);
-    ctx.shadowBlur = 0;
 }
 
 /**
