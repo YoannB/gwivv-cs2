@@ -37,9 +37,16 @@ async function storeBest(page: Page, code: string) {
 /** After a screen change, the difficulty picker heading sits fully below the site sticky header. */
 async function expectPickerBelowHeader(page: Page) {
     await expect(page.locator(".sr")).toHaveAttribute("data-phase", "menu");
-    const header = await page.locator(".site-header").boundingBox();
-    const heading = await page.locator(".sr-start .sr-heading").first().boundingBox();
-    expect(heading!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    const heading = page.locator(".sr-start .sr-heading").first();
+    await expect(heading).toBeInViewport();
+    // Polled: the position is read once the page scroll has settled.
+    await expect
+        .poll(async () => {
+            const header = await page.locator(".site-header").boundingBox();
+            const box = await heading.boundingBox();
+            return box!.y - (header!.y + header!.height);
+        })
+        .toBeGreaterThanOrEqual(0);
 }
 
 test.describe("Sage Range", () => {

@@ -353,6 +353,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
     // A screen change keeps the page scroll of the previous (often longer) screen: bring the game
     // back into view when its top went above the visible area. The host sets --sr-scroll-offset
     // (its sticky header) through scroll-margin-top; the session stage is fixed, so play is skipped.
+    // Instant, whatever the host scroll-behavior: a screen swap is not a navigation to animate.
     const shownPhase = useRef(phase);
     useLayoutEffect(() => {
         if (shownPhase.current === phase) return;
@@ -360,7 +361,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
         const root = rootRef.current;
         if (phase === "play" || !root) return;
         const offset = parseFloat(getComputedStyle(root).scrollMarginTop) || 0;
-        if (root.getBoundingClientRect().top < offset) root.scrollIntoView({ block: "start" });
+        if (root.getBoundingClientRect().top < offset) root.scrollIntoView({ block: "start", behavior: "instant" });
     }, [phase]);
 
     return (
