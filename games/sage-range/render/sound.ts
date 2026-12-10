@@ -18,6 +18,10 @@ export function soundsFor(events: readonly GameEvent[]): SoundKind[] {
 
 /** Overall level: kept modest, the sounds sit under whatever the player listens to. */
 const MASTER = 0.35;
+/** Sounds playing at once, at most: a burst of events never stacks up nodes. */
+export const MAX_VOICES = 4;
+/** How long each sound lasts, seconds (its last node stops by then). */
+const LENGTH: Record<SoundKind, number> = { shot: 0.12, hit: 0.09, headshot: 0.23, error: 0.24 };
 
 export interface Sound {
     /** On a user gesture: creates (or resumes) the audio context. */
@@ -40,8 +44,11 @@ export function createSound(make: MakeContext = defaultMake): Sound {
     let out: GainNode | null = null;
     let noise: AudioBuffer | null = null;
     let failed = false;
-    /** The resume asked by the last unlock, until it settles: sounds asked meanwhile wait for it. */
+    /** The resume asked by the last unlock, until it settles: one sound asked meanwhile waits for it. */
     let resuming: Promise<void> | null = null;
+    let waiting = false;
+    /** End times (context clock) of the sounds playing now. */
+    let ends: number[] = [];
 
     const tone = (
         type: OscillatorType,
@@ -82,12 +89,16 @@ export function createSound(make: MakeContext = defaultMake): Sound {
         gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
         src.connect(filter).connect(gain).connect(dest);
         src.start(at);
+        src.stop(at + LENGTH.shot);
         tone("sine", 140, 50, at, 0.09, 0.4, audio, dest);
     };
 
     const now = (kind: SoundKind, audio: AudioContext, dest: AudioNode) => {
+        const at = audio.currentTime;
+        ends = ends.filter((end) => end > at);
+        if (ends.length >= MAX_VOICES) return;
+        ends.push(at + LENGTH[kind]);
         try {
-            const at = audio.currentTime;
             if (kind === "shot") shot(audio, dest, at);
             else if (kind === "hit") tone("triangle", 900, 600, at, 0.07, 0.35, audio, dest);
             else if (kind === "headshot") {
@@ -133,9 +144,12 @@ export function createSound(make: MakeContext = defaultMake): Sound {
                 return;
             }
             // The context is still starting (the click that unlocked it also fires the first shot):
-            // play once it runs, so the first shot of a visit is heard too. Dropped if it never runs
-            // or was closed meanwhile.
-            void resuming?.then(() => {
+            // play ONE sound once it runs, so the first shot of a visit is heard too; any other sound
+            // asked meanwhile is dropped, as is this one if the context never runs or was closed.
+            if (!resuming || waiting) return;
+            waiting = true;
+            void resuming.then(() => {
+                waiting = false;
                 if (ctx === audio && audio.state === "running") now(kind, audio, dest);
             });
         },

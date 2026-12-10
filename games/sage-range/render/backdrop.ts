@@ -6,10 +6,11 @@ import { ARENA_HEIGHT, ARENA_WIDTH, RAILS } from "../core/config";
 
 export const HORIZON = 330;
 export const VANISH_X = ARENA_WIDTH / 2;
-/** Blur of the picture, in bitmap pixels (as `ctx.filter` applies it). */
-const BLUR_PX = 6;
-/** Where `ctx.filter` is unsupported, the picture goes through a copy this many times smaller. */
-const FALLBACK_SHRINK = 8;
+/**
+ * The picture is blurred by going through a copy this many times smaller, smoothed back up: no
+ * `ctx.filter` (a GPU blur that small integrated GPUs handle badly, and that older Safari ignores).
+ */
+const SHRINK = 8;
 
 /** Top of the bar a rail's targets stand behind. */
 export function railLineY(rail: { y: number; scale: number }, targetSize: number): number {
@@ -73,21 +74,15 @@ function paintPicture(ctx: CanvasRenderingContext2D, picture: HTMLImageElement, 
     const x = (ARENA_WIDTH - w) / 2;
     const y = (ARENA_HEIGHT - h) / 2;
     ctx.globalAlpha = 0.36;
-    if (typeof ctx.filter === "string") {
-        ctx.filter = `blur(${BLUR_PX}px)`;
-        ctx.drawImage(picture, x, y, w, h);
-        ctx.filter = "none";
-    } else {
-        // Safari before canvas filters: shrink, then smooth back up (a cheap blur).
-        const small = make();
-        small.width = Math.max(1, Math.round((w * px) / FALLBACK_SHRINK));
-        small.height = Math.max(1, Math.round((h * px) / FALLBACK_SHRINK));
-        const sctx = small.getContext("2d");
-        if (sctx) {
-            sctx.drawImage(picture, 0, 0, small.width, small.height);
-            ctx.imageSmoothingEnabled = true;
-            ctx.drawImage(small, x, y, w, h);
-        }
+    // Shrink, then smooth back up: a cheap blur.
+    const small = make();
+    small.width = Math.max(1, Math.round((w * px) / SHRINK));
+    small.height = Math.max(1, Math.round((h * px) / SHRINK));
+    const sctx = small.getContext("2d");
+    if (sctx) {
+        sctx.drawImage(picture, 0, 0, small.width, small.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(small, x, y, w, h);
     }
     ctx.globalAlpha = 1;
 }

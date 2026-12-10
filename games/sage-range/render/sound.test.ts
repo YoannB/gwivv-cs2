@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSound, soundsFor } from "./sound";
+import { createSound, MAX_VOICES, soundsFor } from "./sound";
 
 /** A minimal WebAudio mock: records the nodes made and the sources started. */
 function fakeAudio(state: AudioContextState = "running") {
@@ -79,11 +79,10 @@ describe("createSound", () => {
         const { audio, ctx, log } = fakeAudio();
         const sound = createSound(() => audio);
         sound.unlock();
-        sound.play("shot");
-        sound.play("shot");
-        sound.play("hit");
-        sound.play("headshot");
-        sound.play("error");
+        for (const kind of ["shot", "shot", "hit", "headshot", "error"] as const) {
+            sound.play(kind);
+            ctx.currentTime += 1;
+        }
         expect(ctx.createBuffer).toHaveBeenCalledTimes(1);
         expect(log.filter((l) => l === "start:noise")).toHaveLength(2);
         expect(log.filter((l) => l === "start:osc")).toHaveLength(2 + 1 + 2 + 1);
@@ -114,6 +113,34 @@ describe("createSound", () => {
         await new Promise((r) => setTimeout(r, 0));
         expect(ctx.resume).toHaveBeenCalledTimes(1);
         expect(log).toContain("start:noise");
+    });
+
+    it("plays at most MAX_VOICES sounds at once", () => {
+        const { audio, ctx, log } = fakeAudio();
+        const sound = createSound(() => audio);
+        sound.unlock();
+        for (let i = 0; i < MAX_VOICES + 3; i += 1) sound.play("hit");
+        expect(log.filter((l) => l === "start:osc")).toHaveLength(MAX_VOICES);
+        // Once they have ended, new sounds play again.
+        ctx.currentTime += 1;
+        sound.play("hit");
+        expect(log.filter((l) => l === "start:osc")).toHaveLength(MAX_VOICES + 1);
+    });
+
+    it("keeps only one sound waiting for the context to start", async () => {
+        const { audio, ctx, log } = fakeAudio("suspended");
+        ctx.resume.mockImplementation(() =>
+            Promise.resolve().then(() => {
+                ctx.state = "running";
+            }),
+        );
+        const sound = createSound(() => audio);
+        sound.unlock();
+        sound.play("hit");
+        sound.play("hit");
+        sound.play("error");
+        await new Promise((r) => setTimeout(r, 0));
+        expect(log.filter((l) => l === "start:osc")).toHaveLength(1);
     });
 
     it("drops a waiting sound when the context never runs or was closed", async () => {

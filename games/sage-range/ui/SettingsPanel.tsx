@@ -167,10 +167,10 @@ export function SettingsPanel({
             <label className="sr-settings__row sr-settings__sound">
                 <input
                     type="checkbox"
-                    checked={!settings.muted}
+                    checked={settings.sound}
                     onChange={(e) => {
-                        const muted = !e.target.checked;
-                        onChange((current) => ({ ...current, muted }));
+                        const sound = e.target.checked;
+                        onChange((current) => ({ ...current, sound }));
                     }}
                 />
                 <span className="sr-settings__label">{labels.sound}</span>

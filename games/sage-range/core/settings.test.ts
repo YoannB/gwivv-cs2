@@ -29,30 +29,31 @@ describe("parseSensitivity", () => {
 });
 
 describe("parseSettings", () => {
-    it("falls back to the defaults (sound on)", () => {
-        expect(DEFAULT_SETTINGS.muted).toBe(false);
+    it("falls back to the defaults (sound off)", () => {
+        expect(DEFAULT_SETTINGS.sound).toBe(false);
         expect(parseSettings(null)).toBe(DEFAULT_SETTINGS);
         expect(parseSettings({})).toEqual(DEFAULT_SETTINGS);
         expect(parseSettings({ cs2Sensitivity: "fast", crosshair: { style: "star", color: "red", size: 11 } })).toEqual(
             DEFAULT_SETTINGS,
         );
-        expect(parseSettings({ cs2Sensitivity: Number.NaN, crosshair: { size: 2.5 }, muted: "yes" })).toEqual(
+        expect(parseSettings({ cs2Sensitivity: Number.NaN, crosshair: { size: 2.5 }, sound: "yes" })).toEqual(
             DEFAULT_SETTINGS,
         );
     });
 
     it("keeps valid values", () => {
         expect(
-            parseSettings({ cs2Sensitivity: 1.35, crosshair: { style: "t", color: "#3DF07A", size: 10 }, muted: true }),
+            parseSettings({ cs2Sensitivity: 1.35, crosshair: { style: "t", color: "#3DF07A", size: 10 }, sound: true }),
         ).toEqual({
             cs2Sensitivity: 1.35,
             crosshair: { style: "t", color: "#3df07a", size: 10 },
-            muted: true,
+            sound: true,
         });
     });
 
-    it("drops the former desktop-relative sensitivity", () => {
+    it("drops the former desktop-relative sensitivity and the former sound flag", () => {
         expect(parseSettings({ sensitivity: 3 }).cs2Sensitivity).toBe(1);
+        expect(parseSettings({ muted: false }).sound).toBe(false);
     });
 });
 

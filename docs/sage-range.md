@@ -112,9 +112,10 @@ stop, no freeze at the edge. A target already strafes while guarded and keeps th
 player tracks it during the wait, and the opening is never a sudden jump. Speeds are 1/100 arena units per tick so the maths stays integer.
 
 Settings (`core/settings.ts`, saved with the bests): the CS2 sensitivity `cs2Sensitivity` 0.01–10.00 (up
-to three decimals, default 1.00), the crosshair (style, colour, size 1–10) and the sound switch (`muted`,
-sound on by default). The former `sensitivity` field (relative to the desktop cursor) has no CS2 equivalent:
-it is ignored on read and the player starts from 1.00.
+to three decimals, default 1.00), the crosshair (style, colour, size 1–10) and the sound switch (`sound`,
+OFF by default: opt-in). The former `sensitivity` field (relative to the desktop cursor) has no CS2 equivalent:
+it is ignored on read and the player starts from 1.00; the former `muted` flag is ignored too, so sound starts off
+for everyone.
 
 CS2-matched sensitivity: during a session the canvas captures the mouse (Pointer Lock, requested with
 `unadjustedMovement: true`, plain capture if the browser refuses), and the crosshair moves by
@@ -133,11 +134,16 @@ plain cursor position is used and no sensitivity applies.
 
 ## Rendering, feedback and sound
 
+Kept light for small integrated GPUs (a test on an Intel Iris Xe laptop ended in a full system freeze, cause not
+established; these limits were added after it): the canvas bitmap never exceeds `MAX_CANVAS_PIXELS` (about
+1920 x 1080, `canvasDpr` in `render/draw.ts`, device ratio at most 2), no canvas shadow or `ctx.filter` is used
+(an open target gets a bright outline, the countdown digit is flat), and sounds are opt-in and capped.
+
 - Static backdrop (`render/backdrop.ts`): the picture (dimmed, blurred so it never shows shapes a player could
   take for targets), sky, floor, lanes, back wall and rail bars are painted ONCE into an offscreen canvas at the
   canvas resolution, and drawn as one image per frame. It is rebuilt only when the canvas size, the picture (once
-  loaded) or the target size changes. Where `ctx.filter` is unsupported (older Safari), the picture is blurred by
-  shrinking it 8 times and smoothing it back up. The flickering ceiling lights, the distance labels (the display
+  loaded) or the target size changes. The picture is blurred by shrinking it 8 times and smoothing it back up
+  (no GPU filter). The flickering ceiling lights, the distance labels (the display
   font may load late) and the progress bar stay per frame.
 - Render interpolation: the simulation moves targets in 1/60 s ticks; `PlayField` keeps each target's x
   from before the last tick and `drawFrame` draws it at `prev + (x - prev) × alpha` (`interpolatedX`), with
@@ -148,10 +154,11 @@ plain cursor position is used and no sensitivity applies.
   an early shot is signalled by the red vignette (`drawPenalty`), the ring and the floating points.
 - Sounds (`render/sound.ts`): shot, hit, headshot (any head hit) and error (decoy hit, early shot), each a few
   oscillator or noise nodes, master gain 0.35. `soundsFor` maps a tick's events to sounds. The AudioContext is
-  created on the shooting click only (a user gesture), never while muted; without WebAudio, or when a node fails,
+  created on the shooting click only (a user gesture), never while the sound is off; without WebAudio, or when a node fails,
   the game plays silently. A sound asked while the context is still starting (the click that
   creates it also fires the first shot) plays as soon as the resume settles, so the first shot of a visit is
-  heard; it is dropped if the context never runs. The context is closed when the session ends.
+  heard; only one sound waits that way, and it is dropped if the context never runs. At most `MAX_VOICES` (4)
+  sounds play at once (extra ones are dropped), and every node has a scheduled stop. The context is closed when the session ends.
 
 ## Personal best, sent whenever the player wants
 

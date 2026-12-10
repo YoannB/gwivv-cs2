@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TICK_MS, TICKS_PER_SECOND } from "../core/config";
 import { stepGame, type GameState } from "../core/engine";
 import { formatClock, formatPercent } from "../core/format";
-import { computeView, drawFrame, toArena, type View } from "../render/draw";
+import { canvasDpr, computeView, drawFrame, toArena, type View } from "../render/draw";
 import { createBackdropCache } from "../render/backdrop";
 import { applyEvents, createFx, onShot, updateFx } from "../render/fx";
 import { createSound, soundsFor } from "../render/sound";
@@ -109,7 +109,7 @@ export function PlayField({
         const fx = createFx();
         const backdropCache = createBackdropCache();
         const sound = createSound();
-        const muted = () => settingsRef.current.muted;
+        const muted = () => !settingsRef.current.sound;
         const queue: { x: number; y: number }[] = [];
         // Each target's x before the last tick: the frame is drawn between it and the current x.
         const prevX = new Map<number, number>();
@@ -143,7 +143,7 @@ export function PlayField({
 
         const resize = () => {
             const rect = canvas.getBoundingClientRect();
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = canvasDpr(rect.width, rect.height, window.devicePixelRatio);
             canvas.width = Math.round(rect.width * dpr);
             canvas.height = Math.round(rect.height * dpr);
             view = computeView(rect.width, rect.height, dpr);

@@ -30,6 +30,20 @@ export function computeView(width: number, height: number, dpr: number): View {
     };
 }
 
+/** Pixels the game canvas may hold, about a 1920 x 1080 screen: bounds the work per frame on any display. */
+export const MAX_CANVAS_PIXELS = 1920 * 1080;
+
+/**
+ * Device pixels per CSS pixel for a canvas of `width` x `height` CSS pixels: the screen's ratio, at most 2,
+ * lowered further so the bitmap never exceeds MAX_CANVAS_PIXELS (a 4K or high-density screen draws a
+ * slightly softer image instead of four times the pixels).
+ */
+export function canvasDpr(width: number, height: number, deviceDpr: number): number {
+    const dpr = Math.min(deviceDpr || 1, 2);
+    const area = width * height;
+    return area * dpr * dpr > MAX_CANVAS_PIXELS ? Math.sqrt(MAX_CANVAS_PIXELS / area) : dpr;
+}
+
 /** CSS-pixel point on the canvas → arena point, or null in the letterbox. */
 export function toArena(view: View, x: number, y: number): { x: number; y: number } | null {
     const ax = Math.round((x - view.offsetX) / view.scale);
@@ -213,14 +227,15 @@ function drawTarget(ctx: CanvasRenderingContext2D, t: Target, time: number, nowM
         grad.addColorStop(0, PALETTE.orangeBright);
         grad.addColorStop(1, PALETTE.orange);
         ctx.globalAlpha = open ? 1 : 0.5;
-        if (open) {
-            ctx.shadowColor = PALETTE.orange;
-            ctx.shadowBlur = 22;
-        }
         silhouette(ctx, t);
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.shadowBlur = 0;
+        if (open) {
+            // A bright outline marks it open (no blurred glow: shadows are costly on small GPUs).
+            ctx.strokeStyle = PALETTE.orangeBright;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
         // Head core and body rings: the scoring zones.
         ctx.beginPath();
         ctx.arc(t.x, t.y - t.headDy, t.headR * 0.55, 0, Math.PI * 2);
@@ -322,11 +337,8 @@ function drawCountdown(ctx: CanvasRenderingContext2D, digit: number, font: strin
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = PALETTE.orange;
-    ctx.shadowColor = PALETTE.orange;
-    ctx.shadowBlur = 30;
     ctx.font = `700 220px ${font}`;
     ctx.fillText(String(digit), ARENA_WIDTH / 2, ARENA_HEIGHT / 2);
-    ctx.shadowBlur = 0;
 }
 
 /**

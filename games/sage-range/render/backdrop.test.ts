@@ -56,13 +56,14 @@ describe("railLineY", () => {
 describe("backdropLayer", () => {
     it("paints once at the canvas resolution and reuses the bitmap", () => {
         const main = fakeContext(true);
-        const { make, made } = maker([main.ctx]);
+        const { make, made } = maker([main.ctx, fakeContext(false).ctx]);
         const cache = createBackdropCache(make);
         const layer = backdropLayer(cache, view, picture(), 80);
         expect(layer).toBe(made[0]);
         expect(made[0].width).toBe(ARENA_WIDTH);
         expect(made[0].height).toBe(ARENA_HEIGHT);
-        expect(main.filters).toEqual(["blur(6px)", "none"]);
+        // Never a GPU filter, even where the context offers one.
+        expect(main.filters).toEqual([]);
         const painted = main.calls.length;
         expect(backdropLayer(cache, view, picture(), 80)).toBe(layer);
         expect(main.calls.length).toBe(painted);
@@ -72,16 +73,14 @@ describe("backdropLayer", () => {
         const main = fakeContext(true);
         const { make, made } = maker([main.ctx]);
         const cache = createBackdropCache(make);
-        backdropLayer(cache, view, null, 80);
-        expect(main.filters).toEqual([]);
+        const layer = backdropLayer(cache, view, null, 80);
         backdropLayer(cache, view, picture(false), 80);
-        expect(main.filters).toEqual([]);
         backdropLayer(cache, view, picture(true, 0), 80);
-        expect(main.filters).toEqual([]);
-        backdropLayer(cache, view, picture(), 80);
-        expect(main.filters).toEqual(["blur(6px)", "none"]);
-        backdropLayer(cache, { dpr: 1, scale: 0.25 }, picture(), 80);
+        // No usable picture yet: no small copy made.
         expect(made).toHaveLength(1);
+        backdropLayer(cache, view, picture(), 80);
+        expect(made).toHaveLength(2);
+        expect(backdropLayer(cache, { dpr: 1, scale: 0.25 }, picture(), 80)).toBe(layer);
         expect(made[0].width).toBe(ARENA_WIDTH / 4);
     });
 
@@ -92,7 +91,7 @@ describe("backdropLayer", () => {
         expect(made[0].height).toBe(1);
     });
 
-    it("blurs through a small copy where ctx.filter is unsupported", () => {
+    it("blurs the picture through a small copy", () => {
         const main = fakeContext(false);
         const small = fakeContext(false);
         const { make, made } = maker([main.ctx, small.ctx]);

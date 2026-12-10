@@ -26,14 +26,17 @@ export interface Settings {
      */
     readonly cs2Sensitivity: number;
     readonly crosshair: CrosshairSettings;
-    /** Game sounds off. */
-    readonly muted: boolean;
+    /**
+     * Game sounds on. Off by default (opt-in): stored under this name, so the former `muted` flag,
+     * saved as false (sound on) by every browser that opened the settings, is ignored.
+     */
+    readonly sound: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
     cs2Sensitivity: 1,
     crosshair: { style: "crossDot", color: "#f2f0eb", size: 4 },
-    muted: false,
+    sound: false,
 };
 
 /** Ready-made colours offered next to the free colour picker. */
@@ -79,7 +82,7 @@ export function parseSettings(raw: unknown): Settings {
     return {
         cs2Sensitivity: typeof r.cs2Sensitivity === "number" ? (parseSensitivity(r.cs2Sensitivity) ?? 1) : 1,
         crosshair: parseCrosshair(r.crosshair),
-        muted: r.muted === true,
+        sound: r.sound === true,
     };
 }
 
