@@ -99,6 +99,48 @@ describe("createSound", () => {
         expect(log).toEqual([]);
     });
 
+    it("plays a sound asked while the context starts once it runs (the first shot)", async () => {
+        const { audio, ctx, log } = fakeAudio("suspended");
+        ctx.resume.mockImplementation(() =>
+            Promise.resolve().then(() => {
+                ctx.state = "running";
+            }),
+        );
+        const sound = createSound(() => audio);
+        sound.unlock();
+        sound.unlock();
+        sound.play("shot");
+        expect(log).toEqual([]);
+        await new Promise((r) => setTimeout(r, 0));
+        expect(ctx.resume).toHaveBeenCalledTimes(1);
+        expect(log).toContain("start:noise");
+    });
+
+    it("drops a waiting sound when the context never runs or was closed", async () => {
+        const still = fakeAudio("suspended");
+        const stuck = createSound(() => still.audio);
+        stuck.unlock();
+        stuck.play("hit");
+        await new Promise((r) => setTimeout(r, 0));
+        // Settled but still suspended: nothing played, and nothing waits any more.
+        stuck.play("hit");
+        await new Promise((r) => setTimeout(r, 0));
+        expect(still.log).toEqual([]);
+
+        const gone = fakeAudio("suspended");
+        gone.ctx.resume.mockImplementation(() =>
+            Promise.resolve().then(() => {
+                gone.ctx.state = "running";
+            }),
+        );
+        const closed = createSound(() => gone.audio);
+        closed.unlock();
+        closed.play("hit");
+        closed.close();
+        await new Promise((r) => setTimeout(r, 0));
+        expect(gone.log).toEqual([]);
+    });
+
     it("swallows a refused resume", async () => {
         const { audio, ctx } = fakeAudio("suspended");
         ctx.resume.mockImplementation(() => Promise.reject(new Error("no")));

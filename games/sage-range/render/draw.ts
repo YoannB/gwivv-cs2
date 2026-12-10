@@ -54,6 +54,22 @@ export interface FrameInput {
     countdown: number | null;
     crosshair: CrosshairSettings;
     nowMs: number;
+    /**
+     * Render interpolation: how far real time is between the last two ticks (0..1, the
+     * simulation's leftover time / TICK_MS), and each target's x before the last tick, by id.
+     */
+    alpha: number;
+    prevX: ReadonlyMap<number, number>;
+}
+
+/**
+ * Where to draw a target that moved from `prev` to `x` during the last tick, `alpha` of the way
+ * into the next one: the engine moves in 1/60 s steps, a 144 Hz screen draws in between. Without a
+ * previous position (spawned on the last tick) it is drawn where it is. Render only: the hit test
+ * stays on the tick grid.
+ */
+export function interpolatedX(x: number, prev: number | undefined, alpha: number): number {
+    return prev === undefined ? x : prev + (x - prev) * alpha;
 }
 
 export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): void {
@@ -76,8 +92,13 @@ export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): voi
     ctx.clip();
 
     drawRange(ctx, input);
+    // Drawn time, in ticks: between the state before the last tick and the current one.
+    const time = state.tick - 1 + input.alpha;
     const ordered = [...state.targets].sort((a, b) => a.rail - b.rail);
-    for (const target of ordered) drawTarget(ctx, target, state.tick, input.nowMs);
+    for (const target of ordered) {
+        const x = interpolatedX(target.x, input.prevX.get(target.id), input.alpha);
+        drawTarget(ctx, x === target.x ? target : { ...target, x }, time, input.nowMs);
+    }
     drawFx(ctx, fx, input.font);
     drawPenalty(ctx, state);
     if (input.countdown !== null) drawCountdown(ctx, input.countdown, input.font);
@@ -120,24 +141,26 @@ function drawRange(ctx: CanvasRenderingContext2D, input: FrameInput): void {
 }
 
 /** How far the target is raised: 0 hidden behind its rail, 1 fully up. */
-function raise(target: Target, tick: number): number {
-    const elapsed = tick - target.phaseStart;
+function raise(target: Target, time: number): number {
+    const elapsed = Math.max(0, time - target.phaseStart);
     if (target.phase === "emerge") return Math.min(1, elapsed / EMERGE_TICKS);
     if (target.phase === "retreat") return Math.max(0, 1 - elapsed / RETREAT_TICKS);
     return 1;
 }
 
-/** Generic range silhouette (bust): torso, neck, head. Matches the engine's hit zones. */
+/** Generic range silhouette (bust): torso, neck, head. The same shapes as the engine's hit zones (`hitZone`). */
 function silhouette(ctx: CanvasRenderingContext2D, t: Target): void {
     ctx.beginPath();
     ctx.roundRect(t.x - t.bodyA, t.y - t.bodyB, t.bodyA * 2, t.bodyB * 2, t.corner);
-    const neck = t.headR * 0.55;
-    ctx.rect(t.x - neck, t.y - t.headDy, neck * 2, t.headDy - t.bodyB + 2);
+    ctx.rect(t.x - t.neckA, t.y - t.headDy, t.neckA * 2, t.headDy - t.bodyB + 2);
     ctx.moveTo(t.x + t.headR, t.y - t.headDy);
     ctx.arc(t.x, t.y - t.headDy, t.headR, 0, Math.PI * 2);
 }
 
-/** Armour, drawn only when worn: a vest plate on the torso, a helmet shell over the head. */
+/**
+ * Armour, drawn only when worn: a vest plate on the torso, a helmet shell over the head. Both stay
+ * inside the silhouette: a helmet never makes the head (its hit zone) look bigger than it is.
+ */
 function gear(ctx: CanvasRenderingContext2D, t: Target, color: string): void {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
@@ -150,18 +173,16 @@ function gear(ctx: CanvasRenderingContext2D, t: Target, color: string): void {
         ctx.stroke();
     }
     if (t.helmet) {
-        const hy = t.y - t.headDy;
+        // The dome of the head down to just below its centre, closed by a straight brim (a chord).
         ctx.beginPath();
-        ctx.arc(t.x, hy, t.headR * 1.08, Math.PI * 1.08, Math.PI * 1.92);
-        ctx.lineTo(t.x + t.headR * 1.15, hy - t.headR * 0.05);
-        ctx.lineTo(t.x - t.headR * 1.15, hy - t.headR * 0.05);
+        ctx.arc(t.x, t.y - t.headDy, t.headR, Math.PI * 0.94, Math.PI * 2.06);
         ctx.closePath();
         ctx.fill();
     }
 }
 
-function drawTarget(ctx: CanvasRenderingContext2D, t: Target, tick: number, nowMs: number): void {
-    const up = raise(t, tick);
+function drawTarget(ctx: CanvasRenderingContext2D, t: Target, time: number, nowMs: number): void {
+    const up = raise(t, time);
     if (up <= 0) return;
     const railY = t.y + t.bodyB + 6;
     const drop = (1 - up) * (t.bodyB + t.headDy + t.headR + 8);
@@ -243,11 +264,11 @@ function drawTarget(ctx: CanvasRenderingContext2D, t: Target, tick: number, nowM
     // Timing ring: fills while the target holds (wait), then drains while it is open (shoot).
     if (t.phase === "guard" && revealed) {
         // Full ring = ready, but the opening itself comes after a hidden hold: wait for it.
-        const k = Math.min(1, (tick - t.phaseStart) / Math.max(1, t.guardTicks));
+        const k = Math.min(1, (time - t.phaseStart) / Math.max(1, t.guardTicks));
         const a = k < 1 ? 0.55 : 0.45 + Math.sin(nowMs / 140) * 0.2;
         ring(ctx, t, k, valid ? `rgba(255,191,85,${a})` : "rgba(136,136,136,0.4)", true);
     } else if (open) {
-        const k = 1 - (tick - t.phaseStart) / t.openTicks;
+        const k = 1 - (time - t.phaseStart) / t.openTicks;
         const pulse = 0.75 + Math.sin(nowMs / 60) * 0.25;
         ring(ctx, t, k, valid ? `rgba(255,191,85,${pulse})` : "rgba(136,136,136,0.55)", false);
     }

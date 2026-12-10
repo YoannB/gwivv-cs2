@@ -40,6 +40,8 @@ export function createSound(make: MakeContext = defaultMake): Sound {
     let out: GainNode | null = null;
     let noise: AudioBuffer | null = null;
     let failed = false;
+    /** The resume asked by the last unlock, until it settles: sounds asked meanwhile wait for it. */
+    let resuming: Promise<void> | null = null;
 
     const tone = (
         type: OscillatorType,
@@ -83,6 +85,20 @@ export function createSound(make: MakeContext = defaultMake): Sound {
         tone("sine", 140, 50, at, 0.09, 0.4, audio, dest);
     };
 
+    const now = (kind: SoundKind, audio: AudioContext, dest: AudioNode) => {
+        try {
+            const at = audio.currentTime;
+            if (kind === "shot") shot(audio, dest, at);
+            else if (kind === "hit") tone("triangle", 900, 600, at, 0.07, 0.35, audio, dest);
+            else if (kind === "headshot") {
+                tone("sine", 1400, 1300, at, 0.16, 0.3, audio, dest);
+                tone("sine", 2100, 2000, at + 0.03, 0.18, 0.2, audio, dest);
+            } else tone("square", 190, 110, at, 0.22, 0.12, audio, dest);
+        } catch {
+            // A failing node must never break the game loop.
+        }
+    };
+
     return {
         unlock() {
             if (failed) return;
@@ -97,25 +113,31 @@ export function createSound(make: MakeContext = defaultMake): Sound {
                     out.gain.value = MASTER;
                     out.connect(ctx.destination);
                 }
-                if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+                if (ctx.state === "suspended" && !resuming) {
+                    const settle = () => {
+                        resuming = null;
+                    };
+                    resuming = ctx.resume().then(settle, settle);
+                }
             } catch {
                 failed = true;
                 ctx = null;
             }
         },
         play(kind) {
-            if (!ctx || !out || ctx.state !== "running") return;
-            try {
-                const at = ctx.currentTime;
-                if (kind === "shot") shot(ctx, out, at);
-                else if (kind === "hit") tone("triangle", 900, 600, at, 0.07, 0.35, ctx, out);
-                else if (kind === "headshot") {
-                    tone("sine", 1400, 1300, at, 0.16, 0.3, ctx, out);
-                    tone("sine", 2100, 2000, at + 0.03, 0.18, 0.2, ctx, out);
-                } else tone("square", 190, 110, at, 0.22, 0.12, ctx, out);
-            } catch {
-                // A failing node must never break the game loop.
+            const audio = ctx;
+            if (!audio) return;
+            const dest = out as GainNode;
+            if (audio.state === "running") {
+                now(kind, audio, dest);
+                return;
             }
+            // The context is still starting (the click that unlocked it also fires the first shot):
+            // play once it runs, so the first shot of a visit is heard too. Dropped if it never runs
+            // or was closed meanwhile.
+            void resuming?.then(() => {
+                if (ctx === audio && audio.state === "running") now(kind, audio, dest);
+            });
         },
         close() {
             const audio = ctx;

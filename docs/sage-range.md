@@ -36,7 +36,7 @@ server must replay the same session bit for bit.
 
 ## Gameplay and scoring
 
-A range silhouette (bust: head, torso; hit zones match the drawing) rises (unreadable), holds while
+A range silhouette (bust: head, neck, torso) rises (unreadable), holds while
 a dashed ring fills (identity visible: orange = hostile, grey with a no-shoot mark = decoy), waits a
 HIDDEN extra hold (the opening cannot be anticipated: reaction time stays a reaction), opens (solid
 ring draining), then sinks. Openings are staggered (`maxOpen`, `openGapTicks`) so every window stays
@@ -47,7 +47,11 @@ results say why), and a stored best that fails it is dropped on read. Hostile ta
 difficulty's armour (`armor` in `core/config.ts`): none on Recruit (one hit anywhere), a vest on
 Regular (two body hits, one head hit), vest and helmet on Elite (two hits anywhere); a protected zone
 takes two hits, an unprotected one falls to one. Shooting before it opens = early shot; shooting a decoy = heavy penalty;
-letting a decoy go = points; letting a hostile go = streak lost. Kill points = base + head bonus +
+letting a decoy go = points; letting a hostile go = streak lost. What is drawn is what can be hit (`hitZone` in `core/engine.ts`
+↔ `silhouette`/`gear` in `render/draw.ts`): the head disc is the head, the neck column and the rounded torso
+are the body (the head bonus stays on the head the player sees), and armour is drawn INSIDE the silhouette (the
+helmet is a cap over the head disc, the vest a plate on the torso), so a helmet never makes a head look bigger
+than its zone and the head zone is the same size with or without one. Kill points = base + head bonus +
 speed bonus (falls to 0 at the end of the window), times the streak multiplier; the end bonus
 rewards accuracy and head precision. Mimic decoys (Regular, Elite) look hostile until they open:
 patience is the skill. Values live in `core/config.ts`; changing them changes scores, so bump
@@ -101,8 +105,10 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
 ## Movement, sensitivity, crosshair
 
 Moving targets strafe like a player (`strafe` in `core/engine.ts`): speed builds up by `accel` per
-tick to the target's `maxSpeed`, and at the end of its lane it brakes with the same acceleration and
-comes back. A target already strafes while guarded and keeps the same motion when it opens: the
+tick to the target's `maxSpeed`. Before the end of its lane it brakes with the same acceleration,
+starting on the last tick that still lets it stop inside the lane (`brakeDistance`, integer), so it
+slows down, stops less than one tick of top speed short of the end and comes straight back: no hard
+stop, no freeze at the edge. A target already strafes while guarded and keeps the same motion when it opens: the
 player tracks it during the wait, and the opening is never a sudden jump. Speeds are 1/100 arena units per tick so the maths stays integer.
 
 Settings (`core/settings.ts`, saved with the bests): sensitivity 0.10–5.00 (two decimals; 1.00 =
@@ -120,12 +126,19 @@ capture (refused, or `pointerLock: false` in the test hook) the plain cursor pos
   loaded) or the target size changes. Where `ctx.filter` is unsupported (older Safari), the picture is blurred by
   shrinking it 8 times and smoothing it back up. The flickering ceiling lights, the distance labels (the display
   font may load late) and the progress bar stay per frame.
+- Render interpolation: the simulation moves targets in 1/60 s ticks; `PlayField` keeps each target's x
+  from before the last tick and `drawFrame` draws it at `prev + (x - prev) × alpha` (`interpolatedX`), with
+  `alpha` = the leftover simulation time / `TICK_MS`; the rise, sink and timing rings use the same
+  fractional time. A 144 Hz screen gets smooth motion; the drawing trails the engine by less than one tick
+  (at most 1.3 arena units at Elite's top speed). The hit test, the replay and the shot log stay on the tick grid.
 - No screen shake: it moved the drawn targets away from their hit zones and ignored reduced motion. A decoy hit or
   an early shot is signalled by the red vignette (`drawPenalty`), the ring and the floating points.
 - Sounds (`render/sound.ts`): shot, hit, headshot (any head hit) and error (decoy hit, early shot), each a few
   oscillator or noise nodes, master gain 0.35. `soundsFor` maps a tick's events to sounds. The AudioContext is
   created on the shooting click only (a user gesture), never while muted; without WebAudio, or when a node fails,
-  the game plays silently. The context is closed when the session ends.
+  the game plays silently. A sound asked while the context is still starting (the click that
+  creates it also fires the first shot) plays as soon as the resume settles, so the first shot of a visit is
+  heard; it is dropped if the context never runs. The context is closed when the session ends.
 
 ## Personal best, sent whenever the player wants
 

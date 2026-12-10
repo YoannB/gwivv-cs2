@@ -107,6 +107,8 @@ export function PlayField({
         const sound = createSound();
         const muted = () => settingsRef.current.muted;
         const queue: { x: number; y: number }[] = [];
+        // Each target's x before the last tick: the frame is drawn between it and the current x.
+        const prevX = new Map<number, number>();
         let view: View = computeView(1, 1, 1);
         let pointer: { x: number; y: number } | null = null;
         let countdownLeft = countdownMs;
@@ -230,6 +232,8 @@ export function PlayField({
                     let steps = 0;
                     while (acc >= TICK_MS && steps < MAX_STEPS && !game.over) {
                         const shot = queue.shift();
+                        prevX.clear();
+                        for (const t of game.targets) prevX.set(t.id, t.x);
                         const events = stepGame(game, shot ? [shot] : []);
                         applyEvents(fx, events);
                         if (!muted()) for (const kind of soundsFor(events)) sound.play(kind);
@@ -257,6 +261,8 @@ export function PlayField({
                 countdown: countdownLeft > 0 ? Math.ceil(countdownLeft / (countdownMs / 3)) : null,
                 crosshair: settingsRef.current.crosshair,
                 nowMs: now,
+                alpha: Math.min(1, acc / TICK_MS),
+                prevX,
             });
             const next = readHud(game);
             if (!sameHud(next, lastHud)) {
