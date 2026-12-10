@@ -8,7 +8,7 @@ import {
     verify,
 } from "@/games/sage-range/server";
 import { clientIpFrom, hitRateLimit } from "@/lib/ai/rate-limit";
-import { addEntry, readBoards, readCachedProfile, saveCachedProfile } from "@/lib/range-scores";
+import { addEntry, pruneCachedProfiles, readBoards, readCachedProfile, saveCachedProfile } from "@/lib/range-scores";
 import { SERVER_ENV } from "@/lib/env-server";
 import {
     isFresh,
@@ -185,6 +185,11 @@ export async function POST(req: Request) {
         const { boards, rank, duplicate } = await addEntry(
             submission.difficulty,
             entryFrom({ name, avatar: profile.avatar, url: profile.url }, summary, day, run),
+        );
+        // A cached profile lives only as long as its player's board line: drop the evicted players and
+        // this one too when it did not rank (best effort, never fails the submission).
+        await pruneCachedProfiles(boards).catch((error: unknown) =>
+            console.error(`[range] profile prune failed — ${String(error)}`),
         );
         if (duplicate) return reply({ status: "error", error: "duplicate" }, 409);
         return reply({ status: "ok", rank, score: summary.score, name, boards });

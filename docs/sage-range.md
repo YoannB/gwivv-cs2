@@ -86,7 +86,11 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
   the persona name (cleaned and filtered by the game) with the medium avatar and the canonical
   profile URL; one board line per profile. Resolved profiles are cached in the same store (key
   `steam-<id64|vanity>-<id>`, `lib/steam-profile.ts` → `profileCacheKey`): used without asking Steam
-  for 24 h (`PROFILE_FRESH_MS`), and past that as a fallback when Steam does not answer. The link is not proof of ownership: a demo board,
+  for 24 h (`PROFILE_FRESH_MS`), and past that as a fallback when Steam does not answer. A cached
+  profile lives only as long as its player holds a board line: after every submission that reaches the
+  board write, `pruneCachedProfiles` (`lib/range-scores.ts`) deletes the `steam-` keys whose SteamID64
+  is on no board (evicted players, unranked submissions, every profile once a new season starts and
+  someone submits). Best effort: a prune failure is logged, never fails the submission. The link is not proof of ownership: a demo board,
   moderated by hand. Avatars load from `*.steamstatic.com` (`img-src` in `lib/security-headers.ts`).
 - Touch-only devices (`(hover: none) and (pointer: coarse)`) get an explanatory screen; the switch
   is CSS-only (no hydration mismatch).
@@ -140,6 +144,7 @@ Removing one entry by hand: download it with `npx netlify blobs:get sage-range b
 JSON, upload it with `npx netlify blobs:set sage-range boards-<BOARD_ID> --input <file>`. Bumping
 `RULES_VERSION` also starts empty boards, but it changes the rules and invalidates every share link.
 
-Removing a player on request (the privacy policy promises it): remove their board entry as above, then
-the cached profile, `npx netlify blobs:delete sage-range steam-id64-<SteamID64>` (and
-`steam-vanity-<name>` if they pasted a `/id/` link; `blobs:list` shows the keys).
+Removing a player on request (the privacy policy promises it): remove their board entry as above; the
+next submission prunes their cached profile, or delete it at once with
+`npx netlify blobs:delete sage-range steam-id64-<SteamID64>` (and `steam-vanity-<name>` if they pasted
+a `/id/` link; `npx netlify blobs:list sage-range` shows the keys).

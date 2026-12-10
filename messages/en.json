@@ -446,7 +446,7 @@
                             "text": "Theme preferences and cookie consent are stored locally in your browser (cookie + localStorage) and are not transmitted to the server.",
                             "when": ["!ai"]
                         },
-                        "Sage Range leaderboard (the mini-game on the /range page): if you choose to send a score, you enter the link of your Steam profile. The server then asks Steam (Valve) for that profile's public name, its avatar and its Steam identifier (SteamID64). This information is stored with the host (Netlify Blobs) together with the score and a few session statistics (accuracy, headshot share, reaction time, date), then published on the leaderboard, visible to everyone, with a link to your Steam profile. The resolved profile is also kept on the server so that your later submissions do not depend on Steam.",
+                        "Sage Range leaderboard (the mini-game on the /range page): if you choose to send a score, you enter the link of your Steam profile. The server then asks Steam (Valve) for that profile's public name, its avatar and its Steam identifier (SteamID64). This information is stored with the host (Netlify Blobs) together with the score and a few session statistics (accuracy, headshot share, reaction time, date), then published on the leaderboard, visible to everyone, with a link to your Steam profile. The resolved profile is also kept on the server, only while your entry is on the leaderboard, so that your later submissions do not depend on Steam; it is deleted when your entry leaves the leaderboard.",
                         "The IP address of a score submission is only used to limit the number of requests, in memory, and is not stored.",
                         "Leaderboard avatars are loaded directly from Steam's image servers (steamstatic.com): when you view the leaderboard, your browser sends them your IP address and the usual technical details of a web request.",
                         "The game keeps in your browser (localStorage) your best scores and the code of those sessions, your settings (sensitivity, crosshair) and the last Steam profile link you entered. This data is only sent to the server when you send a score.",
@@ -501,7 +501,7 @@
                             "when": ["!ai"]
                         },
                         "Game data stored locally (best scores, settings, profile link) is kept as long as your browser keeps it and until you delete it.",
-                        "A Sage Range leaderboard entry stays published as long as the current season's leaderboard is shown; with each new season or rules change, a new empty leaderboard replaces it. You can ask at any time for your entry and the profile kept on the server to be deleted at {contactEmail}.",
+                        "A Sage Range leaderboard entry stays published as long as the current season's leaderboard is shown; with each new season or rules change, a new empty leaderboard replaces it. You can ask at any time for your entry to be deleted at {contactEmail}; the profile kept on the server is then deleted with it.",
                         "Host technical logs are kept for the period strictly necessary to operate and secure the service."
                     ]
                 },

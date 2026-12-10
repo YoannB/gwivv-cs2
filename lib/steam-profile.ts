@@ -4,6 +4,7 @@
 // proof of ownership: this is a demo board, entries are moderated by hand (docs/sage-range.md).
 
 const STEAM_ID64 = /^7656119\d{10}$/;
+const PROFILE_URL = "https://steamcommunity.com/profiles/";
 const VANITY = /^[A-Za-z0-9_-]{2,32}$/;
 const HOSTS = new Set(["steamcommunity.com", "www.steamcommunity.com"]);
 
@@ -114,9 +115,36 @@ export interface CachedProfile {
     readonly at: number;
 }
 
+/** Prefix of every cached profile key in the store. */
+export const PROFILE_CACHE_PREFIX = "steam-";
+
 /** Store key of a pasted profile (vanity names are case-insensitive on Steam). */
 export function profileCacheKey(ref: ProfileRef): string {
-    return `steam-${ref.kind}-${ref.id.toLowerCase()}`;
+    return `${PROFILE_CACHE_PREFIX}${ref.kind}-${ref.id.toLowerCase()}`;
+}
+
+/** SteamID64 that a cache key names by itself (`/profiles/` links); null for a vanity key (read the entry). */
+export function id64FromCacheKey(key: string): string | null {
+    const id = key.startsWith(`${PROFILE_CACHE_PREFIX}id64-`) ? key.slice(PROFILE_CACHE_PREFIX.length + 5) : "";
+    return STEAM_ID64.test(id) ? id : null;
+}
+
+/** SteamID64s of the players on the boards, from their canonical profile URLs. */
+export function boardSteamIds(urls: Iterable<string | null>): Set<string> {
+    const ids = new Set<string>();
+    for (const url of urls) {
+        const id = url?.startsWith(PROFILE_URL) ? url.slice(PROFILE_URL.length) : "";
+        if (STEAM_ID64.test(id)) ids.add(id);
+    }
+    return ids;
+}
+
+/**
+ * Whether a cached profile must go: the cache only outlives a submission while its player holds a board
+ * line. `id64` null (unreadable entry) is pruned too.
+ */
+export function isStaleProfile(id64: string | null, onBoards: ReadonlySet<string>): boolean {
+    return id64 === null || !onBoards.has(id64);
 }
 
 /** Reads a stored entry defensively: anything unexpected is a cache miss. */

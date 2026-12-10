@@ -1,7 +1,10 @@
 // @vitest-environment node
 import {
     PROFILE_FRESH_MS,
+    boardSteamIds,
+    id64FromCacheKey,
     isFresh,
+    isStaleProfile,
     parseCachedProfile,
     parseProfileInput,
     parseProfileXml,
@@ -159,5 +162,34 @@ describe("cached profiles", () => {
         expect(isFresh(cached, 1_000)).toBe(true);
         expect(isFresh(cached, 1_000 + PROFILE_FRESH_MS - 1)).toBe(true);
         expect(isFresh(cached, 1_000 + PROFILE_FRESH_MS)).toBe(false);
+    });
+});
+
+describe("pruning cached profiles", () => {
+    const OTHER = "76561198000000001";
+
+    it("reads the SteamID64 of an id64 key only", () => {
+        expect(id64FromCacheKey(`steam-id64-${ID}`)).toBe(ID);
+        expect(id64FromCacheKey("steam-id64-123")).toBeNull();
+        expect(id64FromCacheKey("steam-vanity-ace")).toBeNull();
+        expect(id64FromCacheKey(`boards-${ID}`)).toBeNull();
+    });
+
+    it("collects the SteamID64s of canonical profile URLs on the boards", () => {
+        const ids = boardSteamIds([
+            `https://steamcommunity.com/profiles/${ID}`,
+            null,
+            "https://steamcommunity.com/id/ace",
+            "https://steamcommunity.com/profiles/123",
+            `https://example.com/profiles/${OTHER}`,
+        ]);
+        expect([...ids]).toEqual([ID]);
+    });
+
+    it("prunes a profile whose player holds no board line, or an unreadable one", () => {
+        const onBoards = new Set([ID]);
+        expect(isStaleProfile(ID, onBoards)).toBe(false);
+        expect(isStaleProfile(OTHER, onBoards)).toBe(true);
+        expect(isStaleProfile(null, onBoards)).toBe(true);
     });
 });

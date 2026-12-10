@@ -29,6 +29,13 @@ export interface CasStore {
     /** `etag` null = create only if the key is missing. Returns false if the condition fails. */
     write(key: string, value: object, etag: string | null): Promise<boolean>;
 }
+/** A CAS store that can also enumerate and delete keys (the Sage Range store prunes cached profiles). */
+export interface ListableCasStore extends CasStore {
+    /** Keys starting with `prefix`, in no particular order. */
+    list(prefix: string): Promise<string[]>;
+    /** Removes a key; a missing key is not an error. */
+    delete(key: string): Promise<void>;
+}
 export interface CasDeps {
     store: CasStore;
     maxAttempts: number;
@@ -170,7 +177,7 @@ export async function refund(deps: CasDeps, ticket: QuotaTicket): Promise<void> 
  * In-memory store with the same CAS semantics as Blobs. DEV / TESTS ONLY: it is local
  * to one serverless instance, so worthless as a production quota.
  */
-export function createMemoryStore(): CasStore {
+export function createMemoryStore(): ListableCasStore {
     const map = new Map<string, { json: string; etag: string }>();
     let seq = 0;
     return {
@@ -185,6 +192,12 @@ export function createMemoryStore(): CasStore {
             seq += 1;
             map.set(key, { json: JSON.stringify(value), etag: String(seq) });
             return true;
+        },
+        async list(prefix) {
+            return [...map.keys()].filter((key) => key.startsWith(prefix));
+        },
+        async delete(key) {
+            map.delete(key);
         },
     };
 }
