@@ -2,8 +2,8 @@ import { ClipPlayer } from "@/components/home/ClipPlayer";
 import { CLIPS, CLIPS_ON_HOME } from "@/constants/site";
 import { getTranslations } from "next-intl/server";
 
-// The latest gameplay clips (CLIPS in constants/site.ts, newest first): a click-to-play player
-// per clip and a link to its original Leetify page. Renders nothing without clips.
+// The latest gameplay clips (CLIPS in constants/site.ts, newest first): a click-to-play player on
+// the site's own copy of each clip, and a link to its Leetify page (valid while Leetify keeps it). Renders nothing without clips.
 // Server Component; only the player is a Client Component.
 export async function LatestClips({ locale }: { locale: string }) {
     const clips = CLIPS.slice(0, CLIPS_ON_HOME);
@@ -22,7 +22,7 @@ export async function LatestClips({ locale }: { locale: string }) {
                         <ClipPlayer
                             title={clip.title}
                             thumbnail={clip.thumbnail}
-                            embed={clip.embed}
+                            video={clip.video}
                             playLabel={t("play", { title: clip.title })}
                         />
                         <div className="clips__meta">

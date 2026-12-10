@@ -57,16 +57,16 @@ test.describe("Home — structural smoke", () => {
         );
     });
 
-    test("the latest clips load the provider player only after a click", async ({ page }) => {
+    test("the latest clips load their local video only after a click", async ({ page }) => {
         test.skip(CLIPS.length === 0, "no clip declared in constants/site.ts");
         await page.goto("/");
 
         const items = page.locator(".clips__item");
         await expect(items).toHaveCount(Math.min(CLIPS.length, CLIPS_ON_HOME));
         const first = items.first();
-        await expect(first.locator("iframe")).toHaveCount(0);
+        await expect(first.locator("video")).toHaveCount(0);
         await first.locator("button.clip-player__poster").click();
-        await expect(first.locator("iframe")).toHaveAttribute("src", CLIPS[0].embed);
+        await expect(first.locator("video")).toHaveAttribute("src", CLIPS[0].video);
     });
 
     test("the highlights show every YouTube montage and play it only after a click", async ({ page }) => {
