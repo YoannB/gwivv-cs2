@@ -114,13 +114,15 @@
             "difficultyHint": {
                 "recruit": "Large still targets, no armour: one hit is enough. One window at a time, 1.2 s to strike.",
                 "regular": "Vests: two body hits, one to the head. Smaller targets that strafe, a few disguised decoys, under a second.",
-                "elite": "Vests and helmets: two hits anywhere. Small strafing targets, many disguised decoys, two windows can overlap, 0.7 s. Very hard, yet within human reach."
+                "elite": "Vests and helmets: two hits anywhere. Small strafing targets, many disguised decoys, two windows can overlap, 1 s. Very hard, yet within human reach."
             },
             "start": "Start training",
             "controlsTitle": "Controls",
             "controlAim": "Aim with the mouse",
-            "controlShoot": "Left click to shoot",
+            "controlShoot": "Shoot",
             "controlPause": "Pause, resume or quit",
+            "controlShootKey": "Left click",
+            "controlPauseKey": "Esc",
             "bestTitle": "Personal best",
             "bestNone": "No score yet",
             "boardTitle": "Global top 10",
@@ -159,8 +161,10 @@
             "returnToProfile": "Return to profile",
             "changeDifficulty": "Change difficulty",
             "share": "Share my score",
+            "shareSession": "Share this session",
             "shareCopied": "Copied to clipboard",
             "shareText": "I scored {score} on Sage Range ({difficulty}). Can you beat it?",
+            "shareSessionText": "{score} on Sage Range ({difficulty}). Can you beat it?",
             "submitTitle": "You made the global top 10",
             "submit": "Save my score",
             "submitting": "Verifying the session...",
@@ -170,6 +174,8 @@
             "mobileText": "Sage Range is about precise aim and timing; a fingertip hides the target it touches. Open this page on a computer with a mouse to train.",
             "mobileCopy": "Copy the link",
             "submitDuplicate": "This session is already on the leaderboard.",
+            "submitRejected": "The server refused this session: it does not pass the leaderboard checks. Sending it again will not help, play a new session.",
+            "sessionRefused": "Reactions faster than a human: this session counts neither as a best nor for the leaderboard.",
             "sharedTitle": "Shared session",
             "sharedBy": "Played by {name}.",
             "sharedVerified": "Replayed and verified in your browser.",
@@ -421,11 +427,11 @@
                     "heading": "Data collected",
                     "body": [
                         {
-                            "text": "This site deliberately collects no identifiable personal data server-side, except for any information you freely submit to obtain an AI response.",
+                            "text": "This site does not knowingly collect any identifying personal data on the server, apart from what you freely submit to get an AI answer and the Sage Range leaderboard data described below.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "This site deliberately collects no identifiable personal data server-side.",
+                            "text": "This site does not knowingly collect any identifying personal data on the server, apart from the Sage Range leaderboard data described below.",
                             "when": ["!ai"]
                         },
                         {
@@ -440,6 +446,10 @@
                             "text": "Theme preferences and cookie consent are stored locally in your browser (cookie + localStorage) and are not transmitted to the server.",
                             "when": ["!ai"]
                         },
+                        "Sage Range leaderboard (the mini-game on the /range page): if you choose to send a score, you enter the link of your Steam profile. The server then asks Steam (Valve) for that profile's public name, its avatar and its Steam identifier (SteamID64). This information is stored with the host (Netlify Blobs) together with the score and a few session statistics (accuracy, headshot share, reaction time, date), then published on the leaderboard, visible to everyone, with a link to your Steam profile. The resolved profile is also kept on the server so that your later submissions do not depend on Steam.",
+                        "The IP address of a score submission is only used to limit the number of requests, in memory, and is not stored.",
+                        "Leaderboard avatars are loaded directly from Steam's image servers (steamstatic.com): when you view the leaderboard, your browser sends them your IP address and the usual technical details of a web request.",
+                        "The game keeps in your browser (localStorage) your best scores and the code of those sessions, your settings (sensitivity, crosshair) and the last Steam profile link you entered. This data is only sent to the server when you send a score.",
                         {
                             "text": "If you choose to show the comments of an entry, the Disqus service loads in your browser and receives the data needed to display them (such as your IP address and browser information); what you post there is processed by Disqus under its own privacy policy: https://disqus.com/privacy-policy/.",
                             "when": ["comments"]
@@ -453,6 +463,7 @@
                         {
                             "list": [
                                 "the functioning of the site (contract performance / legitimate interest)",
+                                "the public Sage Range leaderboard, when you choose to send a score to it (performance of the requested service)",
                                 {
                                     "text": "audience measurement (consent)",
                                     "when": ["gtm"]
@@ -489,6 +500,8 @@
                             "text": "Locally stored data (theme, consent) is kept as long as your browser retains it and until you delete it.",
                             "when": ["!ai"]
                         },
+                        "Game data stored locally (best scores, settings, profile link) is kept as long as your browser keeps it and until you delete it.",
+                        "A Sage Range leaderboard entry stays published as long as the current season's leaderboard is shown; with each new season or rules change, a new empty leaderboard replaces it. You can ask at any time for your entry and the profile kept on the server to be deleted at {contactEmail}.",
                         "Host technical logs are kept for the period strictly necessary to operate and secure the service."
                     ]
                 },
@@ -507,6 +520,7 @@
                             "text": "When you show the comments, Disqus, a third-party provider, receives the data needed to display them and processes it under its own policy.",
                             "when": ["comments"]
                         },
+                        "For the Sage Range leaderboard, Steam (Valve Corporation, United States) receives the request to read the profile whose link you give, and its image servers receive the IP address of visitors who display the avatars.",
                         "If any transfer outside the European Union occurs, it is framed by appropriate safeguards (European Commission standard contractual clauses or an adequacy decision)."
                     ]
                 },

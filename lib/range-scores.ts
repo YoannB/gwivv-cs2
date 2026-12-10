@@ -2,7 +2,9 @@ import "server-only";
 // Storage of the SAGE RANGE global top scores (IO adapter; the ranking rules live in the game,
 // games/sage-range/core/leaderboard.ts). Prod: Netlify Blobs, strong consistency, conditional
 // writes (ETag) so two players finishing at once never erase each other. Dev/test: process memory.
-// Only the public board is stored (tag, score, a few stats, the day): no IP, no identifier.
+// Stored: the public boards (Steam persona name, avatar and profile URL with its SteamID64, score, a
+// few stats, the day) and the Steam profiles resolved for them (one key per pasted profile, so a
+// repeat submission does not depend on Steam answering). Never the IP.
 import {
     BOARDS_KEY,
     emptyBoards,
@@ -12,6 +14,7 @@ import {
     type Boards,
     type Difficulty,
 } from "@/games/sage-range/server";
+import { parseCachedProfile, type CachedProfile } from "./steam-profile";
 import { getStore } from "@netlify/blobs";
 import { bufferResponse, createMemoryStore, withDeadline, type CasStore } from "./ai/quota-core";
 
@@ -70,4 +73,20 @@ export async function addEntry(
     };
     const { boards, rank, duplicate } = await withDeadline(work(), DEADLINE_MS);
     return { boards, rank, duplicate };
+}
+
+/** A Steam profile resolved earlier (key: lib/steam-profile.ts profileCacheKey), or null. Throws when the store fails. */
+export async function readCachedProfile(key: string): Promise<CachedProfile | null> {
+    const entry = await withDeadline(store().read(key), DEADLINE_MS);
+    return entry ? parseCachedProfile(entry.data) : null;
+}
+
+/** Keeps a resolved profile (last write wins: a lost race only keeps a slightly older copy). */
+export async function saveCachedProfile(key: string, cached: CachedProfile): Promise<void> {
+    const s = store();
+    const work = async () => {
+        const current = await s.read(key);
+        await s.write(key, cached, current?.etag ?? null);
+    };
+    await withDeadline(work(), DEADLINE_MS);
 }

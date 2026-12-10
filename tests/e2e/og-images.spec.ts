@@ -52,6 +52,10 @@ test.describe("Social images", () => {
         test(`legal page (${locale})`, async ({ request }) => {
             await checkPage(request, localized(locale, "/legal"), new RegExp(`^/og/${locale}/legal\\.png$`));
         });
+
+        test(`range page (${locale})`, async ({ request }) => {
+            await checkPage(request, localized(locale, "/range"), new RegExp(`^/og/${locale}/range\\.png$`));
+        });
     }
 
     test.describe("article entry", () => {

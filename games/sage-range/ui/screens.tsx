@@ -57,6 +57,18 @@ export function StartScreen({
                 <p className="sr-motto">{labels.motto}</p>
                 <p className="sr-lead">{labels.intro}</p>
 
+                <h2 className="sr-heading">{labels.difficultyTitle}</h2>
+                <DifficultyPicker
+                    value={difficulty}
+                    onChange={onDifficulty}
+                    labels={labels}
+                    isLocked={(d) => !isUnlocked(saved ?? EMPTY_SAVED, d)}
+                />
+
+                <button type="button" className="sr-btn sr-btn--primary sr-start__go" onClick={onStart}>
+                    {labels.start}
+                </button>
+
                 <h2 className="sr-heading">{labels.rulesTitle}</h2>
                 <ul className="sr-rules">
                     <li>
@@ -80,18 +92,6 @@ export function StartScreen({
                         <span>{labels.ruleHead}</span>
                     </li>
                 </ul>
-
-                <h2 className="sr-heading">{labels.difficultyTitle}</h2>
-                <DifficultyPicker
-                    value={difficulty}
-                    onChange={onDifficulty}
-                    labels={labels}
-                    isLocked={(d) => !isUnlocked(saved ?? EMPTY_SAVED, d)}
-                />
-
-                <button type="button" className="sr-btn sr-btn--primary sr-start__go" onClick={onStart}>
-                    {labels.start}
-                </button>
 
                 <SettingsPanel labels={labels} settings={saved?.settings ?? DEFAULT_SETTINGS} onChange={onSettings} />
             </div>
@@ -163,11 +163,11 @@ export function StartScreen({
                         </dt>
                         <dd>{labels.controlAim}</dd>
                         <dt>
-                            <kbd>LMB</kbd>
+                            <kbd>{labels.controlShootKey}</kbd>
                         </dt>
                         <dd>{labels.controlShoot}</dd>
                         <dt>
-                            <kbd>Esc</kbd>
+                            <kbd>{labels.controlPauseKey}</kbd>
                         </dt>
                         <dd>{labels.controlPause}</dd>
                     </dl>
@@ -205,6 +205,8 @@ export type ResultsMode =
           game: GameState;
           newBest: boolean;
           canSubmit: boolean;
+          /** The server would refuse this session (inhuman reactions): it is neither a best nor sendable. */
+          refused: boolean;
           onReplay: () => void;
           onMenu: () => void;
           onSubmitted: (name: string) => void;
@@ -238,7 +240,8 @@ export function ResultsScreen({
     const ms = (v: number | null) => (v === null ? "-" : fill(labels.ms, { value: formatNumber(v, locale) }));
     const own = mode.kind === "own";
     const best = Math.max(saved ? bestScore(saved, summary.difficulty) : 0, own ? summary.score : 0);
-    const shareText = fill(labels.shareText, {
+    // Someone else's session is shared in neutral words, never as "my score".
+    const shareText = fill(own ? labels.shareText : labels.shareSessionText, {
         score: formatNumber(summary.score, locale),
         difficulty: labels.difficulty[summary.difficulty],
     });
@@ -276,6 +279,7 @@ export function ResultsScreen({
                         {best > 0 ? formatNumber(best, locale) : labels.bestNone}
                     </p>
                     {own && mode.newBest ? <p className="sr-badge">{labels.newBest}</p> : null}
+                    {own && mode.refused ? <p className="sr-error">{labels.sessionRefused}</p> : null}
                 </div>
             </div>
 
@@ -337,7 +341,11 @@ export function ResultsScreen({
                         </button>
                     </>
                 )}
-                <ShareButton text={shareText} label={labels.share} copied={labels.shareCopied} />
+                <ShareButton
+                    text={shareText}
+                    label={own ? labels.share : labels.shareSession}
+                    copied={labels.shareCopied}
+                />
                 {returnLink}
             </div>
         </div>
@@ -406,6 +414,7 @@ function SubmitScore({
                 identity: labels.profileInvalid,
                 name: labels.nameBlocked,
                 steam: labels.steamUnavailable,
+                rejected: labels.submitRejected,
                 duplicate: labels.submitDuplicate,
             };
             setStatus({ kind: "error", message: (result && messages[result.error]) || labels.submitError });

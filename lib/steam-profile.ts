@@ -102,3 +102,35 @@ export function parseSummaryAnswer(json: unknown, id64: string): SteamProfile | 
         url: `https://steamcommunity.com/profiles/${id64}`,
     };
 }
+
+// --- Resolved profiles kept in the leaderboard store (so a repeat submission does not depend on Steam) ---
+
+/** A cached profile is used without asking Steam for this long; older, only when Steam does not answer. */
+export const PROFILE_FRESH_MS = 24 * 60 * 60 * 1000;
+
+export interface CachedProfile {
+    readonly profile: SteamProfile;
+    /** When Steam last confirmed it, ms since the epoch. */
+    readonly at: number;
+}
+
+/** Store key of a pasted profile (vanity names are case-insensitive on Steam). */
+export function profileCacheKey(ref: ProfileRef): string {
+    return `steam-${ref.kind}-${ref.id.toLowerCase()}`;
+}
+
+/** Reads a stored entry defensively: anything unexpected is a cache miss. */
+export function parseCachedProfile(raw: unknown): CachedProfile | null {
+    const entry = record(raw);
+    const p = record(entry?.profile);
+    if (!entry || !p || typeof entry.at !== "number" || !Number.isFinite(entry.at)) return null;
+    if (typeof p.id64 !== "string" || !STEAM_ID64.test(p.id64) || typeof p.name !== "string") return null;
+    if (p.avatar !== null && (typeof p.avatar !== "string" || !AVATAR.test(p.avatar))) return null;
+    if (p.url !== `https://steamcommunity.com/profiles/${p.id64}`) return null;
+    return { profile: { id64: p.id64, name: p.name, avatar: p.avatar, url: p.url }, at: entry.at };
+}
+
+/** True while a cached profile can be used without asking Steam again. */
+export function isFresh(cached: CachedProfile, now: number): boolean {
+    return now - cached.at < PROFILE_FRESH_MS;
+}

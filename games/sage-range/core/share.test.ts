@@ -1,9 +1,19 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { RULES_VERSION } from "./config";
+import { BOARD_ID, RULES_VERSION } from "./config";
 import { createGame, stepGame } from "./engine";
-import { decodeRun, encodeRun, payloadFromRun, runCodeFromHash, runFromGame, runId, type SharedRun } from "./share";
-import { replay, toPayload } from "./submission";
+import { EMPTY_SAVED, type SavedData } from "./saved";
+import {
+    decodeRun,
+    encodeRun,
+    payloadFromRun,
+    runCodeFromHash,
+    runFromGame,
+    runId,
+    withRankableBests,
+    type SharedRun,
+} from "./share";
+import { isHuman, replay, toPayload } from "./submission";
 import { summarize } from "./summary";
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -103,5 +113,37 @@ describe("payloadFromRun", () => {
         expect(payloadFromRun(run, "https://steamcommunity.com/id/ace")).toEqual(
             toPayload(state, "https://steamcommunity.com/id/ace"),
         );
+    });
+});
+
+describe("withRankableBests", () => {
+    const best = (code: string) => ({ score: 100, code, submitted: false, board: BOARD_ID });
+    // No shot at all: no reaction time to judge, so the server accepts it.
+    const calm = encodeRun({ difficulty: "recruit", seed: 3, shots: [], name: "" });
+    // Fires the very tick each target opens: faster than any human.
+    const bot = encodeRun(played());
+
+    it("uses runs the server would accept and refuse", () => {
+        const verdict = (c: string) => {
+            const run = decodeRun(c)!;
+            return isHuman(summarize(replay(run.difficulty, run.seed, run.shots)));
+        };
+        expect(verdict(calm)).toBe(true);
+        expect(verdict(bot)).toBe(false);
+    });
+
+    it("keeps saved data as is when every best is rankable", () => {
+        expect(withRankableBests(EMPTY_SAVED)).toBe(EMPTY_SAVED);
+        const saved: SavedData = { ...EMPTY_SAVED, best: { recruit: best(calm) } };
+        expect(withRankableBests(saved)).toBe(saved);
+    });
+
+    it("drops an inhuman best and a code that no longer replays, keeps the others", () => {
+        const saved: SavedData = {
+            ...EMPTY_SAVED,
+            identity: "https://steamcommunity.com/id/ace",
+            best: { recruit: best(calm), regular: best("AAAA"), elite: best(bot) },
+        };
+        expect(withRankableBests(saved)).toEqual({ ...saved, best: { recruit: best(calm) } });
     });
 });

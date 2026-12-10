@@ -10,9 +10,9 @@ import type { Difficulty } from "../core/config";
 import { createGame, type GameState } from "../core/engine";
 import type { Boards } from "../core/leaderboard";
 import { EMPTY_SAVED, isUnlocked, markSubmitted, parseSaved, recordScore, type SavedData } from "../core/saved";
-import { decodeRun, encodeRun, runCodeFromHash, runFromGame } from "../core/share";
+import { decodeRun, encodeRun, runCodeFromHash, runFromGame, withRankableBests } from "../core/share";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings";
-import { replay } from "../core/submission";
+import { isHuman, replay } from "../core/submission";
 import { summarize, type Summary } from "../core/summary";
 import { PlayField } from "./PlayField";
 import { SettingsPanel } from "./SettingsPanel";
@@ -27,6 +27,8 @@ interface OwnRun {
     summary: Summary;
     newBest: boolean;
     testRun: boolean;
+    /** Passes the server check (isHuman): only such a session is stored as a best or offered to the board. */
+    human: boolean;
 }
 
 const COUNTDOWN_MS = 2400;
@@ -40,7 +42,10 @@ function randomSeed(): number {
     return crypto.getRandomValues(new Uint32Array(1))[0];
 }
 
-/** Saved data as an external store: read once on the client, `null` on the server (static page). */
+/**
+ * Saved data as an external store: read once on the client, `null` on the server (static page). A
+ * stored best the leaderboard would refuse is dropped on read (withRankableBests).
+ */
 function createSavedStore(storage: SageRangeStorage | undefined) {
     let cache: SavedData | undefined;
     const listeners = new Set<() => void>();
@@ -50,7 +55,7 @@ function createSavedStore(storage: SageRangeStorage | undefined) {
             return () => listeners.delete(listener);
         },
         get(): SavedData {
-            cache ??= storage ? parseSaved(storage.load()) : EMPTY_SAVED;
+            cache ??= storage ? withRankableBests(parseSaved(storage.load())) : EMPTY_SAVED;
             return cache;
         },
         set(next: SavedData) {
@@ -145,12 +150,15 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
             const summary = summarize(game);
             const finished = encodeRun(runFromGame(game));
             const testRun = testHook() !== undefined;
+            const human = isHuman(summary);
             // A shortened test session is never a personal best: its code would not replay faithfully.
-            const recorded = testRun
-                ? { saved: store.get(), newBest: false }
-                : recordScore(store.get(), summary.difficulty, summary.score, finished);
+            // A session the server would refuse (inhuman reactions) is never one either: it could not be sent.
+            const recorded =
+                testRun || !human
+                    ? { saved: store.get(), newBest: false }
+                    : recordScore(store.get(), summary.difficulty, summary.score, finished);
             if (recorded.newBest) store.set(recorded.saved);
-            ownRuns.set(finished, { game, summary, newBest: recorded.newBest, testRun });
+            ownRuns.set(finished, { game, summary, newBest: recorded.newBest, testRun, human });
             setScreen({ kind: "idle" });
             goTo(`#r=${finished}`);
         },
@@ -283,7 +291,8 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                     kind: "own",
                     game: own.game,
                     newBest: own.newBest,
-                    canSubmit: !own.testRun,
+                    canSubmit: !own.testRun && own.human,
+                    refused: !own.testRun && !own.human,
                     onReplay: () => start(own.summary.difficulty),
                     onMenu: toMenu,
                     onSubmitted: renamed,

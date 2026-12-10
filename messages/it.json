@@ -114,13 +114,15 @@
             "difficultyHint": {
                 "recruit": "Bersagli grandi e fermi, senza protezione: basta un colpo. Una finestra alla volta, 1,2 s per sparare.",
                 "regular": "Giubbotti: due colpi al corpo, uno alla testa. Bersagli più piccoli che si muovono, qualche esca camuffata, meno di un secondo.",
-                "elite": "Giubbotti ed elmetti: due colpi ovunque. Bersagli piccoli in movimento, molte esche camuffate, due finestre possono sovrapporsi, 0,7 s. Durissimo, ma alla portata umana."
+                "elite": "Giubbotti ed elmetti: due colpi ovunque. Bersagli piccoli in movimento, molte esche camuffate, due finestre possono sovrapporsi, 1 s. Durissimo, ma alla portata umana."
             },
             "start": "Inizia l'allenamento",
             "controlsTitle": "Comandi",
             "controlAim": "Mira con il mouse",
-            "controlShoot": "Clic sinistro per sparare",
+            "controlShoot": "Sparare",
             "controlPause": "Pausa, riprendi o esci",
+            "controlShootKey": "Clic sinistro",
+            "controlPauseKey": "Esc",
             "bestTitle": "Record personale",
             "bestNone": "Ancora nessun punteggio",
             "boardTitle": "Top 10 mondiale",
@@ -159,8 +161,10 @@
             "returnToProfile": "Torna al profilo",
             "changeDifficulty": "Cambia difficoltà",
             "share": "Condividi il punteggio",
+            "shareSession": "Condividi questa sessione",
             "shareCopied": "Copiato negli appunti",
             "shareText": "Ho fatto {score} su Sage Range ({difficulty}). Riesci a battermi?",
+            "shareSessionText": "{score} su Sage Range ({difficulty}). Riesci a fare meglio?",
             "submitTitle": "Sei nella top 10 mondiale",
             "submit": "Salva il punteggio",
             "submitting": "Verifica della sessione...",
@@ -170,6 +174,8 @@
             "mobileText": "Sage Range si basa su una mira precisa e sul timing; il dito copre il bersaglio che tocca. Apri questa pagina su un computer con il mouse per allenarti.",
             "mobileCopy": "Copia il link",
             "submitDuplicate": "Questa sessione è già in classifica.",
+            "submitRejected": "Il server ha rifiutato questa sessione: non supera i controlli della classifica. Inviarla di nuovo non servirà, gioca una nuova sessione.",
+            "sessionRefused": "Reazioni più rapide di quelle umane: questa sessione non conta né come record né per la classifica.",
             "sharedTitle": "Sessione condivisa",
             "sharedBy": "Giocata da {name}.",
             "sharedVerified": "Rigiocata e verificata nel tuo browser.",
@@ -421,11 +427,11 @@
                     "heading": "Dati raccolti",
                     "body": [
                         {
-                            "text": "Questo sito non raccoglie deliberatamente dati personali identificativi lato server, eccetto le informazioni che invii liberamente per ottenere una risposta IA.",
+                            "text": "Questo sito non raccoglie volontariamente alcun dato personale identificativo lato server, salvo gli elementi che trasmetti liberamente per ottenere una risposta IA e i dati della classifica di Sage Range descritti di seguito.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "Questo sito non raccoglie deliberatamente dati personali identificativi lato server.",
+                            "text": "Questo sito non raccoglie volontariamente alcun dato personale identificativo lato server, salvo i dati della classifica di Sage Range descritti di seguito.",
                             "when": ["!ai"]
                         },
                         {
@@ -440,6 +446,10 @@
                             "text": "Le preferenze del tema e il consenso ai cookie sono archiviati localmente nel tuo browser (cookie + localStorage) e non sono trasmessi al server.",
                             "when": ["!ai"]
                         },
+                        "Classifica di Sage Range (il minigioco della pagina /range): se scegli di inviare un punteggio, indichi il link del tuo profilo Steam. Il server chiede quindi a Steam (Valve) il nome pubblico di quel profilo, il suo avatar e il suo identificativo Steam (SteamID64). Queste informazioni sono salvate presso l'hosting (Netlify Blobs) insieme al punteggio e ad alcune statistiche della sessione (precisione, quota di colpi alla testa, tempo di reazione, data), poi pubblicate nella classifica, visibile a tutti, con un link al tuo profilo Steam. Il profilo ottenuto è anche conservato sul server per gestire i tuoi invii successivi senza dipendere da Steam.",
+                        "L'indirizzo IP di un invio di punteggio serve solo a limitare il numero di richieste, in memoria, e non viene salvato.",
+                        "Gli avatar della classifica sono caricati direttamente dai server di immagini di Steam (steamstatic.com): quando visualizzi la classifica, il tuo browser trasmette loro il tuo indirizzo IP e le consuete informazioni tecniche di una richiesta web.",
+                        "Il gioco conserva nel tuo browser (localStorage) i tuoi record e il codice di quelle sessioni, le tue impostazioni (sensibilità, mirino) e l'ultimo link di profilo Steam inserito. Questi dati sono trasmessi al server solo quando invii un punteggio.",
                         {
                             "text": "Se scegli di mostrare i commenti di un contenuto, il servizio Disqus viene caricato nel tuo browser e riceve i dati necessari a visualizzarli (come il tuo indirizzo IP e le informazioni sul browser); ciò che vi pubblichi è trattato da Disqus secondo la propria informativa sulla privacy: https://disqus.com/privacy-policy/.",
                             "when": ["comments"]
@@ -453,6 +463,7 @@
                         {
                             "list": [
                                 "funzionamento del sito (esecuzione del contratto / interesse legittimo)",
+                                "la classifica pubblica di Sage Range, quando scegli di inviarvi un punteggio (esecuzione del servizio richiesto)",
                                 {
                                     "text": "misurazione del pubblico (consenso)",
                                     "when": ["gtm"]
@@ -489,6 +500,8 @@
                             "text": "I dati archiviati localmente (tema, consenso) sono conservati finché il tuo browser li conserva e fino alla cancellazione da parte tua.",
                             "when": ["!ai"]
                         },
+                        "I dati del gioco salvati localmente (record, impostazioni, link del profilo) sono conservati finché il tuo browser li conserva e fino alla loro cancellazione da parte tua.",
+                        "Una voce della classifica di Sage Range resta pubblicata finché è mostrata la classifica della stagione in corso; a ogni nuova stagione o cambio di regole, una nuova classifica vuota la sostituisce. Puoi chiedere in qualsiasi momento la cancellazione della tua voce e del profilo conservato sul server scrivendo a {contactEmail}.",
                         "I log tecnici dell'hosting sono conservati per il periodo strettamente necessario al funzionamento e alla sicurezza del servizio."
                     ]
                 },
@@ -507,6 +520,7 @@
                             "text": "Quando mostri i commenti, Disqus, fornitore terzo, riceve i dati necessari a visualizzarli e li tratta secondo la propria informativa.",
                             "when": ["comments"]
                         },
+                        "Per la classifica di Sage Range, Steam (Valve Corporation, Stati Uniti) riceve la richiesta di lettura del profilo di cui fornisci il link, e i suoi server di immagini ricevono l'indirizzo IP dei visitatori che visualizzano gli avatar.",
                         "Se avviene un trasferimento fuori dall'Unione Europea, è disciplinato da garanzie appropriate (clausole contrattuali standard della Commissione Europea o decisione di adeguatezza)."
                     ]
                 },

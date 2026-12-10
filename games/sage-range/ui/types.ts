@@ -35,6 +35,9 @@ export interface SageRangeLabels {
     controlAim: string;
     controlShoot: string;
     controlPause: string;
+    /** Key caps shown next to the controls, e.g. "Left click" and "Esc". */
+    controlShootKey: string;
+    controlPauseKey: string;
     bestTitle: string;
     bestNone: string;
     boardTitle: string;
@@ -75,9 +78,14 @@ export interface SageRangeLabels {
     /** Hidden hint appended to the name of a link that opens a new tab, e.g. "(new tab)". */
     newTab: string;
     changeDifficulty: string;
+    /** Share button on the player's own results. */
     share: string;
+    /** Share button on someone else's session (shared link). */
+    shareSession: string;
     shareCopied: string;
     shareText: string;
+    /** Text shared from someone else's session; `{score}`, `{difficulty}`. */
+    shareSessionText: string;
     submitTitle: string;
     profileLabel: string;
     profilePlaceholder: string;
@@ -95,6 +103,10 @@ export interface SageRangeLabels {
     bestShow: string;
     bestSend: string;
     submitDuplicate: string;
+    /** The server refused the session (failed checks): sending it again cannot help. */
+    submitRejected: string;
+    /** Own results of a session faster than human: not stored as a best, not offered to the board. */
+    sessionRefused: string;
     sharedTitle: string;
     sharedBy: string;
     sharedVerified: string;

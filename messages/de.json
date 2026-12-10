@@ -114,13 +114,15 @@
             "difficultyHint": {
                 "recruit": "Große, unbewegte Ziele ohne Schutz: ein Treffer genügt. Immer nur ein Fenster, 1,2 s zum Schießen.",
                 "regular": "Westen: zwei Körpertreffer, einer am Kopf. Kleinere, bewegte Ziele, einige getarnte Köder, unter einer Sekunde.",
-                "elite": "Westen und Helme: überall zwei Treffer. Kleine, bewegte Ziele, viele getarnte Köder, zwei Fenster können sich überschneiden, 0,7 s. Sehr schwer, aber menschlich machbar."
+                "elite": "Westen und Helme: überall zwei Treffer. Kleine, bewegte Ziele, viele getarnte Köder, zwei Fenster können sich überschneiden, 1 s. Sehr schwer, aber menschlich machbar."
             },
             "start": "Training starten",
             "controlsTitle": "Steuerung",
             "controlAim": "Mit der Maus zielen",
-            "controlShoot": "Linksklick zum Schießen",
+            "controlShoot": "Schießen",
             "controlPause": "Pause, fortsetzen oder beenden",
+            "controlShootKey": "Linksklick",
+            "controlPauseKey": "Esc",
             "bestTitle": "Persönlicher Rekord",
             "bestNone": "Noch keine Punktzahl",
             "boardTitle": "Weltweite Top 10",
@@ -159,8 +161,10 @@
             "returnToProfile": "Zurück zum Profil",
             "changeDifficulty": "Schwierigkeit ändern",
             "share": "Punktzahl teilen",
+            "shareSession": "Diese Sitzung teilen",
             "shareCopied": "In die Zwischenablage kopiert",
             "shareText": "Ich habe {score} in Sage Range ({difficulty}) erreicht. Schaffst du mehr?",
+            "shareSessionText": "{score} in Sage Range ({difficulty}). Schaffst du mehr?",
             "submitTitle": "Du bist in der weltweiten Top 10",
             "submit": "Punktzahl speichern",
             "submitting": "Sitzung wird geprüft...",
@@ -170,6 +174,8 @@
             "mobileText": "Sage Range lebt von präzisem Zielen und Timing; ein Finger verdeckt das Ziel, das er berührt. Öffne diese Seite auf einem Computer mit Maus, um zu trainieren.",
             "mobileCopy": "Link kopieren",
             "submitDuplicate": "Diese Sitzung steht bereits in der Rangliste.",
+            "submitRejected": "Der Server hat diese Sitzung abgelehnt: Sie besteht die Prüfungen der Bestenliste nicht. Erneutes Senden hilft nicht, spiele eine neue Sitzung.",
+            "sessionRefused": "Reaktionen schneller als ein Mensch: Diese Sitzung zählt weder als Bestwert noch für die Bestenliste.",
             "sharedTitle": "Geteilte Sitzung",
             "sharedBy": "Gespielt von {name}.",
             "sharedVerified": "In deinem Browser nachgespielt und geprüft.",
@@ -421,11 +427,11 @@
                     "heading": "Erhobene Daten",
                     "body": [
                         {
-                            "text": "Diese Website erhebt bewusst keine identifizierenden personenbezogenen Daten serverseitig, außer den Angaben, die Sie freiwillig übermitteln, um eine KI-Antwort zu erhalten.",
+                            "text": "Diese Website erhebt serverseitig wissentlich keine personenbezogenen Identifikationsdaten, abgesehen von den Angaben, die Sie freiwillig übermitteln, um eine KI-Antwort zu erhalten, und den unten beschriebenen Daten der Sage-Range-Bestenliste.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "Diese Website erhebt bewusst keine identifizierenden personenbezogenen Daten serverseitig.",
+                            "text": "Diese Website erhebt serverseitig wissentlich keine personenbezogenen Identifikationsdaten, abgesehen von den unten beschriebenen Daten der Sage-Range-Bestenliste.",
                             "when": ["!ai"]
                         },
                         {
@@ -440,6 +446,10 @@
                             "text": "Theme-Einstellungen und Cookie-Einwilligung werden lokal in Ihrem Browser gespeichert (Cookie + localStorage) und nicht an den Server übertragen.",
                             "when": ["!ai"]
                         },
+                        "Sage-Range-Bestenliste (das Minispiel auf der Seite /range): Wenn Sie eine Punktzahl senden, geben Sie den Link Ihres Steam-Profils an. Der Server fragt dann bei Steam (Valve) den öffentlichen Namen dieses Profils, seinen Avatar und seine Steam-Kennung (SteamID64) ab. Diese Angaben werden beim Hoster (Netlify Blobs) zusammen mit der Punktzahl und einigen Statistiken der Sitzung (Trefferquote, Anteil der Kopftreffer, Reaktionszeit, Datum) gespeichert und auf der für alle sichtbaren Bestenliste mit einem Link zu Ihrem Steam-Profil veröffentlicht. Das ermittelte Profil wird außerdem auf dem Server aufbewahrt, damit Ihre späteren Einsendungen nicht von Steam abhängen.",
+                        "Die IP-Adresse einer Punktzahl-Einsendung dient nur dazu, die Zahl der Anfragen im Arbeitsspeicher zu begrenzen, und wird nicht gespeichert.",
+                        "Die Avatare der Bestenliste werden direkt von den Bildservern von Steam (steamstatic.com) geladen: Wenn Sie die Bestenliste anzeigen, übermittelt Ihr Browser ihnen Ihre IP-Adresse und die üblichen technischen Angaben einer Webanfrage.",
+                        "Das Spiel speichert in Ihrem Browser (localStorage) Ihre Bestwerte und den Code dieser Sitzungen, Ihre Einstellungen (Empfindlichkeit, Fadenkreuz) und den zuletzt eingegebenen Steam-Profil-Link. Diese Daten werden nur an den Server übermittelt, wenn Sie eine Punktzahl senden.",
                         {
                             "text": "Wenn Sie die Kommentare eines Inhalts anzeigen, wird der Dienst Disqus in Ihrem Browser geladen und erhält die für die Anzeige erforderlichen Daten (etwa Ihre IP-Adresse und Angaben zu Ihrem Browser); was Sie dort veröffentlichen, verarbeitet Disqus gemäß seiner eigenen Datenschutzerklärung: https://disqus.com/privacy-policy/.",
                             "when": ["comments"]
@@ -453,6 +463,7 @@
                         {
                             "list": [
                                 "dem Betrieb der Website (Vertragserfüllung / berechtigtes Interesse)",
+                                "die öffentliche Sage-Range-Bestenliste, wenn Sie eine Punktzahl dorthin senden (Erbringung des angeforderten Dienstes)",
                                 {
                                     "text": "der Reichweitenmessung (Einwilligung)",
                                     "when": ["gtm"]
@@ -489,6 +500,8 @@
                             "text": "Lokal gespeicherte Daten (Theme, Einwilligung) werden gespeichert, solange Ihr Browser sie speichert und bis Sie sie löschen.",
                             "when": ["!ai"]
                         },
+                        "Lokal gespeicherte Spieldaten (Bestwerte, Einstellungen, Profil-Link) werden aufbewahrt, solange Ihr Browser sie speichert und bis Sie sie löschen.",
+                        "Ein Eintrag der Sage-Range-Bestenliste bleibt veröffentlicht, solange die Bestenliste der laufenden Saison angezeigt wird; mit jeder neuen Saison oder Regeländerung ersetzt sie eine neue, leere Bestenliste. Sie können jederzeit unter {contactEmail} die Löschung Ihres Eintrags und des auf dem Server aufbewahrten Profils verlangen.",
                         "Technische Logs des Hosters werden nur für die Dauer aufbewahrt, die für Betrieb und Sicherheit des Dienstes strikt erforderlich ist."
                     ]
                 },
@@ -507,6 +520,7 @@
                             "text": "Wenn Sie die Kommentare anzeigen, erhält Disqus als Drittanbieter die für die Anzeige erforderlichen Daten und verarbeitet sie gemäß seiner eigenen Richtlinie.",
                             "when": ["comments"]
                         },
+                        "Für die Sage-Range-Bestenliste erhält Steam (Valve Corporation, USA) die Anfrage zum Lesen des Profils, dessen Link Sie angeben, und seine Bildserver erhalten die IP-Adresse der Besucher, die die Avatare anzeigen.",
                         "Sofern eine Übermittlung außerhalb der Europäischen Union erfolgt, wird sie durch geeignete Garantien abgesichert (Standardvertragsklauseln der Europäischen Kommission oder Angemessenheitsbeschluss)."
                     ]
                 },

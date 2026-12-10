@@ -1,4 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { BOARD_ID } from "../../games/sage-range/core/config";
+import { createGame, stepGame } from "../../games/sage-range/core/engine";
+import { encodeRun, runFromGame } from "../../games/sage-range/core/share";
 import { LS_SAGE_RANGE } from "../../lib/storage";
 import { DEFAULT_LOCALE, lp } from "./support/locale-path";
 import { localized } from "./support/pathnames";
@@ -8,6 +11,28 @@ import { localized } from "./support/pathnames";
 // shortens the session to two seconds and skips the countdown; such runs never offer the leaderboard.
 
 const RANGE = localized(DEFAULT_LOCALE, "/range");
+
+/** A Recruit session played by a bot that fires the very tick each target opens: no human is that fast. */
+function botCode(): string {
+    const state = createGame({ difficulty: "recruit", seed: 11 });
+    while (!state.over) {
+        const open = state.targets.find((t) => t.phase === "open" && t.kind === "valid");
+        stepGame(state, open ? [{ x: open.x, y: open.y - open.headDy }] : []);
+    }
+    return encodeRun(runFromGame(state));
+}
+
+/** A Recruit session with no shot: nothing for the server check to refuse. */
+const calmCode = () => encodeRun({ difficulty: "recruit", seed: 3, shots: [], name: "" });
+
+/** Browser storage of the game holding one Recruit best. */
+async function storeBest(page: Page, code: string) {
+    const saved = { best: { recruit: { score: 900, code, submitted: false, board: BOARD_ID } }, identity: "" };
+    await page.addInitScript(
+        ([key, value]) => localStorage.setItem(key, value),
+        [LS_SAGE_RANGE, JSON.stringify(saved)],
+    );
+}
 
 test.describe("Sage Range", () => {
     test("desktop: start, shoot, pause, resume, then see the results", async ({ page, isMobile }) => {
@@ -114,5 +139,36 @@ test.describe("Sage Range", () => {
             },
         });
         expect(forged.status()).toBe(400);
+    });
+
+    test("a stored best faster than human is dropped, never offered to the board", async ({ page, isMobile }) => {
+        test.skip(isMobile, "touch devices get the explanatory screen");
+        await storeBest(page, botCode());
+        await page.goto(RANGE);
+        await expect(page.locator(".sr")).toHaveAttribute("data-phase", "menu");
+        await expect(page.getByTestId("sr-best")).toHaveClass(/sr-best--none/);
+        await expect(page.locator(".sr-best__actions")).toHaveCount(0);
+    });
+
+    test("a session the server refuses gets its own message, not the retry one", async ({ page, isMobile }) => {
+        test.skip(isMobile, "touch devices get the explanatory screen");
+        await storeBest(page, calmCode());
+        let answer = "rejected";
+        await page.route("**/api/range/scores", (route) =>
+            route.request().method() === "POST"
+                ? route.fulfill({ status: 400, json: { status: "error", error: answer } })
+                : route.fulfill({ json: { status: "ok", boards: { recruit: [], regular: [], elite: [] } } }),
+        );
+        await page.goto(RANGE);
+        await page.locator(".sr-best__actions .sr-btn--primary").click();
+        await page.locator(".sr-submit input").fill("https://steamcommunity.com/id/ace");
+        await page.locator(".sr-submit button[type=submit]").click();
+        const error = page.locator(".sr-submit .sr-error");
+        await expect(error).toBeVisible();
+        const rejected = await error.textContent();
+
+        answer = "unavailable";
+        await page.locator(".sr-submit button[type=submit]").click();
+        await expect(error).not.toHaveText(rejected as string);
     });
 });
