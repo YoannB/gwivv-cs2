@@ -34,6 +34,14 @@ async function storeBest(page: Page, code: string) {
     );
 }
 
+/** After a screen change, the difficulty picker heading sits fully below the site sticky header. */
+async function expectPickerBelowHeader(page: Page) {
+    await expect(page.locator(".sr")).toHaveAttribute("data-phase", "menu");
+    const header = await page.locator(".site-header").boundingBox();
+    const heading = await page.locator(".sr-start .sr-heading").first().boundingBox();
+    expect(heading!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+}
+
 test.describe("Sage Range", () => {
     test("desktop: start, shoot, pause, resume, then see the results", async ({ page, isMobile }) => {
         test.skip(isMobile, "touch devices get the explanatory screen");
@@ -91,6 +99,24 @@ test.describe("Sage Range", () => {
         await expect(other.locator(".sr")).toHaveAttribute("data-phase", "shared");
         await expect(other.locator(".sr-desktop").getByTestId("sr-final-score")).toHaveText(/\d/);
         await other.close();
+
+        // Change difficulty from the bottom of the results: the start screen is not left under the header.
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.locator(".sr-actions button.sr-btn--ghost").first().click();
+        await expectPickerBelowHeader(page);
+    });
+
+    test("narrow window: back to the range from a shared session lands below the header", async ({
+        page,
+        isMobile,
+    }) => {
+        test.skip(isMobile, "touch devices get the explanatory screen");
+        await page.setViewportSize({ width: 420, height: 760 });
+        await page.goto(`${RANGE}#r=${calmCode()}`);
+        await expect(page.locator(".sr")).toHaveAttribute("data-phase", "shared");
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.locator(".sr-desktop .sr-actions button.sr-btn--ghost").first().click();
+        await expectPickerBelowHeader(page);
     });
 
     test("keyboard: a radio group is one Tab stop, arrow keys move and select", async ({ page, isMobile }) => {

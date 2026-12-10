@@ -22,6 +22,9 @@
     --sr-radius: 20px;
 
     padding: 32px 0 64px;
+    /* Where a screen change scrolls the game back to: the host sets --sr-scroll-offset to whatever
+       it keeps fixed at the top of the page (a sticky header), the game knows nothing of it. */
+    scroll-margin-top: var(--sr-scroll-offset, 0px);
     color: var(--sr-text);
     font-family: var(--sr-font-text);
 }

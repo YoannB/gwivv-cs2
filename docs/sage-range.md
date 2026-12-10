@@ -12,21 +12,21 @@ own modules: ESLint (`app/sage-range-boundary` in `eslint.config.mjs`) rejects `
 through props (`ui/types.ts` → `SageRangeProps`): translated labels, the locale, a storage adapter,
 a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's own link.
 
-| Path                         | Role                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| `core/config.ts`             | Rules: arena, ticks, points, the three difficulties, `RULES_VERSION`, `BOARD_SEASON`        |
-| `core/rng.ts`                | Seeded generator (mulberry32, integer maths)                                                |
-| `core/engine.ts`             | Deterministic simulation: `createGame`, `stepGame` (one 1/60 s tick), hit zones, spawning   |
-| `core/summary.ts`            | End figures: score + precision bonus, reaction time, time to damage, head precision, grade  |
-| `core/submission.ts`         | Leaderboard payload (seed + accepted shot log), validation, `replay`, `verify`              |
-| `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per player, keyed by profile URL)      |
-| `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter              |
-| `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`) |
-| `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                               |
-| `render/`                    | Canvas drawing and effects (render-only, real time, never part of a replay)                 |
-| `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice             |
-| `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest          |
-| `index.ts` / `server.ts`     | Public entries: client (component, types) / server (verify and rank, no React)              |
+| Path                         | Role                                                                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/config.ts`             | Rules: arena, ticks, points, the three difficulties, `RULES_VERSION`, `BOARD_SEASON`                                                                                                |
+| `core/rng.ts`                | Seeded generator (mulberry32, integer maths)                                                                                                                                        |
+| `core/engine.ts`             | Deterministic simulation: `createGame`, `stepGame` (one 1/60 s tick), hit zones, spawning                                                                                           |
+| `core/summary.ts`            | End figures: score + precision bonus, reaction time, time to damage, head precision, grade                                                                                          |
+| `core/submission.ts`         | Leaderboard payload (seed + accepted shot log), validation, `replay`, `verify`                                                                                                      |
+| `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per player, keyed by profile URL)                                                                                              |
+| `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
+| `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`)                                                                                         |
+| `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                                                                                                                       |
+| `render/`                    | Canvas drawing and effects (render-only, real time, never part of a replay)                                                                                                         |
+| `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
+| `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
+| `index.ts` / `server.ts`     | Public entries: client (component, types) / server (verify and rank, no React)                                                                                                      |
 
 `core/` is framework-free and covered at 100% branches by `core/*.test.ts` (collected by Vitest
 through `games/**` in `vitest.config.ts`). Keep it free of DOM, React and floating-point maths

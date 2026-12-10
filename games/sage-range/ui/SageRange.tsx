@@ -5,7 +5,16 @@
 // Results live in the URL (`#r=<code>`, core/share.ts): a finished session pushes a history entry,
 // so Back returns to it, a reload keeps it, and the address IS the share link. Opening someone
 // else's link replays the session in the browser and shows it read-only.
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+    type ReactNode,
+} from "react";
 import type { Difficulty } from "../core/config";
 import { createGame, type GameState } from "../core/engine";
 import type { Boards } from "../core/leaderboard";
@@ -183,6 +192,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
     }, []);
 
     const playing = screen.kind === "play";
+    const rootRef = useRef<HTMLDivElement>(null);
 
     const [captureOnResume, setCaptureOnResume] = useState(true);
     const resume = (byClick: boolean) => {
@@ -340,8 +350,21 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
         );
     }
 
+    // A screen change keeps the page scroll of the previous (often longer) screen: bring the game
+    // back into view when its top went above the visible area. The host sets --sr-scroll-offset
+    // (its sticky header) through scroll-margin-top; the session stage is fixed, so play is skipped.
+    const shownPhase = useRef(phase);
+    useLayoutEffect(() => {
+        if (shownPhase.current === phase) return;
+        shownPhase.current = phase;
+        const root = rootRef.current;
+        if (phase === "play" || !root) return;
+        const offset = parseFloat(getComputedStyle(root).scrollMarginTop) || 0;
+        if (root.getBoundingClientRect().top < offset) root.scrollIntoView({ block: "start" });
+    }, [phase]);
+
     return (
-        <div className="sr" data-phase={phase}>
+        <div ref={rootRef} className="sr" data-phase={phase}>
             <div className="sr-desktop">{body}</div>
             <div className="sr-touch">
                 {shared ? (
