@@ -6,7 +6,9 @@
 import { DIFFICULTIES, DIFFICULTY_CONFIGS, RULES_VERSION, type Difficulty } from "./config";
 import type { GameState, Shot } from "./engine";
 import { cleanDisplayName } from "./names";
-import { parseShots, type SubmissionPayload } from "./submission";
+import type { SavedData } from "./saved";
+import { isHuman, parseShots, replay, type SubmissionPayload } from "./submission";
+import { summarize } from "./summary";
 
 export interface SharedRun {
     readonly difficulty: Difficulty;
@@ -125,4 +127,22 @@ export function payloadFromRun(run: SharedRun, identity: string): SubmissionPayl
         identity,
         shots: run.shots.map((s) => [s.t, s.x, s.y]),
     };
+}
+
+/**
+ * Saved data without the bests the leaderboard would refuse: a code that no longer replays, or a
+ * session faster than human (`isHuman`, the server check). Such a best can never be sent, and it
+ * would block a later, lower but real best from being stored.
+ */
+export function withRankableBests(saved: SavedData): SavedData {
+    const best: Partial<Record<Difficulty, SavedData["best"][Difficulty]>> = {};
+    let dropped = false;
+    for (const level of DIFFICULTIES) {
+        const run = saved.best[level];
+        if (!run) continue;
+        const decoded = decodeRun(run.code);
+        if (decoded && isHuman(summarize(replay(decoded.difficulty, decoded.seed, decoded.shots)))) best[level] = run;
+        else dropped = true;
+    }
+    return dropped ? { ...saved, best } : saved;
 }

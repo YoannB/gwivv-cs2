@@ -6,6 +6,7 @@ export {
     entryFrom,
     insertEntry,
     parseBoards,
+    qualifies,
     type BoardEntry,
     type Boards,
     type Player,

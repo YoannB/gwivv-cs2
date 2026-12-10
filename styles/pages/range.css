@@ -1,7 +1,9 @@
 /* /range page: the host side of SAGE RANGE. The game styles itself (games/sage-range/sage-range.css);
-   here the site only hands it its fonts. */
+   here the site only hands it its fonts and the height of its sticky header (.site-header, 64 px), so a
+   screen change never scrolls the game under it. */
 .range-page .sr {
     --sr-font-display: var(--font-display);
     --sr-font-brush: var(--font-brush);
     --sr-font-text: var(--font-sans);
+    --sr-scroll-offset: 64px;
 }

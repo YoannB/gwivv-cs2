@@ -184,6 +184,7 @@ export const OG_PAGES: Readonly<Record<string, string>> = buildOgPages(
         "/legal": "pages.legal",
         "/privacy": "pages.privacy",
         "/cookies": "pages.cookies",
+        "/range": "range.game",
     },
     Object.fromEntries(ENABLED_COLLECTIONS.map((c) => [c.href, c.namespace])),
 );

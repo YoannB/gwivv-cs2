@@ -4,6 +4,7 @@
 // proof of ownership: this is a demo board, entries are moderated by hand (docs/sage-range.md).
 
 const STEAM_ID64 = /^7656119\d{10}$/;
+const PROFILE_URL = "https://steamcommunity.com/profiles/";
 const VANITY = /^[A-Za-z0-9_-]{2,32}$/;
 const HOSTS = new Set(["steamcommunity.com", "www.steamcommunity.com"]);
 
@@ -101,4 +102,63 @@ export function parseSummaryAnswer(json: unknown, id64: string): SteamProfile | 
         avatar: typeof avatar === "string" && AVATAR.test(avatar) ? avatar : null,
         url: `https://steamcommunity.com/profiles/${id64}`,
     };
+}
+
+// --- Resolved profiles kept in the leaderboard store (so a repeat submission does not depend on Steam) ---
+
+/** A cached profile is used without asking Steam for this long; older, only when Steam does not answer. */
+export const PROFILE_FRESH_MS = 24 * 60 * 60 * 1000;
+
+export interface CachedProfile {
+    readonly profile: SteamProfile;
+    /** When Steam last confirmed it, ms since the epoch. */
+    readonly at: number;
+}
+
+/** Prefix of every cached profile key in the store. */
+export const PROFILE_CACHE_PREFIX = "steam-";
+
+/** Store key of a pasted profile (vanity names are case-insensitive on Steam). */
+export function profileCacheKey(ref: ProfileRef): string {
+    return `${PROFILE_CACHE_PREFIX}${ref.kind}-${ref.id.toLowerCase()}`;
+}
+
+/** SteamID64 that a cache key names by itself (`/profiles/` links); null for a vanity key (read the entry). */
+export function id64FromCacheKey(key: string): string | null {
+    const id = key.startsWith(`${PROFILE_CACHE_PREFIX}id64-`) ? key.slice(PROFILE_CACHE_PREFIX.length + 5) : "";
+    return STEAM_ID64.test(id) ? id : null;
+}
+
+/** SteamID64s of the players on the boards, from their canonical profile URLs. */
+export function boardSteamIds(urls: Iterable<string | null>): Set<string> {
+    const ids = new Set<string>();
+    for (const url of urls) {
+        const id = url?.startsWith(PROFILE_URL) ? url.slice(PROFILE_URL.length) : "";
+        if (STEAM_ID64.test(id)) ids.add(id);
+    }
+    return ids;
+}
+
+/**
+ * Whether a cached profile must go: the cache only outlives a submission while its player holds a board
+ * line. `id64` null (unreadable entry) is pruned too.
+ */
+export function isStaleProfile(id64: string | null, onBoards: ReadonlySet<string>): boolean {
+    return id64 === null || !onBoards.has(id64);
+}
+
+/** Reads a stored entry defensively: anything unexpected is a cache miss. */
+export function parseCachedProfile(raw: unknown): CachedProfile | null {
+    const entry = record(raw);
+    const p = record(entry?.profile);
+    if (!entry || !p || typeof entry.at !== "number" || !Number.isFinite(entry.at)) return null;
+    if (typeof p.id64 !== "string" || !STEAM_ID64.test(p.id64) || typeof p.name !== "string") return null;
+    if (p.avatar !== null && (typeof p.avatar !== "string" || !AVATAR.test(p.avatar))) return null;
+    if (p.url !== `https://steamcommunity.com/profiles/${p.id64}`) return null;
+    return { profile: { id64: p.id64, name: p.name, avatar: p.avatar, url: p.url }, at: entry.at };
+}
+
+/** True while a cached profile can be used without asking Steam again. */
+export function isFresh(cached: CachedProfile, now: number): boolean {
+    return now - cached.at < PROFILE_FRESH_MS;
 }

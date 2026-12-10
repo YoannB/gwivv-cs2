@@ -80,6 +80,17 @@ describe("createMemoryStore — CAS semantics", () => {
     it("missing key → null", async () => {
         expect(await createMemoryStore().read("k")).toBeNull();
     });
+    it("lists keys by prefix and deletes them (a missing key is not an error)", async () => {
+        const s = createMemoryStore();
+        await s.write("steam-a", { n: 1 }, null);
+        await s.write("steam-b", { n: 2 }, null);
+        await s.write("boards", { n: 3 }, null);
+        expect((await s.list("steam-")).sort()).toEqual(["steam-a", "steam-b"]);
+        await s.delete("steam-a");
+        await s.delete("nope");
+        expect(await s.list("steam-")).toEqual(["steam-b"]);
+        expect(await s.read("steam-a")).toBeNull();
+    });
     it("conditional create (null etag), refused if the key exists", async () => {
         const s = createMemoryStore();
         expect(await s.write("k", { n: 1 }, null)).toBe(true);

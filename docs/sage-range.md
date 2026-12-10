@@ -12,21 +12,21 @@ own modules: ESLint (`app/sage-range-boundary` in `eslint.config.mjs`) rejects `
 through props (`ui/types.ts` → `SageRangeProps`): translated labels, the locale, a storage adapter,
 a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's own link.
 
-| Path                         | Role                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `core/config.ts`             | Rules: arena, ticks, points, the three difficulties, `RULES_VERSION`, `BOARD_SEASON`       |
-| `core/rng.ts`                | Seeded generator (mulberry32, integer maths)                                               |
-| `core/engine.ts`             | Deterministic simulation: `createGame`, `stepGame` (one 1/60 s tick), hit zones, spawning  |
-| `core/summary.ts`            | End figures: score + precision bonus, reaction time, time to damage, head precision, grade |
-| `core/submission.ts`         | Leaderboard payload (seed + accepted shot log), validation, `replay`, `verify`             |
-| `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per tag)                              |
-| `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter             |
-| `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`, one board line per run)              |
-| `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                              |
-| `render/`                    | Canvas drawing and effects (render-only, real time, never part of a replay)                |
-| `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice            |
-| `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest         |
-| `index.ts` / `server.ts`     | Public entries: client (component, types) / server (verify and rank, no React)             |
+| Path                         | Role                                                                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/config.ts`             | Rules: arena, ticks, points, the three difficulties, `RULES_VERSION`, `BOARD_SEASON`                                                                                                |
+| `core/rng.ts`                | Seeded generator (mulberry32, integer maths)                                                                                                                                        |
+| `core/engine.ts`             | Deterministic simulation: `createGame`, `stepGame` (one 1/60 s tick), hit zones, spawning                                                                                           |
+| `core/summary.ts`            | End figures: score + precision bonus, reaction time, time to damage, head precision, grade                                                                                          |
+| `core/submission.ts`         | Leaderboard payload (seed + accepted shot log), validation, `replay`, `verify`                                                                                                      |
+| `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per player, keyed by profile URL)                                                                                              |
+| `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
+| `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`)                                                                                         |
+| `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                                                                                                                       |
+| `render/`                    | Canvas drawing and effects (render-only, real time, never part of a replay)                                                                                                         |
+| `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
+| `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
+| `index.ts` / `server.ts`     | Public entries: client (component, types) / server (verify and rank, no React)                                                                                                      |
 
 `core/` is framework-free and covered at 100% branches by `core/*.test.ts` (collected by Vitest
 through `games/**` in `vitest.config.ts`). Keep it free of DOM, React and floating-point maths
@@ -40,7 +40,9 @@ a dashed ring fills (identity visible: orange = hostile, grey with a no-shoot ma
 HIDDEN extra hold (the opening cannot be anticipated: reaction time stays a reaction), opens (solid
 ring draining), then sinks. Openings are staggered (`maxOpen`, `openGapTicks`) so every window stays
 humanly reachable; windows are 1.2 s / 0.95 s / 1.0 s (Elite keeps a full second: its targets move and take two hits). The server refuses sessions whose average
-reaction time is below `MIN_HUMAN_REACTION_MS` over enough targets. Hostile targets wear the
+reaction time is below `MIN_HUMAN_REACTION_MS` over enough targets (`isHuman`); the client runs the same
+check, so such a session is never shown as a new best, never stored, never offered to the board (its
+results say why), and a stored best that fails it is dropped on read. Hostile targets wear the
 difficulty's armour (`armor` in `core/config.ts`): none on Recruit (one hit anywhere), a vest on
 Regular (two body hits, one head hit), vest and helmet on Elite (two hits anywhere); a protected zone
 takes two hits, an unprotected one falls to one. Shooting before it opens = early shot; shooting a decoy = heavy penalty;
@@ -77,10 +79,18 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
   `/profiles/<SteamID64>`). `lib/steam-profile.ts` (pure) parses it and Steam's answers. With
   `STEAM_API_KEY` set (server only, `lib/env-server.ts`; free key at steamcommunity.com/dev/apikey),
   the route uses the Steam Web API (ResolveVanityURL, GetPlayerSummaries); without it, the public
-  XML view (`steamcommunity.com/…/?xml=1`), which Steam answers with HTTP 429 from Netlify's shared
-  IPs, so production needs the key. The route fetches the profile and ranks the entry under
+  XML view (`steamcommunity.com/…/?xml=1`), which Steam often answers with HTTP 429 from Netlify's
+  shared IPs: the key is optional but makes the first resolution of a profile reliable. The route
+  first replays the session and reads the boards: a score that cannot enter the board is answered
+  "not ranked" without any Steam call. Otherwise it fetches the profile and ranks the entry under
   the persona name (cleaned and filtered by the game) with the medium avatar and the canonical
-  profile URL; one board line per profile. The link is not proof of ownership: a demo board,
+  profile URL; one board line per profile. Resolved profiles are cached in the same store (key
+  `steam-<id64|vanity>-<id>`, `lib/steam-profile.ts` → `profileCacheKey`): used without asking Steam
+  for 24 h (`PROFILE_FRESH_MS`), and past that as a fallback when Steam does not answer. A cached
+  profile lives only as long as its player holds a board line: after every submission that reaches the
+  board write, `pruneCachedProfiles` (`lib/range-scores.ts`) deletes the `steam-` keys whose SteamID64
+  is on no board (evicted players, unranked submissions, every profile once a new season starts and
+  someone submits). Best effort: a prune failure is logged, never fails the submission. The link is not proof of ownership: a demo board,
   moderated by hand. Avatars load from `*.steamstatic.com` (`img-src` in `lib/security-headers.ts`).
 - Touch-only devices (`(hover: none) and (pointer: coarse)`) get an explanatory screen; the switch
   is CSS-only (no hydration mismatch).
@@ -133,3 +143,8 @@ Deleting the blob only (the bests saved in browsers stay, and can be sent again)
 Removing one entry by hand: download it with `npx netlify blobs:get sage-range boards-<BOARD_ID>`, edit the
 JSON, upload it with `npx netlify blobs:set sage-range boards-<BOARD_ID> --input <file>`. Bumping
 `RULES_VERSION` also starts empty boards, but it changes the rules and invalidates every share link.
+
+Removing a player on request (the privacy policy promises it): remove their board entry as above; the
+next submission prunes their cached profile, or delete it at once with
+`npx netlify blobs:delete sage-range steam-id64-<SteamID64>` (and `steam-vanity-<name>` if they pasted
+a `/id/` link; `npx netlify blobs:list sage-range` shows the keys).

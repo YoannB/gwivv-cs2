@@ -1,12 +1,22 @@
-import { cleanDisplayName, entryFrom, isHuman, parseSubmission, runId, verify } from "@/games/sage-range/server";
+import {
+    cleanDisplayName,
+    entryFrom,
+    isHuman,
+    parseSubmission,
+    qualifies,
+    runId,
+    verify,
+} from "@/games/sage-range/server";
 import { clientIpFrom, hitRateLimit } from "@/lib/ai/rate-limit";
-import { addEntry, readBoards } from "@/lib/range-scores";
+import { addEntry, pruneCachedProfiles, readBoards, readCachedProfile, saveCachedProfile } from "@/lib/range-scores";
 import { SERVER_ENV } from "@/lib/env-server";
 import {
+    isFresh,
     parseProfileInput,
     parseProfileXml,
     parseSummaryAnswer,
     parseVanityAnswer,
+    profileCacheKey,
     profileXmlUrl,
     summaryApiUrl,
     vanityApiUrl,
@@ -88,11 +98,30 @@ async function viaXml(ref: ProfileRef): Promise<Resolved> {
  * The pasted Steam profile: through the Steam Web API when STEAM_API_KEY is set, else the public XML
  * view. A bad link or an unknown profile is the player's error ("identity"); Steam not answering
  * usably is not ("steam", retry later). `detail` is a short diagnostic code, also logged.
+ *
+ * A profile resolved earlier is kept in the leaderboard store: used as is while fresh, and as a
+ * fallback when Steam does not answer, so a repeat submission does not depend on Steam. The cache is
+ * best effort: a store failure only means asking Steam.
  */
 async function resolveSteamProfile(identity: string): Promise<Resolved> {
     const ref = parseProfileInput(identity);
     if (!ref) return { ok: false, error: "identity", detail: "link" };
-    return SERVER_ENV.steamApiKey ? viaWebApi(SERVER_ENV.steamApiKey, ref) : viaXml(ref);
+    const key = profileCacheKey(ref);
+    const cached = await readCachedProfile(key).catch((error: unknown) => {
+        console.error(`[range] profile cache unavailable — ${String(error)}`);
+        return null;
+    });
+    const now = Date.now();
+    if (cached && isFresh(cached, now)) return { ok: true, profile: cached.profile };
+    const resolved = SERVER_ENV.steamApiKey ? await viaWebApi(SERVER_ENV.steamApiKey, ref) : await viaXml(ref);
+    if (resolved.ok) {
+        await saveCachedProfile(key, { profile: resolved.profile, at: now }).catch((error: unknown) =>
+            console.error(`[range] profile cache write failed — ${String(error)}`),
+        );
+        return resolved;
+    }
+    if (resolved.error === "steam" && cached) return { ok: true, profile: cached.profile };
+    return resolved;
 }
 
 // SAGE RANGE global top scores. GET: the boards. POST: a session (seed + shot log + the player's
@@ -125,6 +154,20 @@ export async function POST(req: Request) {
     const summary = verify(submission);
     if (!isHuman(summary)) return reply({ status: "error", error: "rejected" }, 400);
 
+    // A link that is not a Steam profile is refused before anything else (no network needed).
+    if (!parseProfileInput(submission.identity)) {
+        return reply({ status: "error", error: "identity", detail: "link" }, 400);
+    }
+    // A score that cannot enter the board never costs a Steam call: answer "not ranked" at once.
+    const boards = await readBoards().catch((error: unknown) => {
+        console.error(`[range] boards unavailable — ${String(error)}`);
+        return null;
+    });
+    if (!boards) return reply({ status: "error", error: "unavailable" }, 503);
+    if (!qualifies(boards[submission.difficulty], summary.score)) {
+        return reply({ status: "ok", rank: null, score: summary.score, name: "", boards });
+    }
+
     const resolved = await resolveSteamProfile(submission.identity);
     if (!resolved.ok) {
         return reply(
@@ -142,6 +185,11 @@ export async function POST(req: Request) {
         const { boards, rank, duplicate } = await addEntry(
             submission.difficulty,
             entryFrom({ name, avatar: profile.avatar, url: profile.url }, summary, day, run),
+        );
+        // A cached profile lives only as long as its player's board line: drop the evicted players and
+        // this one too when it did not rank (best effort, never fails the submission).
+        await pruneCachedProfiles(boards).catch((error: unknown) =>
+            console.error(`[range] profile prune failed — ${String(error)}`),
         );
         if (duplicate) return reply({ status: "error", error: "duplicate" }, 409);
         return reply({ status: "ok", rank, score: summary.score, name, boards });

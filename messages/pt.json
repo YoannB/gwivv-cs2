@@ -114,13 +114,15 @@
             "difficultyHint": {
                 "recruit": "Alvos grandes e parados, sem proteção: um tiro basta. Uma janela por vez, 1,2 s para atirar.",
                 "regular": "Coletes: dois tiros no corpo, um na cabeça. Alvos menores que se movem, alguns chamarizes disfarçados, menos de um segundo.",
-                "elite": "Coletes e capacetes: dois tiros em qualquer lugar. Alvos pequenos em movimento, muitos chamarizes disfarçados, duas janelas podem coincidir, 0,7 s. Muito difícil, mas ao alcance humano."
+                "elite": "Coletes e capacetes: dois tiros em qualquer lugar. Alvos pequenos em movimento, muitos chamarizes disfarçados, duas janelas podem coincidir, 1 s. Muito difícil, mas ao alcance humano."
             },
             "start": "Iniciar o treino",
             "controlsTitle": "Controles",
             "controlAim": "Mire com o mouse",
-            "controlShoot": "Clique esquerdo para atirar",
+            "controlShoot": "Atirar",
             "controlPause": "Pausar, retomar ou sair",
+            "controlShootKey": "Clique esquerdo",
+            "controlPauseKey": "Esc",
             "bestTitle": "Recorde pessoal",
             "bestNone": "Ainda sem pontuação",
             "boardTitle": "Top 10 mundial",
@@ -159,8 +161,10 @@
             "returnToProfile": "Voltar ao perfil",
             "changeDifficulty": "Mudar a dificuldade",
             "share": "Compartilhar minha pontuação",
+            "shareSession": "Compartilhar esta sessão",
             "shareCopied": "Copiado para a área de transferência",
             "shareText": "Fiz {score} no Sage Range ({difficulty}). Consegue superar?",
+            "shareSessionText": "{score} no Sage Range ({difficulty}). Consegue superar?",
             "submitTitle": "Você entrou no top 10 mundial",
             "submit": "Salvar minha pontuação",
             "submitting": "Verificando a sessão...",
@@ -170,6 +174,8 @@
             "mobileText": "Sage Range depende de mira precisa e timing; o dedo esconde o alvo que toca. Abra esta página em um computador com mouse para treinar.",
             "mobileCopy": "Copiar o link",
             "submitDuplicate": "Esta sessão já está na classificação.",
+            "submitRejected": "O servidor recusou esta sessão: ela não passa nas verificações do ranking. Enviá-la de novo não vai adiantar, jogue uma nova sessão.",
+            "sessionRefused": "Reações mais rápidas que as de um humano: esta sessão não conta como recorde nem para o ranking.",
             "sharedTitle": "Sessão compartilhada",
             "sharedBy": "Jogada por {name}.",
             "sharedVerified": "Reproduzida e verificada no seu navegador.",
@@ -421,11 +427,11 @@
                     "heading": "Dados recolhidos",
                     "body": [
                         {
-                            "text": "Este site não recolhe deliberadamente dados pessoais identificáveis no servidor, exceto as informações que enviar livremente para obter uma resposta de IA.",
+                            "text": "Este site não recolhe deliberadamente dados pessoais identificáveis no servidor, exceto as informações que enviar livremente para obter uma resposta de IA e os dados da classificação do Sage Range descritos abaixo.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "Este site não recolhe deliberadamente dados pessoais identificáveis no servidor.",
+                            "text": "Este site não recolhe deliberadamente dados pessoais identificáveis no servidor, exceto os dados da classificação do Sage Range descritos abaixo.",
                             "when": ["!ai"]
                         },
                         {
@@ -440,6 +446,10 @@
                             "text": "As preferências de tema e o consentimento de cookies são armazenados localmente no seu browser (cookie + localStorage) e não são transmitidos ao servidor.",
                             "when": ["!ai"]
                         },
+                        "Classificação do Sage Range (o minijogo da página /range): se optar por enviar uma pontuação, indica a ligação do seu perfil Steam. O servidor pede então à Steam (Valve) o nome público desse perfil, o seu avatar e o seu identificador Steam (SteamID64). Estas informações são guardadas no alojamento (Netlify Blobs) com a pontuação e algumas estatísticas da sessão (precisão, proporção de tiros na cabeça, tempo de reação, data) e publicadas na classificação, visível para todos, com uma ligação para o seu perfil Steam. O perfil obtido é também conservado no servidor, apenas enquanto a sua entrada constar da classificação, para tratar os seus envios seguintes sem depender da Steam; é eliminado quando a sua entrada sai da classificação.",
+                        "O endereço IP de um envio de pontuação serve apenas para limitar o número de pedidos, em memória, e não é guardado.",
+                        "Os avatares da classificação são carregados diretamente a partir dos servidores de imagens da Steam (steamstatic.com): ao mostrar a classificação, o seu browser transmite-lhes o seu endereço IP e as informações técnicas habituais de um pedido web.",
+                        "O jogo guarda no seu browser (localStorage) as suas melhores pontuações e o código dessas sessões, as suas definições (sensibilidade, mira) e a última ligação de perfil Steam introduzida. Estes dados só são transmitidos ao servidor quando envia uma pontuação.",
                         {
                             "text": "Se optar por mostrar os comentários de um conteúdo, o serviço Disqus é carregado no seu navegador e recebe os dados necessários para os apresentar (como o seu endereço IP e as informações do navegador); o que aí publicar é tratado pelo Disqus segundo a sua própria política de privacidade: https://disqus.com/privacy-policy/.",
                             "when": ["comments"]
@@ -453,6 +463,7 @@
                         {
                             "list": [
                                 "o funcionamento do site (execução do contrato / interesse legítimo)",
+                                "a classificação pública do Sage Range, quando opta por lhe enviar uma pontuação (execução do serviço pedido)",
                                 {
                                     "text": "a medição de audiência (consentimento)",
                                     "when": ["gtm"]
@@ -489,6 +500,8 @@
                             "text": "Os dados armazenados localmente (tema, consentimento) são conservados enquanto o seu browser os conservar e até serem eliminados por si.",
                             "when": ["!ai"]
                         },
+                        "Os dados do jogo armazenados localmente (melhores pontuações, definições, ligação do perfil) são conservados enquanto o seu browser os conservar e até serem eliminados por si.",
+                        "Uma entrada da classificação do Sage Range permanece publicada enquanto a classificação da época atual for mostrada; a cada nova época ou alteração das regras, uma nova classificação vazia substitui-a. Pode pedir a qualquer momento a eliminação da sua entrada através de {contactEmail}; o perfil conservado no servidor é então eliminado com ela.",
                         "Os registos técnicos do alojamento são conservados pelo período estritamente necessário para operar e proteger o serviço."
                     ]
                 },
@@ -507,6 +520,7 @@
                             "text": "Quando mostra os comentários, o Disqus, prestador terceiro, recebe os dados necessários para os apresentar e trata-os segundo a sua própria política.",
                             "when": ["comments"]
                         },
+                        "Para a classificação do Sage Range, a Steam (Valve Corporation, Estados Unidos) recebe o pedido de leitura do perfil cuja ligação indica, e os seus servidores de imagens recebem o endereço IP dos visitantes que mostram os avatares.",
                         "Se ocorrer alguma transferência fora da União Europeia, ela é enquadrada por salvaguardas apropriadas (cláusulas contratuais-tipo da Comissão Europeia ou decisão de adequação)."
                     ]
                 },

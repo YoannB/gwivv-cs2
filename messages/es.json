@@ -114,13 +114,15 @@
             "difficultyHint": {
                 "recruit": "Blancos grandes e inmóviles, sin protección: basta un impacto. Una ventana cada vez, 1,2 s para disparar.",
                 "regular": "Chalecos: dos impactos en el cuerpo, uno en la cabeza. Blancos más pequeños que se mueven, algunos señuelos disfrazados, menos de un segundo.",
-                "elite": "Chalecos y cascos: dos impactos en cualquier parte. Blancos pequeños en movimiento, muchos señuelos disfrazados, dos ventanas pueden coincidir, 0,7 s. Muy difícil, pero al alcance humano."
+                "elite": "Chalecos y cascos: dos impactos en cualquier parte. Blancos pequeños en movimiento, muchos señuelos disfrazados, dos ventanas pueden coincidir, 1 s. Muy difícil, pero al alcance humano."
             },
             "start": "Empezar el entrenamiento",
             "controlsTitle": "Controles",
             "controlAim": "Apunta con el ratón",
-            "controlShoot": "Clic izquierdo para disparar",
+            "controlShoot": "Disparar",
             "controlPause": "Pausa, reanudar o salir",
+            "controlShootKey": "Clic izquierdo",
+            "controlPauseKey": "Esc",
             "bestTitle": "Récord personal",
             "bestNone": "Aún no hay puntuación",
             "boardTitle": "Top 10 mundial",
@@ -159,8 +161,10 @@
             "returnToProfile": "Volver al perfil",
             "changeDifficulty": "Cambiar la dificultad",
             "share": "Compartir mi puntuación",
+            "shareSession": "Compartir esta sesión",
             "shareCopied": "Copiado al portapapeles",
             "shareText": "He hecho {score} en Sage Range ({difficulty}). ¿Lo superas?",
+            "shareSessionText": "{score} en Sage Range ({difficulty}). ¿Lo superas?",
             "submitTitle": "Entras en el top 10 mundial",
             "submit": "Guardar mi puntuación",
             "submitting": "Verificando la sesión...",
@@ -170,6 +174,8 @@
             "mobileText": "Sage Range se basa en una puntería precisa y el timing; el dedo tapa el blanco que toca. Abre esta página en un ordenador con ratón para entrenar.",
             "mobileCopy": "Copiar el enlace",
             "submitDuplicate": "Esta sesión ya está en la clasificación.",
+            "submitRejected": "El servidor rechazó esta sesión: no supera los controles de la clasificación. Reenviarla no servirá de nada, juega una nueva sesión.",
+            "sessionRefused": "Reacciones más rápidas que las de un humano: esta sesión no cuenta como récord ni para la clasificación.",
             "sharedTitle": "Sesión compartida",
             "sharedBy": "Jugada por {name}.",
             "sharedVerified": "Repetida y verificada en tu navegador.",
@@ -421,11 +427,11 @@
                     "heading": "Datos recogidos",
                     "body": [
                         {
-                            "text": "Este sitio no recopila deliberadamente datos personales identificables en el servidor, salvo la información que usted envíe libremente para obtener una respuesta de IA.",
+                            "text": "Este sitio no recopila voluntariamente ningún dato personal identificativo en el servidor, salvo los elementos que usted transmite libremente para obtener una respuesta de IA y los datos de la clasificación de Sage Range descritos a continuación.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "Este sitio no recopila deliberadamente datos personales identificables en el servidor.",
+                            "text": "Este sitio no recopila voluntariamente ningún dato personal identificativo en el servidor, salvo los datos de la clasificación de Sage Range descritos a continuación.",
                             "when": ["!ai"]
                         },
                         {
@@ -440,6 +446,10 @@
                             "text": "Las preferencias de tema y el consentimiento de cookies se almacenan localmente en su navegador (cookie + localStorage) y no se transmiten al servidor.",
                             "when": ["!ai"]
                         },
+                        "Clasificación de Sage Range (el minijuego de la página /range): si decide enviar una puntuación, indica el enlace de su perfil de Steam. El servidor pide entonces a Steam (Valve) el nombre público de ese perfil, su avatar y su identificador de Steam (SteamID64). Esta información se guarda en el proveedor de alojamiento (Netlify Blobs) junto con la puntuación y algunas estadísticas de la sesión (precisión, proporción de disparos a la cabeza, tiempo de reacción, fecha), y se publica en la clasificación, visible para todos, con un enlace a su perfil de Steam. El perfil obtenido también se conserva en el servidor, solo mientras su entrada figure en la clasificación, para tramitar sus envíos posteriores sin depender de Steam; se elimina cuando su entrada sale de la clasificación.",
+                        "La dirección IP de un envío de puntuación solo sirve para limitar el número de solicitudes, en memoria, y no se guarda.",
+                        "Los avatares de la clasificación se cargan directamente desde los servidores de imágenes de Steam (steamstatic.com): al mostrar la clasificación, su navegador les transmite su dirección IP y los datos técnicos habituales de una solicitud web.",
+                        "El juego guarda en su navegador (localStorage) sus mejores puntuaciones y el código de esas sesiones, sus ajustes (sensibilidad, mira) y el último enlace de perfil de Steam introducido. Estos datos solo se envían al servidor cuando usted envía una puntuación.",
                         {
                             "text": "Si decide mostrar los comentarios de un contenido, el servicio Disqus se carga en su navegador y recibe los datos necesarios para mostrarlos (como su dirección IP y la información de su navegador); lo que publique en él lo trata Disqus según su propia política de privacidad: https://disqus.com/privacy-policy/.",
                             "when": ["comments"]
@@ -453,6 +463,7 @@
                         {
                             "list": [
                                 "el funcionamiento del sitio (ejecución del contrato / interés legítimo)",
+                                "la clasificación pública de Sage Range, cuando decide enviar una puntuación (ejecución del servicio solicitado)",
                                 {
                                     "text": "la medición de audiencia (consentimiento)",
                                     "when": ["gtm"]
@@ -489,6 +500,8 @@
                             "text": "Los datos almacenados localmente (tema, consentimiento) se conservan mientras su navegador los conserve y hasta que usted los elimine.",
                             "when": ["!ai"]
                         },
+                        "Los datos del juego almacenados localmente (mejores puntuaciones, ajustes, enlace de perfil) se conservan mientras su navegador los conserve y hasta que usted los elimine.",
+                        "Una entrada de la clasificación de Sage Range permanece publicada mientras se muestre la clasificación de la temporada en curso; con cada nueva temporada o cambio de reglas, una nueva clasificación vacía la sustituye. Puede solicitar en cualquier momento la supresión de su entrada en {contactEmail}; el perfil conservado en el servidor se elimina entonces con ella.",
                         "Los registros técnicos del alojamiento se conservan durante el período estrictamente necesario para operar y proteger el servicio."
                     ]
                 },
@@ -507,6 +520,7 @@
                             "text": "Cuando muestra los comentarios, Disqus, proveedor externo, recibe los datos necesarios para mostrarlos y los trata según su propia política.",
                             "when": ["comments"]
                         },
+                        "Para la clasificación de Sage Range, Steam (Valve Corporation, Estados Unidos) recibe la solicitud de lectura del perfil cuyo enlace usted indica, y sus servidores de imágenes reciben la dirección IP de los visitantes que muestran los avatares.",
                         "Si se produce alguna transferencia fuera de la Unión Europea, está amparada por garantías adecuadas (cláusulas contractuales tipo de la Comisión Europea o decisión de adecuación)."
                     ]
                 },
