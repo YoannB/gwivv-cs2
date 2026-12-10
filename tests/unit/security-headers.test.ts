@@ -52,11 +52,12 @@ describe("buildSecurityHeaders", () => {
         expect(csp(["'self'"], true)).toContain("'unsafe-eval' 'wasm-unsafe-eval'");
         expect(csp(["'self'"], false)).not.toContain("unsafe-eval");
     });
-    it("frames the clip provider's player (home clips) next to YouTube", () => {
+    it("frames YouTube only: the home clips are local videos, no clip provider is framed", () => {
         const frame = csp(["'self'"])
             .split("; ")
             .find((d) => d.startsWith("frame-src "));
-        expect(frame).toContain("https://dinkem.gg");
+        expect(frame).toContain("https://www.youtube-nocookie.com");
+        expect(frame).not.toContain("dinkem.gg");
     });
     it("keeps the base headers", () => {
         const h = buildSecurityHeaders({ isDev: false, frameAncestors: ["'self'"] });
