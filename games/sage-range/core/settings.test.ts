@@ -1,18 +1,20 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
+    CS2_FOCAL_UNITS,
     DEFAULT_SETTINGS,
     SENSITIVITY_MAX,
     SENSITIVITY_MIN,
     crosshairGeometry,
     parseSensitivity,
     parseSettings,
+    unitsPerCount,
 } from "./settings";
 
 describe("parseSensitivity", () => {
     it("keeps two decimals and clamps", () => {
         expect(parseSensitivity(1.35)).toBe(1.35);
-        expect(parseSensitivity(1.356)).toBe(1.36);
+        expect(parseSensitivity(0.8756)).toBe(0.876);
         expect(parseSensitivity(" 1,5 ")).toBe(1.5);
         expect(parseSensitivity("0")).toBe(SENSITIVITY_MIN);
         expect(parseSensitivity(99)).toBe(SENSITIVITY_MAX);
@@ -31,22 +33,35 @@ describe("parseSettings", () => {
         expect(DEFAULT_SETTINGS.muted).toBe(false);
         expect(parseSettings(null)).toBe(DEFAULT_SETTINGS);
         expect(parseSettings({})).toEqual(DEFAULT_SETTINGS);
-        expect(parseSettings({ sensitivity: "fast", crosshair: { style: "star", color: "red", size: 11 } })).toEqual(
+        expect(parseSettings({ cs2Sensitivity: "fast", crosshair: { style: "star", color: "red", size: 11 } })).toEqual(
             DEFAULT_SETTINGS,
         );
-        expect(parseSettings({ sensitivity: Number.NaN, crosshair: { size: 2.5 }, muted: "yes" })).toEqual(
+        expect(parseSettings({ cs2Sensitivity: Number.NaN, crosshair: { size: 2.5 }, muted: "yes" })).toEqual(
             DEFAULT_SETTINGS,
         );
     });
 
     it("keeps valid values", () => {
         expect(
-            parseSettings({ sensitivity: 1.35, crosshair: { style: "t", color: "#3DF07A", size: 10 }, muted: true }),
+            parseSettings({ cs2Sensitivity: 1.35, crosshair: { style: "t", color: "#3DF07A", size: 10 }, muted: true }),
         ).toEqual({
-            sensitivity: 1.35,
+            cs2Sensitivity: 1.35,
             crosshair: { style: "t", color: "#3df07a", size: 10 },
             muted: true,
         });
+    });
+
+    it("drops the former desktop-relative sensitivity", () => {
+        expect(parseSettings({ sensitivity: 3 }).cs2Sensitivity).toBe(1);
+    });
+});
+
+describe("unitsPerCount", () => {
+    it("turns CS2's 0.022 degrees per count into arena units at the screen centre", () => {
+        // 106.26 degrees across the 1600-unit arena: focal length 600 units.
+        expect(CS2_FOCAL_UNITS).toBeCloseTo(600, 10);
+        expect(unitsPerCount(1)).toBeCloseTo(0.022 * (Math.PI / 180) * 600, 12);
+        expect(unitsPerCount(2)).toBeCloseTo(unitsPerCount(1) * 2, 12);
     });
 });
 

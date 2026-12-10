@@ -789,3 +789,11 @@ a.sr-board__name:hover {
     font-size: 0.9rem;
     pointer-events: none;
 }
+
+.sr-capture--note {
+    top: 14%;
+    bottom: auto;
+    max-width: min(90%, 560px);
+    font-size: 0.8rem;
+    text-align: center;
+}

@@ -195,8 +195,9 @@
             "bestShow": "Diese Runde ansehen",
             "bestSend": "Rekord senden",
             "settingsTitle": "Einstellungen",
-            "sensitivity": "Empfindlichkeit",
-            "sensitivityHint": "Gilt, solange das Spiel die Maus einfängt (beim Start einer Sitzung; Esc gibt sie frei). 1,00 = deine normale Zeigergeschwindigkeit.",
+            "sensitivity": "CS2-Empfindlichkeit",
+            "sensitivityHint": "Dein Wert aus CS2: Das Fadenkreuz dreht sich um 0,022 Grad pro Maus-Count mal diesem Wert, wie in der Mitte eines CS2-Bildschirms (16:9). Gilt, solange das Spiel die Maus erfasst (beim Start einer Runde; Esc gibt sie frei).",
+            "rawInputNote": "Rohe Mauseingabe ist in diesem Browser nicht verfügbar: Die Empfindlichkeit ist nur ungefähr. Für eine genauere Übereinstimmung schalte die Zeigerbeschleunigung deines Systems aus.",
             "crosshair": "Fadenkreuz",
             "crosshairStyle": "Fadenkreuz-Stil",
             "crosshairStyles": {

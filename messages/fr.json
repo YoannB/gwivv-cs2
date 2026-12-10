@@ -195,8 +195,9 @@
             "bestShow": "Voir cette partie",
             "bestSend": "Envoyer mon record",
             "settingsTitle": "Réglages",
-            "sensitivity": "Sensibilité",
-            "sensitivityHint": "Appliquée quand le jeu capture la souris (au lancement d'une session ; Échap la libère). 1,00 = la vitesse de votre curseur habituel.",
+            "sensitivity": "Sensibilité CS2",
+            "sensitivityHint": "Votre valeur dans CS2 : le viseur tourne de 0,022 degré par count de souris multiplié par cette valeur, comme au centre d'un écran CS2 (16:9). Appliquée quand le jeu capture la souris (au lancement d'une session ; Échap la libère).",
+            "rawInputNote": "L'entrée brute de la souris n'est pas disponible dans ce navigateur : la sensibilité est approximative. Pour s'en approcher, désactivez l'accélération du pointeur dans votre système.",
             "crosshair": "Réticule",
             "crosshairStyle": "Style du réticule",
             "crosshairStyles": {

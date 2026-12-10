@@ -111,12 +111,25 @@ slows down, stops less than one tick of top speed short of the end and comes str
 stop, no freeze at the edge. A target already strafes while guarded and keeps the same motion when it opens: the
 player tracks it during the wait, and the opening is never a sudden jump. Speeds are 1/100 arena units per tick so the maths stays integer.
 
-Settings (`core/settings.ts`, saved with the bests): sensitivity 0.10–5.00 (two decimals; 1.00 =
-the desktop cursor speed), the crosshair (style, colour, size 1–10) and the sound switch (`muted`, sound on by
-default). During a session the canvas
-captures the mouse (Pointer Lock, raw input where the browser offers it) and the crosshair moves by
-`movementX/Y × sensitivity`; Esc releases the capture and pauses, Resume captures it again. Without
-capture (refused, or `pointerLock: false` in the test hook) the plain cursor position is used.
+Settings (`core/settings.ts`, saved with the bests): the CS2 sensitivity `cs2Sensitivity` 0.01–10.00 (up
+to three decimals, default 1.00), the crosshair (style, colour, size 1–10) and the sound switch (`muted`,
+sound on by default). The former `sensitivity` field (relative to the desktop cursor) has no CS2 equivalent:
+it is ignored on read and the player starts from 1.00.
+
+CS2-matched sensitivity: during a session the canvas captures the mouse (Pointer Lock, requested with
+`unadjustedMovement: true`, plain capture if the browser refuses), and the crosshair moves by
+`movementX/Y × unitsPerCount(cs2Sensitivity)` arena units, times the arena's scale on screen (the same hand
+movement on any screen size). `unitsPerCount` = sensitivity × 0.022 degrees (CS2's `m_yaw` and `m_pitch`)
+× the focal length of a CS2 screen drawn as the 16:9 arena: CS2's fixed 90-degree field of view on 4:3 is
+106.26 degrees across 16:9, so the focal length is 800 / tan 53.13° = 600 arena units. The match is made at the
+screen CENTRE (chosen over an edge match or a true perspective): small corrections and tracking feel as in CS2, while a flick from the centre
+to the edge takes about 44% more hand than in CS2 (where the camera turns instead of the crosshair). No DPI
+setting is needed: with raw input `movementX` is the mouse's own counts, as in CS2. Without raw input (the
+browser refused the option, or returns no promise: Safari, older Firefox) the counts went through the system's
+pointer speed and acceleration, and a note says the sensitivity is approximate for 6 s after each capture
+(`rawInputNote`); a browser that silently ignores the option is taken as raw. Esc releases the capture and
+pauses, Resume captures it again. Without capture (refused, or `pointerLock: false` in the test hook) the
+plain cursor position is used and no sensitivity applies.
 
 ## Rendering, feedback and sound
 

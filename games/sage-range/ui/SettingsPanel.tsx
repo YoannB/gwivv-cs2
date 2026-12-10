@@ -1,5 +1,5 @@
 "use client";
-// Player settings on the start screen: mouse sensitivity (slider + exact value, two decimals) and the
+// Player settings on the start screen: CS2 sensitivity (slider + exact value, up to three decimals) and the
 // crosshair (style, colour, size) with a live preview drawn by the game's own renderer, and the sound switch.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -18,7 +18,8 @@ import { drawCrosshair } from "../render/draw";
 import { onRadioKeys } from "./parts";
 import type { SageRangeLabels } from "./types";
 
-const format = (n: number) => n.toFixed(2);
+/** At least two decimals, a third when set (CS2 values such as 0.875). */
+const format = (n: number) => n.toFixed(3).replace(/0$/, "");
 
 function CrosshairPreview({ crosshair }: { crosshair: CrosshairSettings }) {
     const ref = useRef<HTMLCanvasElement>(null);
@@ -49,20 +50,20 @@ export function SettingsPanel({
 }) {
     // The typed value is committed on blur or Enter; the slider commits at once. When the value
     // changes from outside (slider, reset), the text follows (state adjusted during render).
-    const [text, setText] = useState(format(settings.sensitivity));
-    const [shown, setShown] = useState(settings.sensitivity);
-    if (shown !== settings.sensitivity) {
-        setShown(settings.sensitivity);
-        setText(format(settings.sensitivity));
+    const [text, setText] = useState(format(settings.cs2Sensitivity));
+    const [shown, setShown] = useState(settings.cs2Sensitivity);
+    if (shown !== settings.cs2Sensitivity) {
+        setShown(settings.cs2Sensitivity);
+        setText(format(settings.cs2Sensitivity));
     }
     const setSensitivity = (value: unknown) => {
         const parsed = parseSensitivity(value);
         if (parsed === null) {
-            setText(format(settings.sensitivity));
+            setText(format(settings.cs2Sensitivity));
             return;
         }
         setText(format(parsed));
-        if (parsed !== settings.sensitivity) onChange((current) => ({ ...current, sensitivity: parsed }));
+        if (parsed !== settings.cs2Sensitivity) onChange((current) => ({ ...current, cs2Sensitivity: parsed }));
     };
     const setCrosshair = (patch: Partial<CrosshairSettings>) =>
         onChange((current) => ({ ...current, crosshair: { ...current.crosshair, ...patch } }));
@@ -85,7 +86,7 @@ export function SettingsPanel({
                         min={SENSITIVITY_MIN}
                         max={SENSITIVITY_MAX}
                         step={0.01}
-                        value={settings.sensitivity}
+                        value={settings.cs2Sensitivity}
                         onChange={(e) => setSensitivity(Number(e.target.value))}
                         aria-label={labels.sensitivity}
                     />
