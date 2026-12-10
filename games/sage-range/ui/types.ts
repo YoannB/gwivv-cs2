@@ -29,6 +29,8 @@ export interface SageRangeLabels {
     crosshairStyles: Record<CrosshairStyle, string>;
     crosshairColor: string;
     crosshairSize: string;
+    /** The sound switch (checked = game sounds on). */
+    sound: string;
     settingsReset: string;
     start: string;
     controlsTitle: string;

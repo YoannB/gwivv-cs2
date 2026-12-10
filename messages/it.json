@@ -208,6 +208,7 @@
             },
             "crosshairColor": "Colore del mirino",
             "crosshairSize": "Dimensione",
+            "sound": "Effetti sonori",
             "settingsReset": "Ripristina"
         }
     },

@@ -208,6 +208,7 @@
             },
             "crosshairColor": "Cor da mira",
             "crosshairSize": "Tamanho",
+            "sound": "Efeitos sonoros",
             "settingsReset": "Redefinir"
         }
     },

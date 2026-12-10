@@ -27,19 +27,25 @@ describe("parseSensitivity", () => {
 });
 
 describe("parseSettings", () => {
-    it("falls back to the defaults", () => {
+    it("falls back to the defaults (sound on)", () => {
+        expect(DEFAULT_SETTINGS.muted).toBe(false);
         expect(parseSettings(null)).toBe(DEFAULT_SETTINGS);
         expect(parseSettings({})).toEqual(DEFAULT_SETTINGS);
         expect(parseSettings({ sensitivity: "fast", crosshair: { style: "star", color: "red", size: 11 } })).toEqual(
             DEFAULT_SETTINGS,
         );
-        expect(parseSettings({ sensitivity: Number.NaN, crosshair: { size: 2.5 } })).toEqual(DEFAULT_SETTINGS);
+        expect(parseSettings({ sensitivity: Number.NaN, crosshair: { size: 2.5 }, muted: "yes" })).toEqual(
+            DEFAULT_SETTINGS,
+        );
     });
 
     it("keeps valid values", () => {
-        expect(parseSettings({ sensitivity: 1.35, crosshair: { style: "t", color: "#3DF07A", size: 10 } })).toEqual({
+        expect(
+            parseSettings({ sensitivity: 1.35, crosshair: { style: "t", color: "#3DF07A", size: 10 }, muted: true }),
+        ).toEqual({
             sensitivity: 1.35,
             crosshair: { style: "t", color: "#3df07a", size: 10 },
+            muted: true,
         });
     });
 });

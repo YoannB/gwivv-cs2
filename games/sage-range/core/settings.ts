@@ -1,5 +1,5 @@
 // Player settings, kept in the browser with the personal bests: mouse sensitivity (applied while the
-// game captures the mouse) and the crosshair (style, colour, size). Pure: parsing and clamping only.
+// game captures the mouse), the crosshair (style, colour, size) and the sound switch. Pure: parsing and clamping only.
 
 export const SENSITIVITY_MIN = 0.1;
 export const SENSITIVITY_MAX = 5;
@@ -21,11 +21,14 @@ export interface Settings {
     /** Crosshair travel per mouse count, relative to the desktop cursor (1.00 = same speed). */
     readonly sensitivity: number;
     readonly crosshair: CrosshairSettings;
+    /** Game sounds off. */
+    readonly muted: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
     sensitivity: 1,
     crosshair: { style: "crossDot", color: "#f2f0eb", size: 4 },
+    muted: false,
 };
 
 /** Ready-made colours offered next to the free colour picker. */
@@ -71,6 +74,7 @@ export function parseSettings(raw: unknown): Settings {
     return {
         sensitivity: typeof r.sensitivity === "number" ? (parseSensitivity(r.sensitivity) ?? 1) : 1,
         crosshair: parseCrosshair(r.crosshair),
+        muted: r.muted === true,
     };
 }
 

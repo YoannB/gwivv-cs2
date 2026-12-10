@@ -1,6 +1,6 @@
 "use client";
 // Player settings on the start screen: mouse sensitivity (slider + exact value, two decimals) and the
-// crosshair (style, colour, size) with a live preview drawn by the game's own renderer.
+// crosshair (style, colour, size) with a live preview drawn by the game's own renderer, and the sound switch.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
     CROSSHAIR_STYLES,
@@ -162,6 +162,18 @@ export function SettingsPanel({
                     </div>
                 </div>
             </div>
+
+            <label className="sr-settings__row sr-settings__sound">
+                <input
+                    type="checkbox"
+                    checked={!settings.muted}
+                    onChange={(e) => {
+                        const muted = !e.target.checked;
+                        onChange((current) => ({ ...current, muted }));
+                    }}
+                />
+                <span className="sr-settings__label">{labels.sound}</span>
+            </label>
 
             <button
                 type="button"

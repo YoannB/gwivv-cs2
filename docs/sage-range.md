@@ -1,7 +1,8 @@
 # SAGE RANGE (the `/range` mini-game)
 
 An original decision-and-precision range drawn in code (canvas + a few inline SVGs). No anime
-character, no third-party brand, logo, map, weapon, sound or UI from any existing game. The only
+character, no third-party brand, logo, map, weapon, sound or UI from any existing game; the sounds are
+synthesised with WebAudio (no audio file). The only
 picture is the generic `public/images/range-band.webp`, passed in by the host, blurred and dimmed.
 
 ## Self-contained by rule
@@ -23,7 +24,7 @@ a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's 
 | `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
 | `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`)                                                                                         |
 | `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                                                                                                                       |
-| `render/`                    | Canvas drawing and effects (render-only, real time, never part of a replay)                                                                                                         |
+| `render/`                    | Canvas drawing, effects and sounds (render-only, real time, never part of a replay)                                                                                                 |
 | `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
 | `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
 | `index.ts` / `server.ts`     | Public entries: client (component, types) / server (verify and rank, no React)                                                                                                      |
@@ -105,10 +106,26 @@ comes back. A target already strafes while guarded and keeps the same motion whe
 player tracks it during the wait, and the opening is never a sudden jump. Speeds are 1/100 arena units per tick so the maths stays integer.
 
 Settings (`core/settings.ts`, saved with the bests): sensitivity 0.10–5.00 (two decimals; 1.00 =
-the desktop cursor speed) and the crosshair (style, colour, size 1–10). During a session the canvas
+the desktop cursor speed), the crosshair (style, colour, size 1–10) and the sound switch (`muted`, sound on by
+default). During a session the canvas
 captures the mouse (Pointer Lock, raw input where the browser offers it) and the crosshair moves by
 `movementX/Y × sensitivity`; Esc releases the capture and pauses, Resume captures it again. Without
 capture (refused, or `pointerLock: false` in the test hook) the plain cursor position is used.
+
+## Rendering, feedback and sound
+
+- Static backdrop (`render/backdrop.ts`): the picture (dimmed, blurred so it never shows shapes a player could
+  take for targets), sky, floor, lanes, back wall and rail bars are painted ONCE into an offscreen canvas at the
+  canvas resolution, and drawn as one image per frame. It is rebuilt only when the canvas size, the picture (once
+  loaded) or the target size changes. Where `ctx.filter` is unsupported (older Safari), the picture is blurred by
+  shrinking it 8 times and smoothing it back up. The flickering ceiling lights, the distance labels (the display
+  font may load late) and the progress bar stay per frame.
+- No screen shake: it moved the drawn targets away from their hit zones and ignored reduced motion. A decoy hit or
+  an early shot is signalled by the red vignette (`drawPenalty`), the ring and the floating points.
+- Sounds (`render/sound.ts`): shot, hit, headshot (any head hit) and error (decoy hit, early shot), each a few
+  oscillator or noise nodes, master gain 0.35. `soundsFor` maps a tick's events to sounds. The AudioContext is
+  created on the shooting click only (a user gesture), never while muted; without WebAudio, or when a node fails,
+  the game plays silently. The context is closed when the session ends.
 
 ## Personal best, sent whenever the player wants
 

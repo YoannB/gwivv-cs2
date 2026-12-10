@@ -208,6 +208,7 @@
             },
             "crosshairColor": "Couleur du réticule",
             "crosshairSize": "Taille",
+            "sound": "Effets sonores",
             "settingsReset": "Réinitialiser"
         }
     },

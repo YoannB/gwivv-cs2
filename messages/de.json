@@ -208,6 +208,7 @@
             },
             "crosshairColor": "Fadenkreuzfarbe",
             "crosshairSize": "Größe",
+            "sound": "Soundeffekte",
             "settingsReset": "Zurücksetzen"
         }
     },

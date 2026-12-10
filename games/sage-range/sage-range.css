@@ -377,6 +377,19 @@ html:has(.sr[data-phase="play"]) {
     font-size: 0.85rem;
     color: var(--sr-grey);
 }
+.sr-settings__sound {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-self: start;
+    cursor: pointer;
+}
+.sr-settings__sound input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--sr-orange);
+}
 .sr-chip:focus-visible,
 .sr-swatch:focus-visible {
     outline: 2px solid var(--sr-amber);

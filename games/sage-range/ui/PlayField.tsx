@@ -6,7 +6,9 @@ import { TICK_MS, TICKS_PER_SECOND } from "../core/config";
 import { stepGame, type GameState } from "../core/engine";
 import { formatClock, formatPercent } from "../core/format";
 import { computeView, drawFrame, toArena, type View } from "../render/draw";
+import { createBackdropCache } from "../render/backdrop";
 import { applyEvents, createFx, onShot, updateFx } from "../render/fx";
+import { createSound, soundsFor } from "../render/sound";
 import type { Settings } from "../core/settings";
 import type { SageRangeLabels } from "./types";
 
@@ -101,6 +103,9 @@ export function PlayField({
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
         const fx = createFx();
+        const backdropCache = createBackdropCache();
+        const sound = createSound();
+        const muted = () => settingsRef.current.muted;
         const queue: { x: number; y: number }[] = [];
         let view: View = computeView(1, 1, 1);
         let pointer: { x: number; y: number } | null = null;
@@ -178,6 +183,8 @@ export function PlayField({
             if (e.button !== 0) return;
             e.preventDefault();
             if (pausedRef.current || endedAt !== null) return;
+            // A click is a user gesture: the only moment the audio context may start.
+            if (!muted()) sound.unlock();
             if (!locked() && lockUsable) {
                 // First click after the capture was lost only takes the mouse back.
                 lock();
@@ -189,6 +196,7 @@ export function PlayField({
             if (!point) return;
             queue.push(point);
             onShot(fx);
+            if (!muted()) sound.play("shot");
         };
         const onLockChange = () => {
             if (locked()) {
@@ -222,7 +230,9 @@ export function PlayField({
                     let steps = 0;
                     while (acc >= TICK_MS && steps < MAX_STEPS && !game.over) {
                         const shot = queue.shift();
-                        applyEvents(fx, stepGame(game, shot ? [shot] : []));
+                        const events = stepGame(game, shot ? [shot] : []);
+                        applyEvents(fx, events);
+                        if (!muted()) for (const kind of soundsFor(events)) sound.play(kind);
                         acc -= TICK_MS;
                         steps += 1;
                     }
@@ -242,6 +252,7 @@ export function PlayField({
                 view,
                 pointer,
                 backdrop,
+                backdropCache,
                 font,
                 countdown: countdownLeft > 0 ? Math.ceil(countdownLeft / (countdownMs / 3)) : null,
                 crosshair: settingsRef.current.crosshair,
@@ -269,6 +280,7 @@ export function PlayField({
             document.removeEventListener("pointerlockchange", onLockChange);
             document.removeEventListener("pointerlockerror", onLockError);
             relockRef.current = () => {};
+            sound.close();
             if (locked()) document.exitPointerLock?.();
         };
     }, [game, countdownMs, backdropSrc, pointerLock]);

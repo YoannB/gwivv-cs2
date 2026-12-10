@@ -208,6 +208,7 @@
             },
             "crosshairColor": "Crosshair colour",
             "crosshairSize": "Size",
+            "sound": "Sound effects",
             "settingsReset": "Reset settings"
         }
     },

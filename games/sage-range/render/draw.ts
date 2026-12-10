@@ -3,6 +3,7 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, EMERGE_TICKS, RAILS, RETREAT_TICKS } from "../core/config";
 import { looksValid, type GameState, type Target } from "../core/engine";
 import { crosshairGeometry, type CrosshairSettings } from "../core/settings";
+import { backdropLayer, paintRange, railLineY, VANISH_X, type BackdropCache } from "./backdrop";
 import { drawFx, type Fx } from "./fx";
 import { PALETTE } from "./palette";
 
@@ -37,8 +38,6 @@ export function toArena(view: View, x: number, y: number): { x: number; y: numbe
     return { x: ax, y: ay };
 }
 
-const HORIZON = 330;
-const VANISH_X = ARENA_WIDTH / 2;
 const DISTANCES = ["50 m", "25 m", "10 m"];
 
 export interface FrameInput {
@@ -48,6 +47,8 @@ export interface FrameInput {
     /** Pointer in CSS pixels, null when outside the canvas. */
     pointer: { x: number; y: number } | null;
     backdrop: HTMLImageElement | null;
+    /** The static range, painted once and reused (`render/backdrop.ts`). */
+    backdropCache: BackdropCache;
     font: string;
     /** Countdown digit to show (3, 2, 1), or null. */
     countdown: number | null;
@@ -61,16 +62,13 @@ export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): voi
     ctx.fillStyle = "#070707";
     ctx.fillRect(0, 0, view.width, view.height);
 
-    const shake = fx.shakeMs > 0 ? (fx.shakeMs / 220) * 6 : 0;
-    const sx = shake ? (Math.random() - 0.5) * shake : 0;
-    const sy = shake ? (Math.random() - 0.5) * shake : 0;
     ctx.setTransform(
         view.dpr * view.scale,
         0,
         0,
         view.dpr * view.scale,
-        view.dpr * (view.offsetX + sx),
-        view.dpr * (view.offsetY + sy),
+        view.dpr * view.offsetX,
+        view.dpr * view.offsetY,
     );
     ctx.save();
     ctx.beginPath();
@@ -89,26 +87,13 @@ export function drawFrame(ctx: CanvasRenderingContext2D, input: FrameInput): voi
     if (input.pointer) drawCrosshair(ctx, input.pointer.x, input.pointer.y, fx.recoil, input.crosshair);
 }
 
-function drawRange(ctx: CanvasRenderingContext2D, { backdrop, state, font, nowMs }: FrameInput): void {
-    // Optional picture, dimmed: the drawn range stays the main read.
-    if (backdrop && backdrop.complete && backdrop.naturalWidth > 0) {
-        const k = Math.max(ARENA_WIDTH / backdrop.naturalWidth, ARENA_HEIGHT / backdrop.naturalHeight);
-        const w = backdrop.naturalWidth * k;
-        const h = backdrop.naturalHeight * k;
-        // Blurred: the picture sets the mood, it must never show shapes a player could take for targets.
-        ctx.globalAlpha = 0.36;
-        ctx.filter = "blur(6px)";
-        ctx.drawImage(backdrop, (ARENA_WIDTH - w) / 2, (ARENA_HEIGHT - h) / 2, w, h);
-        ctx.filter = "none";
-        ctx.globalAlpha = 1;
-    }
-    const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
-    sky.addColorStop(0, "rgba(16,16,16,0.85)");
-    sky.addColorStop(1, "rgba(25,25,25,0.55)");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, ARENA_WIDTH, HORIZON);
+function drawRange(ctx: CanvasRenderingContext2D, input: FrameInput): void {
+    const { state, font, nowMs } = input;
+    const layer = backdropLayer(input.backdropCache, input.view, input.backdrop, state.config.size);
+    if (layer) ctx.drawImage(layer, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    else paintRange(ctx, state.config.size);
 
-    // Ceiling light bars, converging to the back wall.
+    // Ceiling light bars, converging to the back wall (they flicker: drawn per frame).
     for (let i = 0; i < 5; i += 1) {
         const y = 30 + i * 52;
         const half = 520 - i * 80;
@@ -117,36 +102,13 @@ function drawRange(ctx: CanvasRenderingContext2D, { backdrop, state, font, nowMs
         ctx.fillRect(VANISH_X - half, y, half * 2, 4 - i * 0.5);
     }
 
-    // Floor with perspective lanes.
-    const floor = ctx.createLinearGradient(0, HORIZON, 0, ARENA_HEIGHT);
-    floor.addColorStop(0, "rgba(30,22,15,0.82)");
-    floor.addColorStop(1, "rgba(12,10,8,0.95)");
-    ctx.fillStyle = floor;
-    ctx.fillRect(0, HORIZON, ARENA_WIDTH, ARENA_HEIGHT - HORIZON);
-    ctx.strokeStyle = "rgba(249,115,22,0.12)";
-    ctx.lineWidth = 1.5;
-    for (let i = -8; i <= 8; i += 1) {
-        ctx.beginPath();
-        ctx.moveTo(VANISH_X + i * 26, HORIZON);
-        ctx.lineTo(VANISH_X + i * 240, ARENA_HEIGHT);
-        ctx.stroke();
-    }
-
-    // Back wall line and the three rails.
-    ctx.fillStyle = "rgba(255,255,255,0.05)";
-    ctx.fillRect(0, HORIZON - 2, ARENA_WIDTH, 2);
+    // Distance labels (per frame: the display font may load after the layer was painted).
     RAILS.forEach((rail, i) => {
-        const size = Math.round((state.config.size * rail.scale) / 100);
-        const y = rail.y + size + 6;
-        ctx.fillStyle = "rgba(10,10,10,0.9)";
-        ctx.fillRect(0, y, ARENA_WIDTH, 10 + i * 4);
-        ctx.fillStyle = `rgba(249,115,22,${0.25 + i * 0.12})`;
-        ctx.fillRect(0, y, ARENA_WIDTH, 2);
         ctx.fillStyle = "rgba(242,240,235,0.35)";
         ctx.font = `600 ${14 + i * 3}px ${font}`;
         ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
-        ctx.fillText(DISTANCES[i], 18, y - 4);
+        ctx.fillText(DISTANCES[i], 18, railLineY(rail, state.config.size) - 4);
     });
 
     // Session progress, a thin bar along the top.
