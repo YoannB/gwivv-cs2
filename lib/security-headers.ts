@@ -85,7 +85,7 @@ export function buildSecurityHeaders(opts: {
                     ...disqus("img"),
                 ].join(" "),
                 [
-                    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.googletagmanager.com https://dinkem.gg",
+                    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.googletagmanager.com",
                     ...disqus("frame"),
                 ].join(" "),
                 [
