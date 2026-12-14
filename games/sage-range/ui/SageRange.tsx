@@ -201,7 +201,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
             const human = isHuman(summary);
             // A shortened test session is never a personal best: its code would not replay faithfully.
             // A session the server would refuse (inhuman reactions) is never one either: it could not be sent.
-            // Neither clears its level. A training session clears it but is never a best (recordSession).
+            // Neither clears its level. A training session is never a best and clears nothing (recordSession).
             const before = store.get();
             const recorded = recordSession(before, {
                 difficulty: summary.difficulty,

@@ -204,13 +204,14 @@ keeps the mode it started in.
   run (there is no menu to change them); they stay on the start screen. The HUD shows a reminder
   (`hudCompetitive`) and the controls panel says Esc abandons.
 - **Training**: Esc and a focus loss pause as before, with the settings in the pause menu. Its
-  sessions are never stored as a best, never offered to the board and never submitted (results show
-  `trainingUnranked`; the "best" shown there stays the competitive one). Its share link replays like
-  any other (the code holds no mode).
+  sessions are never stored as a best, never offered to the board, never submitted and never clear a
+  level (results show `trainingUnranked`; the "best" shown there stays the competitive one). Its
+  share link replays like any other (the code holds no mode).
 
-`recordSession` (`core/saved.ts`) records a finished session: an eligible one (not a test-hook
-session, `isHuman`) clears its level at `UNLOCK_GRADE` in EITHER mode, since unlocking is progression,
-not ranking; only a competitive one can become the level's best. The mode is client-side honesty like
+`recordSession` (`core/saved.ts`) records a finished session: only an eligible (not a test-hook
+session, `isHuman`) COMPETITIVE one counts. It can become the level's best and clears the level at
+`UNLOCK_GRADE`; a training session records nothing, since a run that could be paused (and aimed
+while frozen) proves less. The mode is client-side honesty like
 the seed (see Known limits): the server cannot tell a training code from a competitive one.
 
 `BOARD_SEASON` 3 started with the modes: boards and saved bests from before (when a paused run could
@@ -234,8 +235,15 @@ Test-hook and training sessions are never stored as a best.
 Levels open in order (`isUnlocked`): Recruit always, the next one once the level below is CLEARED,
 i.e. finished with grade `UNLOCK_GRADE` (C) or better (`recordClear`; grades in `core/summary.ts`,
 `gradeAtLeast`). The gate is a grade, not a score: the grade reads decisions, accuracy, head precision
-and time to damage, never the point values, so a scoring change does not move it. Only an eligible session clears (not a test-hook session, not one the server would refuse, `isHuman`),
-in either mode: a training session clears too (`recordSession`).
+and time to damage, never the point values, so a scoring change does not move it. Only an eligible COMPETITIVE session clears (not a test-hook session, not one the server would refuse,
+`isHuman`; `recordSession`): a training session never opens a level.
+
+Grades (`gradeFor` in `core/summary.ts`) come from a weighted performance: 35% decision quality, 25%
+accuracy, 20% head precision, 20% speed (time to damage, full at 250 ms, none at 700 ms). S from 0.90,
+A from 0.78, B from 0.62, C from 0.45, D below. To make the unlock easier or harder, change
+`UNLOCK_GRADE` in `core/saved.ts` (one line, same gate for every level; Elite has none after it). It
+moves no score, so no `RULES_VERSION` or `BOARD_SEASON` bump is needed, and levels already cleared
+stay open.
 The cleared levels are saved apart from the bests (`cleared`) and are NOT stamped with `BOARD_ID`: a new
 board or new rules forget the bests, not the progress. Data saved before `cleared` existed (no list)
 keeps what the former rule opened: every stored best above 0, from any board, counts as cleared

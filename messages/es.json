@@ -111,8 +111,8 @@
                 "training": "Entrenamiento"
             },
             "modeHint": {
-                "competitive": "Sin pausa: Esc o salir de la ventana abandona la sesión. Solo este modo cuenta para los récords y la clasificación.",
-                "training": "Pausa y ajustes durante la sesión. Nunca clasificado, pero una buena nota desbloquea igualmente el siguiente nivel."
+                "competitive": "Sin pausa: Esc o salir de la ventana abandona la sesión. Solo este modo cuenta para los récords, la clasificación y el desbloqueo de niveles.",
+                "training": "Pausa y ajustes durante la sesión. Nunca clasificado, y no desbloquea ningún nivel."
             },
             "difficultyTitle": "Dificultad",
             "difficulty": {
@@ -157,7 +157,7 @@
             "canvasLabel": "Galería de tiro con blancos que se levantan",
             "resultsTitle": "Sesión terminada",
             "newBest": "Nuevo récord personal",
-            "trainingUnranked": "Entrenamiento: esta sesión no cuenta como récord ni para la clasificación.",
+            "trainingUnranked": "Entrenamiento: esta sesión no cuenta como récord, ni para la clasificación, ni para desbloquear un nivel.",
             "grade": "Nota",
             "statReaction": "Tiempo de reacción",
             "statTimeToDamage": "Time to damage",
@@ -205,7 +205,7 @@
             "profileInvalid": "No es un enlace de perfil de Steam legible (steamcommunity.com/id/... o /profiles/...).",
             "nameBlocked": "Este nombre de Steam no está permitido en la clasificación.",
             "steamUnavailable": "Steam no respondió para confirmar tu perfil. Tu mejor puntuación queda guardada en este dispositivo: envíala más tarde desde la pantalla de inicio del juego.",
-            "difficultyLocked": "Termina {level} con nota {grade} o mejor para desbloquear el nivel siguiente.",
+            "difficultyLocked": "Termina {level} en competitivo con nota {grade} o mejor para desbloquear el nivel siguiente.",
             "submitNotRanked": "Verificado, pero fuera del top 10 esta vez.",
             "bestSubmitted": "Enviado a la clasificación.",
             "bestNotSubmitted": "Aún no enviado a la clasificación: envíalo cuando quieras.",

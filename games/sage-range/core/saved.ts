@@ -26,7 +26,7 @@ const CODE = /^[A-Za-z0-9_-]+$/;
 export const MODES = ["training", "competitive"] as const;
 export type Mode = (typeof MODES)[number];
 
-/** Only a competitive session may become a best, be sent to the leaderboard or be ranked. */
+/** Only a competitive session may become a best, be sent to the leaderboard, be ranked or clear a level. */
 export function isRanked(mode: Mode): boolean {
     return mode === "competitive";
 }
@@ -43,7 +43,7 @@ export interface BestRun {
 
 export interface SavedData {
     readonly best: Readonly<Partial<Record<Difficulty, BestRun>>>;
-    /** Levels finished at UNLOCK_GRADE or better (by a session that could be stored), in level order. */
+    /** Levels finished at UNLOCK_GRADE or better (by a competitive session that could be stored), in level order. */
     readonly cleared: readonly Difficulty[];
     /** Last level selected on the start screen. */
     readonly selected: Difficulty;
@@ -176,14 +176,12 @@ export interface FinishedSession {
 }
 
 /**
- * Records a finished session. An eligible session clears its level at UNLOCK_GRADE or better in
- * either mode (unlocking is progression, not ranking); only a competitive one can become the
- * level's best, the run that may be sent to the leaderboard.
+ * Records a finished session. Only an eligible competitive session counts: it can become the
+ * level's best (the run that may be sent to the leaderboard) and clears its level at UNLOCK_GRADE
+ * or better. A training session records nothing: with a pause, its grade proves less.
  */
 export function recordSession(saved: SavedData, session: FinishedSession): { saved: SavedData; newBest: boolean } {
-    if (!session.eligible) return { saved, newBest: false };
-    const recorded = isRanked(session.mode)
-        ? recordScore(saved, session.difficulty, session.score, session.code)
-        : { saved, newBest: false };
+    if (!session.eligible || !isRanked(session.mode)) return { saved, newBest: false };
+    const recorded = recordScore(saved, session.difficulty, session.score, session.code);
     return { saved: recordClear(recorded.saved, session.difficulty, session.grade), newBest: recorded.newBest };
 }

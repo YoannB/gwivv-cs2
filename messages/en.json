@@ -111,8 +111,8 @@
                 "training": "Training"
             },
             "modeHint": {
-                "competitive": "No pause: Esc or leaving the window abandons the session. Only this mode counts for bests and the leaderboard.",
-                "training": "Pause and settings during the session. Never ranked, but a good grade still unlocks the next level."
+                "competitive": "No pause: Esc or leaving the window abandons the session. Only this mode counts for bests, the leaderboard and unlocking levels.",
+                "training": "Pause and settings during the session. Never ranked, and unlocks no level."
             },
             "difficultyTitle": "Difficulty",
             "difficulty": {
@@ -157,7 +157,7 @@
             "canvasLabel": "Shooting range with rising targets",
             "resultsTitle": "Session complete",
             "newBest": "New personal best",
-            "trainingUnranked": "Training: this session counts neither as a best nor for the leaderboard.",
+            "trainingUnranked": "Training: this session counts neither as a best, nor for the leaderboard, nor to unlock a level.",
             "grade": "Grade",
             "statReaction": "Reaction time",
             "statTimeToDamage": "Time to damage",
@@ -205,7 +205,7 @@
             "profileInvalid": "This is not a Steam profile link we can read (steamcommunity.com/id/... or /profiles/...).",
             "nameBlocked": "This Steam name is not allowed on the board.",
             "steamUnavailable": "Steam did not answer to confirm your profile. Your best score stays saved on this device: send it later from the game start screen.",
-            "difficultyLocked": "Finish {level} with grade {grade} or better to unlock the next level.",
+            "difficultyLocked": "Finish {level} in competitive with grade {grade} or better to unlock the next level.",
             "submitNotRanked": "Verified, but below the top 10 this time.",
             "bestSubmitted": "Sent to the leaderboard.",
             "bestNotSubmitted": "Not sent to the leaderboard yet: send it whenever you like.",

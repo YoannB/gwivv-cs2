@@ -111,8 +111,8 @@
                 "training": "Training"
             },
             "modeHint": {
-                "competitive": "Keine Pause: Esc oder das Verlassen des Fensters bricht die Sitzung ab. Nur dieser Modus zählt für Bestwerte und die Bestenliste.",
-                "training": "Pause und Einstellungen während der Sitzung. Nie gewertet, aber eine gute Note schaltet trotzdem das nächste Level frei."
+                "competitive": "Keine Pause: Esc oder das Verlassen des Fensters bricht die Sitzung ab. Nur dieser Modus zählt für Bestwerte, die Bestenliste und das Freischalten der Stufen.",
+                "training": "Pause und Einstellungen während der Sitzung. Nie gewertet, und schaltet keine Stufe frei."
             },
             "difficultyTitle": "Schwierigkeit",
             "difficulty": {
@@ -157,7 +157,7 @@
             "canvasLabel": "Schießstand mit auftauchenden Zielen",
             "resultsTitle": "Sitzung beendet",
             "newBest": "Neuer persönlicher Rekord",
-            "trainingUnranked": "Training: Diese Sitzung zählt weder als Bestwert noch für die Bestenliste.",
+            "trainingUnranked": "Training: Diese Sitzung zählt weder als Bestwert noch für die Bestenliste noch zum Freischalten einer Stufe.",
             "grade": "Note",
             "statReaction": "Reaktionszeit",
             "statTimeToDamage": "Time to Damage",
@@ -205,7 +205,7 @@
             "profileInvalid": "Das ist kein lesbarer Steam-Profillink (steamcommunity.com/id/... oder /profiles/...).",
             "nameBlocked": "Dieser Steam-Name ist in der Rangliste nicht erlaubt.",
             "steamUnavailable": "Steam hat zur Bestätigung deines Profils nicht geantwortet. Deine Bestleistung bleibt auf diesem Gerät gespeichert: Sende sie später über den Startbildschirm des Spiels.",
-            "difficultyLocked": "Beende {level} mit Note {grade} oder besser, um die nächste Stufe freizuschalten.",
+            "difficultyLocked": "Beende {level} im Wettkampf mit Note {grade} oder besser, um die nächste Stufe freizuschalten.",
             "submitNotRanked": "Geprüft, aber diesmal nicht in den Top 10.",
             "bestSubmitted": "An die Rangliste gesendet.",
             "bestNotSubmitted": "Noch nicht an die Rangliste gesendet: sende ihn, wann du willst.",

@@ -192,20 +192,21 @@ describe("saved data", () => {
         expect(isRanked("training")).toBe(false);
     });
 
-    it("records a competitive session as a best and a clear, a training one as a clear only", () => {
+    it("records a competitive session as a best and a clear, a training one not at all", () => {
         const session = { difficulty: "recruit", score: 500, grade: "B", code: "Run1", eligible: true } as const;
         expect(recordSession(EMPTY_SAVED, { ...session, mode: "competitive" })).toEqual({
             saved: empty({ best: { recruit: run(500, "Run1") }, cleared: ["recruit"] }),
             newBest: true,
         });
-        // Training is never ranked, but its grade still opens the next level.
-        expect(recordSession(EMPTY_SAVED, { ...session, mode: "training" })).toEqual({
-            saved: empty({ cleared: ["recruit"] }),
-            newBest: false,
-        });
-        expect(recordSession(EMPTY_SAVED, { ...session, mode: "training", grade: "D" })).toEqual({
+        // Training is never ranked and never opens the next level, whatever its grade.
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "training", grade: "S" })).toEqual({
             saved: EMPTY_SAVED,
             newBest: false,
+        });
+        // A competitive session below the unlock grade can still be a best, without clearing.
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "competitive", grade: "D" })).toEqual({
+            saved: empty({ best: { recruit: run(500, "Run1") } }),
+            newBest: true,
         });
         // A test session or one the server would refuse records nothing, in either mode.
         for (const mode of MODES) {
