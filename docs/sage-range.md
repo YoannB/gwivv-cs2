@@ -47,7 +47,8 @@ results say why), and a stored best that fails it is dropped on read. Hostile ta
 difficulty's armour (`armor` in `core/config.ts`): none on Recruit (one hit anywhere), a vest on
 Regular (two body hits, one head hit), vest and helmet on Elite (two hits anywhere); a protected zone
 takes two hits, an unprotected one falls to one. Shooting before it opens = early shot; shooting a decoy = heavy penalty;
-letting a decoy go = points; letting a hostile go = streak lost. What is drawn is what can be hit (`hitZone` in `core/engine.ts`
+letting a decoy go = points, but only within a streak started by a kill (at streak 0 it pays nothing
+and starts nothing, so a session without a shot scores 0); letting a hostile go = streak lost. What is drawn is what can be hit (`hitZone` in `core/engine.ts`
 ↔ `silhouette`/`gear` in `render/draw.ts`): the head disc is the head, the neck column and the rounded torso
 are the body (the head bonus stays on the head the player sees), and armour is drawn INSIDE the silhouette (the
 helmet is a cap over the head disc, the vest a plate on the torso), so a helmet never makes a head look bigger
@@ -68,14 +69,16 @@ profile has a reaction time, a follow-up delay, a head-aim share, an aim spread 
 alone is worth. `npm run test` runs a few seeds and guards the balance (speed gap within bounds,
 skill levels in order, decisions and head aim still paying, a good player graded C on Recruit, every
 bot passing `isHuman`); `RANGE_BALANCE_RUNS=200 npx vitest run games/sage-range/core/balance.test.ts`
-prints the full table. Mean scores over 200 seeds, rules 7 (quadratic, 300 points), with rules 6
-(linear, 100 points) in brackets:
+prints the full table. Mean scores over 200 seeds, rules 8 (a decoy left alone pays only within a streak),
+with rules 7 in brackets:
 
-| Level   | pro             | good            | good+speed      | average         | casual         | pro / good    | speed alone   |
-| ------- | --------------- | --------------- | --------------- | --------------- | -------------- | ------------- | ------------- |
-| Recruit | 27 868 (15 310) | 21 502 (12 794) | 25 204 (13 474) | 15 895 (10 479) | 11 247 (8 341) | ×1.30 (×1.20) | ×1.17 (×1.05) |
-| Regular | 33 289 (19 638) | 21 750 (15 658) | 28 052 (16 903) | 10 718 (9 495)  | 4 157 (4 087)  | ×1.53 (×1.25) | ×1.29 (×1.08) |
-| Elite   | 32 241 (20 871) | 20 193 (16 016) | 28 062 (17 866) | 11 024 (10 516) | 4 998 (5 161)  | ×1.60 (×1.30) | ×1.39 (×1.12) |
+| Level   | pro             | good            | good+speed      | average         | casual          | pro / good    | speed alone   |
+| ------- | --------------- | --------------- | --------------- | --------------- | --------------- | ------------- | ------------- |
+| Recruit | 27 688 (27 868) | 21 259 (21 502) | 24 911 (25 204) | 15 665 (15 895) | 11 029 (11 247) | ×1.30 (×1.30) | ×1.17 (×1.17) |
+| Regular | 32 970 (33 289) | 21 384 (21 750) | 27 568 (28 052) | 10 360 (10 718) | 3 799 (4 157)   | ×1.54 (×1.53) | ×1.29 (×1.29) |
+| Elite   | 31 797 (32 241) | 19 649 (20 193) | 27 399 (28 062) | 10 404 (11 024) | 4 351 (4 998)   | ×1.62 (×1.60) | ×1.39 (×1.39) |
+
+A player who never shoots scores 0 on every level (rules 7 paid them for every decoy left alone).
 
 Kill rates, reactions, grades and `isHuman` do not depend on the points: every profile grades C or
 better on Recruit and passes `isHuman`. The target is a clear, not crushing gap: a pro scores about a
@@ -156,7 +159,9 @@ setting is needed: with raw input `movementX` is the mouse's own counts, as in C
 browser refused the option, or returns no promise: Safari, older Firefox) the counts went through the system's
 pointer speed and acceleration, and a note says the sensitivity is approximate for 6 s after each capture
 (`rawInputNote`); a browser that silently ignores the option is taken as raw. Esc releases the capture and
-pauses (training; competitive abandons), Resume captures it again. Without capture (refused, or `pointerLock: false` in the test hook) the
+pauses (training; competitive abandons), Resume captures it again. The capture is kept after the last tick, while the
+last effects play, and released only when the results replace the stage: released at once, the mouse moved at
+the system's speed and could leave the window before the results. Without capture (refused, or `pointerLock: false` in the test hook) the
 plain cursor position is used and no sensitivity applies.
 
 ## Rendering, feedback and sound
@@ -214,8 +219,9 @@ session, `isHuman`) COMPETITIVE one counts. It can become the level's best and c
 while frozen) proves less. The mode is client-side honesty like
 the seed (see Known limits): the server cannot tell a training code from a competitive one.
 
-`BOARD_SEASON` 3 started with the modes: boards and saved bests from before (when a paused run could
-be stored) are forgotten; the rules and share links are unchanged (`RULES_VERSION` stays).
+The modes came with `BOARD_SEASON` 3 and `RULES_VERSION` 8 (a decoy left alone no longer pays outside a
+streak): boards and saved bests from before (when a paused run could be stored) are forgotten, and share
+links made under rules 7 no longer replay.
 
 ### Known limits (kept)
 

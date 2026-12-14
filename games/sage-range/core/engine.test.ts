@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
+    DIFFICULTIES,
     DIFFICULTY_CONFIGS,
     EMERGE_TICKS,
     FIRE_COOLDOWN_TICKS,
@@ -390,9 +391,29 @@ describe("target phases", () => {
 
     it("keeps a higher best streak when rejecting a decoy", () => {
         const state = arena(target({ kind: "decoy", openTicks: 0 }));
+        state.streak = 1;
         state.bestStreak = 7;
         stepGame(state, []);
         expect(state.bestStreak).toBe(7);
+    });
+
+    it("pays nothing for a decoy left alone outside a streak, and starts none", () => {
+        const state = arena(target({ kind: "decoy", openTicks: 0 }));
+        expect(stepGame(state, [])).toEqual([{ type: "rejected", x: 800, y: 600, points: 0 }]);
+        expect(state.streak).toBe(0);
+        expect(state.score).toBe(0);
+        expect(state.stats.rejected).toBe(1);
+    });
+
+    it("scores 0 for a session without a single shot, on every level", () => {
+        for (const difficulty of DIFFICULTIES) {
+            for (let seed = 1; seed <= 10; seed += 1) {
+                const state = createGame({ difficulty, seed });
+                while (!state.over) stepGame(state, []);
+                expect(state.score).toBe(0);
+                expect(state.stats.rejected).toBeGreaterThan(0);
+            }
+        }
     });
 
     it("ends a streak when a valid target escapes", () => {

@@ -266,10 +266,9 @@ export function PlayField({
                         steps += 1;
                     }
                     if (steps === MAX_STEPS) acc = 0;
-                    if (game.over) {
-                        endedAt = now;
-                        document.exitPointerLock?.();
-                    }
+                    // The capture is kept until the results (released on unmount): freed now, the mouse would
+                    // fly off at the system's own speed while the last effects play.
+                    if (game.over) endedAt = now;
                 }
                 updateFx(fx, dt);
             } else {
