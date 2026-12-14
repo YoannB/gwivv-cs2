@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent } from "react";
 import type { Difficulty } from "../core/config";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import type { BoardEntry } from "../core/leaderboard";
-import { UNLOCK_GRADE } from "../core/saved";
+import { MODES, UNLOCK_GRADE, type Mode } from "../core/saved";
 import type { SageRangeLabels } from "./types";
 
 /** The range target as an icon: a valid one (orange) or a decoy (grey, no-shoot mark). */
@@ -106,6 +106,39 @@ export function Board({
                 </li>
             ))}
         </ol>
+    );
+}
+
+/** Competitive (no pause, ranked) or training (pause and settings, never ranked). */
+export function ModePicker({
+    value,
+    onChange,
+    labels,
+}: {
+    value: Mode;
+    onChange: (m: Mode) => void;
+    labels: SageRangeLabels;
+}) {
+    return (
+        <div className="sr-mode">
+            <div className="sr-mode__options" role="radiogroup" aria-label={labels.modeTitle} onKeyDown={onRadioKeys}>
+                {MODES.map((m) => (
+                    <button
+                        key={m}
+                        type="button"
+                        role="radio"
+                        aria-checked={value === m}
+                        tabIndex={value === m ? 0 : -1}
+                        className={value === m ? "sr-mode__option is-on" : "sr-mode__option"}
+                        data-mode={m}
+                        onClick={() => onChange(m)}
+                    >
+                        {labels.mode[m]}
+                    </button>
+                ))}
+            </div>
+            <p className="sr-difficulty__hint">{labels.modeHint[value]}</p>
+        </div>
     );
 }
 

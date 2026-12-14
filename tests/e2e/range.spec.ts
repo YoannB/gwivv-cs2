@@ -50,7 +50,7 @@ async function expectPickerBelowHeader(page: Page) {
 }
 
 test.describe("Sage Range", () => {
-    test("desktop: start, shoot, pause, resume, then see the results", async ({ page, isMobile }) => {
+    test("desktop: start in training, shoot, pause, resume, then see the results", async ({ page, isMobile }) => {
         test.skip(isMobile, "touch devices get the explanatory screen");
         await page.addInitScript(() => {
             (window as { __SAGE_RANGE_TEST__?: object }).__SAGE_RANGE_TEST__ = {
@@ -64,6 +64,8 @@ test.describe("Sage Range", () => {
         const game = page.locator(".sr");
         await expect(game).toHaveAttribute("data-phase", "menu");
 
+        // Training (the mode with a pause) is the default for a first visit.
+        await expect(page.locator('.sr-mode__option[data-mode="training"]')).toHaveAttribute("aria-checked", "true");
         await page.locator(".sr-difficulty__option").first().click();
         await page.locator(".sr-start__go").click();
         await expect(game).toHaveAttribute("data-phase", "play");
@@ -80,6 +82,9 @@ test.describe("Sage Range", () => {
         await expect(game).toHaveAttribute("data-phase", "results", { timeout: 15_000 });
         await expect(page.getByTestId("sr-final-score")).toHaveText(/\d/);
         await expect(page.locator(".sr-submit")).toHaveCount(0);
+        // A training session never opens the next level: no "next level" button, a line says how.
+        await expect(page.getByTestId("sr-next-level")).toHaveCount(0);
+        await expect(page.getByTestId("sr-level-hint")).toBeVisible();
         const back = page.locator(".sr-actions a");
         await expect(back).toHaveAttribute("href", lp(DEFAULT_LOCALE, "/"));
 
@@ -111,6 +116,31 @@ test.describe("Sage Range", () => {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await page.locator(".sr-actions button.sr-btn--ghost").first().click();
         await expectPickerBelowHeader(page);
+    });
+
+    test("competitive: Esc abandons the session, nothing is recorded", async ({ page, isMobile }) => {
+        test.skip(isMobile, "touch devices get the explanatory screen");
+        await page.addInitScript(() => {
+            (window as { __SAGE_RANGE_TEST__?: object }).__SAGE_RANGE_TEST__ = {
+                seed: 7,
+                durationTicks: 600,
+                countdownMs: 0,
+                pointerLock: false,
+            };
+        });
+        await page.goto(RANGE);
+        const game = page.locator(".sr");
+        await expect(game).toHaveAttribute("data-phase", "menu");
+        await page.locator('.sr-mode__option[data-mode="competitive"]').click();
+        await page.locator(".sr-start__go").click();
+        await expect(game).toHaveAttribute("data-phase", "play");
+        await page.keyboard.press("Escape");
+        await expect(game).toHaveAttribute("data-phase", "abandoned");
+        await expect(page.locator(".sr-pause")).toHaveCount(0);
+        await expect(page).not.toHaveURL(/#r=/);
+        // Restart plays the same level again, still competitive.
+        await page.locator(".sr-abandoned .sr-btn--primary").click();
+        await expect(game).toHaveAttribute("data-phase", "play");
     });
 
     test("narrow window: back to the range from a shared session lands below the header", async ({

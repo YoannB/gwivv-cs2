@@ -5,6 +5,7 @@
 // submission is one click. A best belongs to one board (rules version + season, BOARD_ID): once the
 // rules change or the boards are reset, it is forgotten with them. A cleared level is not: the grade
 // that clears it does not depend on the score values, so the progress survives a new board.
+// The mode last chosen is kept too: only a competitive session (no pause) becomes a sendable best.
 import { BOARD_ID, DIFFICULTIES, type Difficulty } from "./config";
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from "./settings";
 import { gradeAtLeast, type Grade } from "./summary";
@@ -18,6 +19,18 @@ export const IDENTITY_MAX = 300;
 const CODE_MAX = 8_000;
 const CODE = /^[A-Za-z0-9_-]+$/;
 
+/**
+ * Training: pause and settings mid-session, never ranked. Competitive: no pause, ranked. The first
+ * one is the default: a first visit discovers the game in training.
+ */
+export const MODES = ["training", "competitive"] as const;
+export type Mode = (typeof MODES)[number];
+
+/** Only a competitive session may become a best, be sent to the leaderboard, be ranked or clear a level. */
+export function isRanked(mode: Mode): boolean {
+    return mode === "competitive";
+}
+
 export interface BestRun {
     readonly score: number;
     /** Share code of the session (core/share.ts): replays it, and the leaderboard verifies it. */
@@ -30,10 +43,12 @@ export interface BestRun {
 
 export interface SavedData {
     readonly best: Readonly<Partial<Record<Difficulty, BestRun>>>;
-    /** Levels finished at UNLOCK_GRADE or better (by a session that could be stored), in level order. */
+    /** Levels finished at UNLOCK_GRADE or better (by a competitive session that could be stored), in level order. */
     readonly cleared: readonly Difficulty[];
     /** Last level selected on the start screen. */
     readonly selected: Difficulty;
+    /** Last mode selected on the start screen. */
+    readonly mode: Mode;
     readonly identity: string;
     readonly settings: Settings;
 }
@@ -42,6 +57,7 @@ export const EMPTY_SAVED: SavedData = {
     best: {},
     cleared: [],
     selected: DIFFICULTIES[0],
+    mode: MODES[0],
     identity: "",
     settings: DEFAULT_SETTINGS,
 };
@@ -89,7 +105,8 @@ export function parseSaved(raw: unknown): SavedData {
     }
     const identity = typeof r.identity === "string" && r.identity.length <= IDENTITY_MAX ? r.identity.trim() : "";
     const selected = DIFFICULTIES.find((d) => d === r.selected) ?? DIFFICULTIES[0];
-    return { best, cleared: parseCleared(r), selected, identity, settings: parseSettings(r.settings) };
+    const mode = MODES.find((m) => m === r.mode) ?? MODES[0];
+    return { best, cleared: parseCleared(r), selected, mode, identity, settings: parseSettings(r.settings) };
 }
 
 /** Personal best score of a level, 0 without one. */
@@ -136,4 +153,66 @@ export function selectedLevel(saved: SavedData): Difficulty {
 /** Remembers the level chosen. */
 export function selectLevel(saved: SavedData, difficulty: Difficulty): SavedData {
     return saved.selected === difficulty ? saved : { ...saved, selected: difficulty };
+}
+
+/** Remembers the mode chosen. */
+export function selectMode(saved: SavedData, mode: Mode): SavedData {
+    return saved.mode === mode ? saved : { ...saved, mode };
+}
+
+/** A finished session, as the end of a run records it. */
+export interface FinishedSession {
+    readonly difficulty: Difficulty;
+    readonly score: number;
+    readonly grade: Grade;
+    /** Share code of the session. */
+    readonly code: string;
+    readonly mode: Mode;
+    /**
+     * The session could be sent at all: not a shortened test session (its code would not replay
+     * faithfully) and not one the server would refuse (`isHuman`).
+     */
+    readonly eligible: boolean;
+}
+
+/**
+ * Records a finished session. Only an eligible competitive session counts: it can become the
+ * level's best (the run that may be sent to the leaderboard) and clears its level at UNLOCK_GRADE
+ * or better. A training session records nothing: with a pause, its grade proves less.
+ */
+export function recordSession(saved: SavedData, session: FinishedSession): { saved: SavedData; newBest: boolean } {
+    if (!session.eligible || !isRanked(session.mode)) return { saved, newBest: false };
+    const recorded = recordScore(saved, session.difficulty, session.score, session.code);
+    return { saved: recordClear(recorded.saved, session.difficulty, session.grade), newBest: recorded.newBest };
+}
+
+/** What the results suggest next (`levelGuide`). */
+export interface LevelGuide {
+    /** This session counted (competitive, eligible) and reached UNLOCK_GRADE. */
+    readonly cleared: boolean;
+    /** The level above, once open. */
+    readonly next: Difficulty | null;
+    /** The level below, offered after a session under UNLOCK_GRADE on a level above the first. */
+    readonly lower: Difficulty | null;
+    /**
+     * "locked": the level above is still closed (say how to open it). "top": the last level at
+     * UNLOCK_GRADE or better (beat the best). "stepDown": the last level under it (the level below
+     * helps to progress). null: nothing to add.
+     */
+    readonly hint: "locked" | "top" | "stepDown" | null;
+}
+
+/**
+ * Guidance after a session, so a player who progresses is not sent back to a plain menu. `saved` is
+ * read after the session was recorded; `counted`: the session was competitive and eligible.
+ */
+export function levelGuide(saved: SavedData, difficulty: Difficulty, grade: Grade, counted: boolean): LevelGuide {
+    const index = DIFFICULTIES.indexOf(difficulty);
+    const above: Difficulty | undefined = DIFFICULTIES[index + 1];
+    const passed = gradeAtLeast(grade, UNLOCK_GRADE);
+    const next = above && isUnlocked(saved, above) ? above : null;
+    const lower = !passed && index > 0 ? DIFFICULTIES[index - 1] : null;
+    // The last level is above the first, so a run under the grade there always has a level below.
+    const hint = above ? (next ? null : "locked") : passed ? "top" : "stepDown";
+    return { cleared: counted && passed, next, lower, hint };
 }

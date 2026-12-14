@@ -47,6 +47,7 @@ const END_DELAY_MS = 700;
 
 export function PlayField({
     game,
+    competitive,
     paused,
     countdownMs,
     labels,
@@ -60,6 +61,8 @@ export function PlayField({
     children,
 }: {
     game: GameState;
+    /** Competitive session: no pause, the HUD reminds that Esc abandons. */
+    competitive: boolean;
     paused: boolean;
     countdownMs: number;
     labels: SageRangeLabels;
@@ -73,7 +76,7 @@ export function PlayField({
      * browser keeps Esc to release the mouse and grants no capture on it); the next click captures.
      */
     captureOnResume: boolean;
-    /** The capture was released (Esc, focus lost): the parent pauses. */
+    /** The capture was released (Esc, focus lost): the parent pauses (training; competitive goes on). */
     onLockLost: () => void;
     onEnd: (game: GameState) => void;
     children?: ReactNode;
@@ -263,10 +266,9 @@ export function PlayField({
                         steps += 1;
                     }
                     if (steps === MAX_STEPS) acc = 0;
-                    if (game.over) {
-                        endedAt = now;
-                        document.exitPointerLock?.();
-                    }
+                    // The capture is kept until the results (released on unmount): freed now, the mouse would
+                    // fly off at the system's own speed while the last effects play.
+                    if (game.over) endedAt = now;
                 }
                 updateFx(fx, dt);
             } else {
@@ -326,6 +328,7 @@ export function PlayField({
                 />
                 <HudItem label={labels.hudStreak} value={`×${hud.streak}`} />
                 <span className={hud.penalty ? "sr-hud__penalty is-on" : "sr-hud__penalty"}>{labels.hudPenalty}</span>
+                {competitive ? <span className="sr-hud__mode">{labels.hudCompetitive}</span> : null}
             </div>
             {needsClick && !paused ? <p className="sr-capture">{labels.captureHint}</p> : null}
             {rawNote && !paused ? <p className="sr-capture sr-capture--note">{labels.rawInputNote}</p> : null}

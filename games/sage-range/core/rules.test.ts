@@ -7,14 +7,19 @@ import { fill, formatClock, formatNumber, formatPercent, utcDay } from "./format
 import { chance, createRng, nextFloat, nextInt } from "./rng";
 import {
     EMPTY_SAVED,
+    MODES,
     UNLOCK_GRADE,
     bestScore,
+    isRanked,
     isUnlocked,
+    levelGuide,
     markSubmitted,
     parseSaved,
     recordClear,
     recordScore,
+    recordSession,
     selectLevel,
+    selectMode,
     selectedLevel,
     type SavedData,
 } from "./saved";
@@ -176,6 +181,43 @@ describe("saved data", () => {
         expect(parseSaved({ cleared: "recruit", selected: "god" })).toEqual(EMPTY_SAVED);
     });
 
+    it("reads the selected mode, training by default", () => {
+        expect(MODES[0]).toBe("training");
+        expect(EMPTY_SAVED.mode).toBe("training");
+        expect(parseSaved({ mode: "competitive" })).toEqual(empty({ mode: "competitive" }));
+        expect(parseSaved({ mode: "ranked" })).toEqual(EMPTY_SAVED);
+        const competitive = selectMode(EMPTY_SAVED, "competitive");
+        expect(competitive.mode).toBe("competitive");
+        expect(selectMode(competitive, "competitive")).toBe(competitive);
+        expect(isRanked("competitive")).toBe(true);
+        expect(isRanked("training")).toBe(false);
+    });
+
+    it("records a competitive session as a best and a clear, a training one not at all", () => {
+        const session = { difficulty: "recruit", score: 500, grade: "B", code: "Run1", eligible: true } as const;
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "competitive" })).toEqual({
+            saved: empty({ best: { recruit: run(500, "Run1") }, cleared: ["recruit"] }),
+            newBest: true,
+        });
+        // Training is never ranked and never opens the next level, whatever its grade.
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "training", grade: "S" })).toEqual({
+            saved: EMPTY_SAVED,
+            newBest: false,
+        });
+        // A competitive session below the unlock grade can still be a best, without clearing.
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "competitive", grade: "D" })).toEqual({
+            saved: empty({ best: { recruit: run(500, "Run1") } }),
+            newBest: true,
+        });
+        // A test session or one the server would refuse records nothing, in either mode.
+        for (const mode of MODES) {
+            expect(recordSession(EMPTY_SAVED, { ...session, mode, eligible: false })).toEqual({
+                saved: EMPTY_SAVED,
+                newBest: false,
+            });
+        }
+    });
+
     it("keeps the levels opened under the former rule (any score) for data saved before clears", () => {
         // No `cleared` list: every best above 0, from any board, counts as cleared.
         expect(
@@ -232,6 +274,35 @@ describe("saved data", () => {
         expect(isUnlocked(recruit, "regular")).toBe(true);
         expect(isUnlocked(recruit, "elite")).toBe(false);
         expect(isUnlocked(empty({ cleared: ["regular"] }), "elite")).toBe(true);
+    });
+
+    it("guides the next step after a session", () => {
+        const none = { cleared: false, next: null, lower: null };
+        // Recruit at C in competitive (recorded, so Regular is open): go to Regular.
+        const recruit = empty({ cleared: ["recruit"] });
+        expect(levelGuide(recruit, "recruit", "C", true)).toEqual({
+            ...none,
+            cleared: true,
+            next: "regular",
+            hint: null,
+        });
+        // The same grade in training (not counted, Regular still closed): how to open it.
+        expect(levelGuide(EMPTY_SAVED, "recruit", "A", false)).toEqual({ ...none, hint: "locked" });
+        // Recruit under the grade: nothing below, the hint says how to open Regular.
+        expect(levelGuide(EMPTY_SAVED, "recruit", "D", true)).toEqual({ ...none, hint: "locked" });
+        // Regular under the grade, Elite opened earlier: back to Recruit offered, Elite still reachable.
+        const both = empty({ cleared: ["recruit", "regular"] });
+        expect(levelGuide(both, "regular", "D", true)).toEqual({
+            ...none,
+            next: "elite",
+            lower: "recruit",
+            hint: null,
+        });
+        expect(levelGuide(recruit, "regular", "D", true)).toEqual({ ...none, lower: "recruit", hint: "locked" });
+        // Elite: beat the best at C or better, otherwise the level below.
+        expect(levelGuide(both, "elite", "B", true)).toEqual({ ...none, cleared: true, hint: "top" });
+        expect(levelGuide(both, "elite", "B", false)).toEqual({ ...none, hint: "top" });
+        expect(levelGuide(both, "elite", "D", true)).toEqual({ ...none, lower: "regular", hint: "stepDown" });
     });
 
     it("remembers the selected level, back to the first one when it is locked", () => {

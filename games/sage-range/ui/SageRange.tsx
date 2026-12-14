@@ -20,13 +20,16 @@ import { createGame, type GameState } from "../core/engine";
 import type { Boards } from "../core/leaderboard";
 import {
     EMPTY_SAVED,
+    MODES,
+    isRanked,
     isUnlocked,
     markSubmitted,
     parseSaved,
-    recordClear,
-    recordScore,
+    recordSession,
     selectLevel,
+    selectMode,
     selectedLevel,
+    type Mode,
     type SavedData,
 } from "../core/saved";
 import { decodeRun, encodeRun, runCodeFromHash, runFromGame, withRankableBests } from "../core/share";
@@ -38,7 +41,11 @@ import { SettingsPanel } from "./SettingsPanel";
 import { InvalidRun, MobileNotice, ResultsScreen, StartScreen } from "./screens";
 import type { SageRangeProps, SageRangeStorage, SageRangeTestHook } from "./types";
 
-type Screen = { kind: "idle" } | { kind: "play"; game: GameState; countdownMs: number; pointerLock: boolean };
+type Screen =
+    | { kind: "idle" }
+    | { kind: "play"; game: GameState; mode: Mode; countdownMs: number; pointerLock: boolean }
+    /** A competitive session stopped by Esc or a focus loss: nothing recorded, offer a restart. */
+    | { kind: "abandoned"; difficulty: Difficulty };
 
 /** A session played in this page load: the live game is needed to submit it. */
 interface OwnRun {
@@ -46,11 +53,15 @@ interface OwnRun {
     summary: Summary;
     newBest: boolean;
     testRun: boolean;
+    /** A training session: never stored as a best, never offered to the board. */
+    training: boolean;
     /** Passes the server check (isHuman): only such a session is stored as a best or offered to the board. */
     human: boolean;
 }
 
 const COUNTDOWN_MS = 2400;
+/** Wait after a lost capture before telling an Esc (focus kept) from a focus change. */
+const ESC_SETTLE_MS = 150;
 const LOCATION_EVENT = "sage-range:location";
 
 function testHook(): SageRangeTestHook | undefined {
@@ -124,6 +135,16 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
         },
         [store],
     );
+    // The mode is saved too; a session keeps the mode it started in.
+    const mode = saved?.mode ?? MODES[0];
+    const setMode = useCallback(
+        (next: Mode) => {
+            const current = store.get();
+            const updated = selectMode(current, next);
+            if (updated !== current) store.set(updated);
+        },
+        [store],
+    );
     const [screen, setScreen] = useState<Screen>({ kind: "idle" });
     const [paused, setPaused] = useState(false);
     const [run, setRun] = useState(0);
@@ -166,30 +187,35 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                     seed: hook?.seed ?? randomSeed(),
                     durationTicks: hook?.durationTicks,
                 }),
+                mode: store.get().mode,
                 countdownMs: hook?.countdownMs ?? COUNTDOWN_MS,
                 pointerLock: hook?.pointerLock !== false,
             });
         },
-        [difficulty, setDifficulty],
+        [difficulty, setDifficulty, store],
     );
 
     const finish = useCallback(
-        (game: GameState) => {
+        (game: GameState, played: Mode) => {
             const summary = summarize(game);
             const finished = encodeRun(runFromGame(game));
             const testRun = testHook() !== undefined;
             const human = isHuman(summary);
             // A shortened test session is never a personal best: its code would not replay faithfully.
             // A session the server would refuse (inhuman reactions) is never one either: it could not be sent.
-            // Neither clears its level (the grade that opens the next one).
+            // Neither clears its level. A training session is never a best and clears nothing (recordSession).
             const before = store.get();
-            const recorded =
-                testRun || !human
-                    ? { saved: before, newBest: false }
-                    : recordScore(before, summary.difficulty, summary.score, finished);
-            const next = testRun || !human ? before : recordClear(recorded.saved, summary.difficulty, summary.grade);
-            if (next !== before) store.set(next);
-            ownRuns.set(finished, { game, summary, newBest: recorded.newBest, testRun, human });
+            const recorded = recordSession(before, {
+                difficulty: summary.difficulty,
+                score: summary.score,
+                grade: summary.grade,
+                code: finished,
+                mode: played,
+                eligible: !testRun && human,
+            });
+            if (recorded.saved !== before) store.set(recorded.saved);
+            const training = !isRanked(played);
+            ownRuns.set(finished, { game, summary, newBest: recorded.newBest, testRun, human, training });
             setScreen({ kind: "idle" });
             goTo(`#r=${finished}`);
         },
@@ -214,6 +240,13 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
     }, []);
 
     const playing = screen.kind === "play";
+    const competitive = screen.kind === "play" && isRanked(screen.mode);
+
+    // Competitive has no pause: Esc or a focus loss abandons the run (a finished one is kept: its
+    // results are on their way). Nothing is recorded, so a paused run can never be ranked.
+    const abandon = useCallback(() => {
+        setScreen((s) => (s.kind === "play" && !s.game.over ? { kind: "abandoned", difficulty: s.game.config.id } : s));
+    }, []);
     const rootRef = useRef<HTMLDivElement>(null);
 
     const [captureOnResume, setCaptureOnResume] = useState(true);
@@ -222,26 +255,41 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
         setPaused(false);
     };
     const lockLostAt = useRef(-Infinity);
+    // Competitive: a browser uses the Esc that releases the capture and sends the page no key event
+    // (Chrome). So a capture lost while the window keeps focus and stays shown is that Esc: abandon.
+    // Lost with the focus (Alt+Tab, a click on another screen), the run goes on: the clock keeps going
+    // and the canvas asks for a click to capture again; not a pause, so nothing to exploit. The focus
+    // and visibility events are let settle first.
     const lockLost = useCallback(() => {
         lockLostAt.current = performance.now();
-        setPaused(true);
-    }, []);
+        if (!competitive) return setPaused(true);
+        window.setTimeout(() => {
+            if (document.hasFocus() && !document.hidden) abandon();
+        }, ESC_SETTLE_MS);
+    }, [competitive, abandon]);
 
-    // Esc pauses and resumes; leaving the tab or the window pauses; Back ends the session.
+    // Training: Esc pauses and resumes; leaving the tab or the window pauses. Competitive: Esc or a
+    // hidden tab (the animation stops there: a de facto pause) abandons; a window that loses focus
+    // while still shown does not (the run goes on). Back ends the session in both.
     useEffect(() => {
         if (!playing) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key !== "Escape") return;
             e.preventDefault();
+            if (competitive) return abandon();
             // The Esc that released the captured mouse already paused (lock lost): do not undo it.
             if (performance.now() - lockLostAt.current < 400) return;
             // Esc resumes without a capture request (the next click on the canvas captures).
             setCaptureOnResume(false);
             setPaused((p) => !p);
         };
-        const onHide = () => setPaused(true);
+        const onHide = () => {
+            if (!competitive) setPaused(true);
+        };
         const onVisibility = () => {
-            if (document.hidden) setPaused(true);
+            if (!document.hidden) return;
+            if (competitive) abandon();
+            else setPaused(true);
         };
         const onBack = () => setScreen({ kind: "idle" });
         window.addEventListener("keydown", onKey);
@@ -254,7 +302,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
             window.removeEventListener("popstate", onBack);
             document.removeEventListener("visibilitychange", onVisibility);
         };
-    }, [playing]);
+    }, [playing, competitive, abandon]);
 
     const returnLink = renderReturnLink({ className: "sr-btn sr-btn--ghost", children: labels.returnToProfile });
     const common = { labels, locale, saved, boards, leaderboard, onBoards: setBoards, returnLink };
@@ -273,6 +321,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
             <PlayField
                 key={run}
                 game={screen.game}
+                competitive={competitive}
                 paused={paused}
                 countdownMs={screen.countdownMs}
                 labels={labels}
@@ -282,7 +331,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                 pointerLock={screen.pointerLock}
                 captureOnResume={captureOnResume}
                 onLockLost={lockLost}
-                onEnd={finish}
+                onEnd={(game) => finish(game, screen.mode)}
             >
                 {paused ? (
                     <div className="sr-pause" role="dialog" aria-modal="true" aria-labelledby="sr-pause-title">
@@ -312,6 +361,23 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                 ) : null}
             </PlayField>
         );
+    } else if (screen.kind === "abandoned") {
+        phase = "abandoned";
+        const level = screen.difficulty;
+        body = (
+            <div className="sr-screen sr-abandoned">
+                <h1 className="sr-heading sr-heading--xl">{labels.abandonedTitle}</h1>
+                <p className="sr-lead">{labels.abandonedText}</p>
+                <div className="sr-actions">
+                    <button type="button" className="sr-btn sr-btn--primary" onClick={() => start(level)} autoFocus>
+                        {labels.replay}
+                    </button>
+                    <button type="button" className="sr-btn sr-btn--ghost" onClick={toMenu}>
+                        {labels.backToRange}
+                    </button>
+                </div>
+            </div>
+        );
     } else if (own) {
         phase = "results";
         body = (
@@ -323,10 +389,15 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                     kind: "own",
                     game: own.game,
                     newBest: own.newBest,
-                    canSubmit: !own.testRun && own.human,
+                    training: own.training,
+                    canSubmit: !own.testRun && own.human && !own.training,
                     refused: !own.testRun && !own.human,
                     onReplay: () => start(own.summary.difficulty),
                     onMenu: toMenu,
+                    onLevel: (level) => {
+                        setDifficulty(level);
+                        toMenu();
+                    },
                     onSubmitted: renamed,
                 }}
             />
@@ -359,6 +430,8 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                 locale={locale}
                 difficulty={difficulty}
                 onDifficulty={setDifficulty}
+                mode={mode}
+                onMode={setMode}
                 onStart={() => start()}
                 saved={saved}
                 boards={boards}

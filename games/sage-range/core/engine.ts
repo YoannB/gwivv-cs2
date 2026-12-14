@@ -390,13 +390,23 @@ function strafe(target: Target, accel: number): void {
     target.x = Math.trunc(target.xq / 100);
 }
 
-/** The open window closed untouched: a valid target escaped, a decoy was rightly left alone. */
+/**
+ * The open window closed untouched: a valid target escaped, a decoy was rightly left alone. A decoy
+ * left alone extends a streak started by a kill but never starts one: it pays nothing at streak 0,
+ * so a player who does not shoot scores 0, never more than one who tries and misses.
+ */
 function expire(state: GameState, target: Target, events: GameEvent[]): void {
     if (target.kind === "valid") {
         state.streak = 0;
         state.stats.escaped += 1;
         retire(state, target, "escaped");
         events.push({ type: "escaped", x: target.x, y: target.y });
+        return;
+    }
+    if (state.streak === 0) {
+        state.stats.rejected += 1;
+        retire(state, target, "rejected");
+        events.push({ type: "rejected", x: target.x, y: target.y, points: 0 });
         return;
     }
     const points = Math.floor((POINTS.rejected * multiplier(state.streak)) / 100);

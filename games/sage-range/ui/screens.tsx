@@ -5,12 +5,22 @@ import type { Difficulty } from "../core/config";
 import type { GameState } from "../core/engine";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import { qualifies, type Boards } from "../core/leaderboard";
-import { EMPTY_SAVED, IDENTITY_MAX, bestScore, isUnlocked, type SavedData } from "../core/saved";
+import {
+    EMPTY_SAVED,
+    IDENTITY_MAX,
+    UNLOCK_GRADE,
+    bestScore,
+    isRanked,
+    isUnlocked,
+    levelGuide,
+    type Mode,
+    type SavedData,
+} from "../core/saved";
 import { decodeRun, payloadFromRun } from "../core/share";
 import { toPayload, type SubmissionPayload } from "../core/submission";
 import type { Summary } from "../core/summary";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings";
-import { Board, DifficultyPicker, ShareButton, TargetIcon } from "./parts";
+import { Board, DifficultyPicker, ModePicker, ShareButton, TargetIcon } from "./parts";
 import { SettingsPanel } from "./SettingsPanel";
 import type { SageRangeLabels, SageRangeLeaderboard } from "./types";
 
@@ -21,6 +31,8 @@ export function StartScreen({
     locale,
     difficulty,
     onDifficulty,
+    mode,
+    onMode,
     onStart,
     saved,
     boards,
@@ -35,6 +47,8 @@ export function StartScreen({
     locale: string;
     difficulty: Difficulty;
     onDifficulty: (d: Difficulty) => void;
+    mode: Mode;
+    onMode: (m: Mode) => void;
     onStart: () => void;
     saved: SavedData | null;
     boards: BoardsState;
@@ -57,6 +71,9 @@ export function StartScreen({
                 <p className="sr-motto">{labels.motto}</p>
                 <p className="sr-lead">{labels.intro}</p>
 
+                <h2 className="sr-heading">{labels.modeTitle}</h2>
+                <ModePicker value={mode} onChange={onMode} labels={labels} />
+
                 <h2 className="sr-heading">{labels.difficultyTitle}</h2>
                 <DifficultyPicker
                     value={difficulty}
@@ -66,7 +83,7 @@ export function StartScreen({
                 />
 
                 <button type="button" className="sr-btn sr-btn--primary sr-start__go" onClick={onStart}>
-                    {labels.start}
+                    {labels.start[mode]}
                 </button>
 
                 <h2 className="sr-heading">{labels.rulesTitle}</h2>
@@ -169,7 +186,7 @@ export function StartScreen({
                         <dt>
                             <kbd>{labels.controlPauseKey}</kbd>
                         </dt>
-                        <dd>{labels.controlPause}</dd>
+                        <dd>{isRanked(mode) ? labels.controlAbandon : labels.controlPause}</dd>
                     </dl>
                 </section>
             </aside>
@@ -204,11 +221,15 @@ export type ResultsMode =
           kind: "own";
           game: GameState;
           newBest: boolean;
+          /** A training session: never a best, never sent. */
+          training: boolean;
           canSubmit: boolean;
           /** The server would refuse this session (inhuman reactions): it is neither a best nor sendable. */
           refused: boolean;
           onReplay: () => void;
           onMenu: () => void;
+          /** Back to the start screen with this level selected (next level, or the one below). */
+          onLevel: (level: Difficulty) => void;
           onSubmitted: (name: string) => void;
       }
     | { kind: "shared"; name: string; onBeat: () => void; onMenu: () => void };
@@ -239,7 +260,8 @@ export function ResultsScreen({
     const armed = useArmed();
     const ms = (v: number | null) => (v === null ? "-" : fill(labels.ms, { value: formatNumber(v, locale) }));
     const own = mode.kind === "own";
-    const best = Math.max(saved ? bestScore(saved, summary.difficulty) : 0, own ? summary.score : 0);
+    // The best shown is the competitive one: a training score never counts as a best.
+    const best = Math.max(saved ? bestScore(saved, summary.difficulty) : 0, own && !mode.training ? summary.score : 0);
     // Someone else's session is shared in neutral words, never as "my score".
     const shareText = fill(own ? labels.shareText : labels.shareSessionText, {
         score: formatNumber(summary.score, locale),
@@ -247,6 +269,7 @@ export function ResultsScreen({
     });
     const board = boards ? boards[summary.difficulty] : null;
     const eligible = Boolean(own && mode.canSubmit && leaderboard && board && qualifies(board, summary.score));
+    const guide = levelGuide(saved ?? EMPTY_SAVED, summary.difficulty, summary.grade, own && mode.canSubmit);
 
     return (
         <div className="sr-screen sr-results">
@@ -279,6 +302,21 @@ export function ResultsScreen({
                         {best > 0 ? formatNumber(best, locale) : labels.bestNone}
                     </p>
                     {own && mode.newBest ? <p className="sr-badge">{labels.newBest}</p> : null}
+                    {own && mode.training ? <p className="sr-muted">{labels.trainingUnranked}</p> : null}
+                    {own && guide.hint ? (
+                        <p className="sr-muted" data-testid="sr-level-hint">
+                            {guide.hint === "locked"
+                                ? fill(labels.difficultyLocked, {
+                                      level: labels.difficulty[summary.difficulty],
+                                      grade: UNLOCK_GRADE,
+                                  })
+                                : guide.hint === "top"
+                                  ? labels.topLevelGoal
+                                  : fill(labels.topLevelStepDown, {
+                                        level: labels.difficulty[guide.lower as Difficulty],
+                                    })}
+                        </p>
+                    ) : null}
                     {own && mode.refused ? <p className="sr-error">{labels.sessionRefused}</p> : null}
                 </div>
             </div>
@@ -317,19 +355,40 @@ export function ResultsScreen({
             ) : null}
 
             <div className="sr-actions" data-armed={armed}>
-                {own ? (
+                {mode.kind === "own" ? (
                     <>
+                        {guide.next && guide.cleared ? (
+                            <button
+                                type="button"
+                                className="sr-btn sr-btn--primary"
+                                onClick={() => mode.onLevel(guide.next as Difficulty)}
+                                disabled={!armed}
+                                data-testid="sr-next-level"
+                            >
+                                {fill(labels.nextLevel, { level: labels.difficulty[guide.next] })}
+                            </button>
+                        ) : null}
                         <button
                             type="button"
-                            className="sr-btn sr-btn--primary"
+                            className={guide.next && guide.cleared ? "sr-btn sr-btn--ghost" : "sr-btn sr-btn--primary"}
                             onClick={mode.onReplay}
                             disabled={!armed}
                         >
                             {labels.replay}
                         </button>
                         <button type="button" className="sr-btn sr-btn--ghost" onClick={mode.onMenu} disabled={!armed}>
-                            {labels.changeDifficulty}
+                            {labels.backToRange}
                         </button>
+                        {guide.lower ? (
+                            <button
+                                type="button"
+                                className="sr-btn sr-btn--ghost"
+                                onClick={() => mode.onLevel(guide.lower as Difficulty)}
+                                disabled={!armed}
+                            >
+                                {fill(labels.stepDown, { level: labels.difficulty[guide.lower] })}
+                            </button>
+                        ) : null}
                     </>
                 ) : (
                     <>

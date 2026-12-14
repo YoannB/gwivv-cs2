@@ -126,7 +126,7 @@ export function applyEvents(fx: Fx, events: readonly GameEvent[]): void {
                     y: e.y - 60,
                     life: 800,
                     ttl: 800,
-                    text: `✓ ${signed(e.points)}`,
+                    text: e.points > 0 ? `✓ ${signed(e.points)}` : "✓",
                     color: PALETTE.grey,
                     big: false,
                 });
