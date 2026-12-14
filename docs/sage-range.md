@@ -249,6 +249,15 @@ board or new rules forget the bests, not the progress. Data saved before `cleare
 keeps what the former rule opened: every stored best above 0, from any board, counts as cleared
 (`parseCleared`), then the list is written with the next save.
 
+The results guide the next step (`levelGuide` in `ui/screens.tsx`), so a player who progresses is
+not sent back to a plain menu: after a competitive session at `UNLOCK_GRADE` or better on a level that
+has one above, the primary button is "Go to <next level>" (back to the start screen with that level
+selected, ready to start); while the level above is still closed, a line says how to open it
+(`difficultyLocked`, also after a training session). On the last level, a pass says "beat your best"
+(`topLevelGoal`); under `UNLOCK_GRADE` on any level above the first, a "Back to <level below>" button
+is offered (and on the last level, a line suggesting it, `topLevelStepDown`). "Back to the range"
+always returns to the start screen.
+
 The start screen selects the last level chosen (`selected`, saved on every choice and on every start;
 `selectLevel` / `selectedLevel`), or the first level when that one is locked.
 

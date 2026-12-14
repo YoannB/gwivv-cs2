@@ -95,7 +95,14 @@ export interface SageRangeLabels {
     returnToProfile: string;
     /** Hidden hint appended to the name of a link that opens a new tab, e.g. "(new tab)". */
     newTab: string;
-    changeDifficulty: string;
+    /** Results: open the level above (selected on the start screen); `{level}`. */
+    nextLevel: string;
+    /** Results: back to the level below after a session under the unlock grade; `{level}`. */
+    stepDown: string;
+    /** Results of the last level at the unlock grade or better: beat the best. */
+    topLevelGoal: string;
+    /** Results of the last level under the unlock grade; `{level}`: the level below. */
+    topLevelStepDown: string;
     /** Share button on the player's own results. */
     share: string;
     /** Share button on someone else's session (shared link). */

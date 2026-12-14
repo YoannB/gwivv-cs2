@@ -381,6 +381,10 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                     refused: !own.testRun && !own.human,
                     onReplay: () => start(own.summary.difficulty),
                     onMenu: toMenu,
+                    onLevel: (level) => {
+                        setDifficulty(level);
+                        toMenu();
+                    },
                     onSubmitted: renamed,
                 }}
             />

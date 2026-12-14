@@ -1,14 +1,23 @@
 "use client";
 // The start screen, the results screen and the small-touch-screen notice.
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import type { Difficulty } from "../core/config";
+import { DIFFICULTIES, type Difficulty } from "../core/config";
 import type { GameState } from "../core/engine";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import { qualifies, type Boards } from "../core/leaderboard";
-import { EMPTY_SAVED, IDENTITY_MAX, bestScore, isRanked, isUnlocked, type Mode, type SavedData } from "../core/saved";
+import {
+    EMPTY_SAVED,
+    IDENTITY_MAX,
+    UNLOCK_GRADE,
+    bestScore,
+    isRanked,
+    isUnlocked,
+    type Mode,
+    type SavedData,
+} from "../core/saved";
 import { decodeRun, payloadFromRun } from "../core/share";
 import { toPayload, type SubmissionPayload } from "../core/submission";
-import type { Summary } from "../core/summary";
+import { gradeAtLeast, type Summary } from "../core/summary";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings";
 import { Board, DifficultyPicker, ModePicker, ShareButton, TargetIcon } from "./parts";
 import { SettingsPanel } from "./SettingsPanel";
@@ -218,6 +227,8 @@ export type ResultsMode =
           refused: boolean;
           onReplay: () => void;
           onMenu: () => void;
+          /** Back to the start screen with this level selected (next level, or the one below). */
+          onLevel: (level: Difficulty) => void;
           onSubmitted: (name: string) => void;
       }
     | { kind: "shared"; name: string; onBeat: () => void; onMenu: () => void };
@@ -257,6 +268,7 @@ export function ResultsScreen({
     });
     const board = boards ? boards[summary.difficulty] : null;
     const eligible = Boolean(own && mode.canSubmit && leaderboard && board && qualifies(board, summary.score));
+    const guide = levelGuide(saved ?? EMPTY_SAVED, summary, own && mode.canSubmit);
 
     return (
         <div className="sr-screen sr-results">
@@ -290,6 +302,20 @@ export function ResultsScreen({
                     </p>
                     {own && mode.newBest ? <p className="sr-badge">{labels.newBest}</p> : null}
                     {own && mode.training ? <p className="sr-muted">{labels.trainingUnranked}</p> : null}
+                    {own && guide.hint ? (
+                        <p className="sr-muted" data-testid="sr-level-hint">
+                            {guide.hint === "locked"
+                                ? fill(labels.difficultyLocked, {
+                                      level: labels.difficulty[summary.difficulty],
+                                      grade: UNLOCK_GRADE,
+                                  })
+                                : guide.hint === "top"
+                                  ? labels.topLevelGoal
+                                  : fill(labels.topLevelStepDown, {
+                                        level: labels.difficulty[guide.lower as Difficulty],
+                                    })}
+                        </p>
+                    ) : null}
                     {own && mode.refused ? <p className="sr-error">{labels.sessionRefused}</p> : null}
                 </div>
             </div>
@@ -328,19 +354,40 @@ export function ResultsScreen({
             ) : null}
 
             <div className="sr-actions" data-armed={armed}>
-                {own ? (
+                {mode.kind === "own" ? (
                     <>
+                        {guide.next && guide.cleared ? (
+                            <button
+                                type="button"
+                                className="sr-btn sr-btn--primary"
+                                onClick={() => mode.onLevel(guide.next as Difficulty)}
+                                disabled={!armed}
+                                data-testid="sr-next-level"
+                            >
+                                {fill(labels.nextLevel, { level: labels.difficulty[guide.next] })}
+                            </button>
+                        ) : null}
                         <button
                             type="button"
-                            className="sr-btn sr-btn--primary"
+                            className={guide.next && guide.cleared ? "sr-btn sr-btn--ghost" : "sr-btn sr-btn--primary"}
                             onClick={mode.onReplay}
                             disabled={!armed}
                         >
                             {labels.replay}
                         </button>
                         <button type="button" className="sr-btn sr-btn--ghost" onClick={mode.onMenu} disabled={!armed}>
-                            {labels.changeDifficulty}
+                            {labels.backToRange}
                         </button>
+                        {guide.lower ? (
+                            <button
+                                type="button"
+                                className="sr-btn sr-btn--ghost"
+                                onClick={() => mode.onLevel(guide.lower as Difficulty)}
+                                disabled={!armed}
+                            >
+                                {fill(labels.stepDown, { level: labels.difficulty[guide.lower] })}
+                            </button>
+                        ) : null}
                     </>
                 ) : (
                     <>
@@ -361,6 +408,30 @@ export function ResultsScreen({
             </div>
         </div>
     );
+}
+
+/**
+ * What the results suggest next, so a player who progresses is not sent back to a menu. `cleared`:
+ * this session (competitive, eligible) reached UNLOCK_GRADE. `next`: the level above, once open.
+ * `lower`: the level below, offered after a session under UNLOCK_GRADE on a level above the first.
+ * `hint`: "locked" (the level above is still closed: how to open it), "top" (last level cleared:
+ * beat the best) or "stepDown" (last level not cleared: the level below to progress).
+ */
+function levelGuide(
+    saved: SavedData,
+    summary: Summary,
+    counted: boolean,
+): { cleared: boolean; next: Difficulty | null; lower: Difficulty | null; hint: "locked" | "top" | "stepDown" | null } {
+    const index = DIFFICULTIES.indexOf(summary.difficulty);
+    const above: Difficulty | undefined = DIFFICULTIES[index + 1];
+    const passed = gradeAtLeast(summary.grade, UNLOCK_GRADE);
+    const cleared = counted && passed;
+    const next = above && isUnlocked(saved, above) ? above : null;
+    const lower = !passed && index > 0 ? DIFFICULTIES[index - 1] : null;
+    let hint: "locked" | "top" | "stepDown" | null = null;
+    if (above) hint = next ? null : "locked";
+    else hint = passed ? "top" : lower ? "stepDown" : null;
+    return { cleared, next, lower, hint };
 }
 
 /** A `#r=` link that does not hold a legal session (truncated, or made under older rules). */
