@@ -73,7 +73,7 @@ export function StartScreen({
                 />
 
                 <button type="button" className="sr-btn sr-btn--primary sr-start__go" onClick={onStart}>
-                    {labels.start}
+                    {labels.start[mode]}
                 </button>
 
                 <h2 className="sr-heading">{labels.rulesTitle}</h2>

@@ -125,7 +125,10 @@
                 "regular": "Gilets : deux balles au corps, une à la tête. Cibles plus petites qui se déplacent, quelques leurres déguisés, moins d'une seconde.",
                 "elite": "Gilets et casques : deux balles partout. Petites cibles en mouvement, beaucoup de leurres déguisés, deux fenêtres peuvent se chevaucher, 1 s. Très dur, mais à portée humaine."
             },
-            "start": "Lancer l'entraînement",
+            "start": {
+                "competitive": "Lancer en compétitif",
+                "training": "Lancer l'entraînement"
+            },
             "controlsTitle": "Commandes",
             "controlAim": "Viser à la souris",
             "controlShoot": "Tirer",

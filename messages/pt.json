@@ -125,7 +125,10 @@
                 "regular": "Coletes: dois tiros no corpo, um na cabeça. Alvos menores que se movem, alguns chamarizes disfarçados, menos de um segundo.",
                 "elite": "Coletes e capacetes: dois tiros em qualquer lugar. Alvos pequenos em movimento, muitos chamarizes disfarçados, duas janelas podem coincidir, 1 s. Muito difícil, mas ao alcance humano."
             },
-            "start": "Iniciar o treino",
+            "start": {
+                "competitive": "Iniciar no competitivo",
+                "training": "Iniciar o treino"
+            },
             "controlsTitle": "Controles",
             "controlAim": "Mire com o mouse",
             "controlShoot": "Atirar",

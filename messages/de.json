@@ -125,7 +125,10 @@
                 "regular": "Westen: zwei Körpertreffer, einer am Kopf. Kleinere, bewegte Ziele, einige getarnte Köder, unter einer Sekunde.",
                 "elite": "Westen und Helme: überall zwei Treffer. Kleine, bewegte Ziele, viele getarnte Köder, zwei Fenster können sich überschneiden, 1 s. Sehr schwer, aber menschlich machbar."
             },
-            "start": "Training starten",
+            "start": {
+                "competitive": "Wettkampf starten",
+                "training": "Training starten"
+            },
             "controlsTitle": "Steuerung",
             "controlAim": "Mit der Maus zielen",
             "controlShoot": "Schießen",

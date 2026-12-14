@@ -125,7 +125,10 @@
                 "regular": "Vests: two body hits, one to the head. Smaller targets that strafe, a few disguised decoys, under a second.",
                 "elite": "Vests and helmets: two hits anywhere. Small strafing targets, many disguised decoys, two windows can overlap, 1 s. Very hard, yet within human reach."
             },
-            "start": "Start training",
+            "start": {
+                "competitive": "Start competitive",
+                "training": "Start training"
+            },
             "controlsTitle": "Controls",
             "controlAim": "Aim with the mouse",
             "controlShoot": "Shoot",

@@ -125,7 +125,10 @@
                 "regular": "Giubbotti: due colpi al corpo, uno alla testa. Bersagli più piccoli che si muovono, qualche esca camuffata, meno di un secondo.",
                 "elite": "Giubbotti ed elmetti: due colpi ovunque. Bersagli piccoli in movimento, molte esche camuffate, due finestre possono sovrapporsi, 1 s. Durissimo, ma alla portata umana."
             },
-            "start": "Inizia l'allenamento",
+            "start": {
+                "competitive": "Inizia in competitiva",
+                "training": "Inizia l'allenamento"
+            },
             "controlsTitle": "Comandi",
             "controlAim": "Mira con il mouse",
             "controlShoot": "Sparare",

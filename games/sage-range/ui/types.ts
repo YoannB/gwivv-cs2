@@ -38,7 +38,8 @@ export interface SageRangeLabels {
     /** The sound switch (checked = game sounds on). */
     sound: string;
     settingsReset: string;
-    start: string;
+    /** Start button, named after the selected mode. */
+    start: Record<Mode, string>;
     controlsTitle: string;
     controlAim: string;
     controlShoot: string;

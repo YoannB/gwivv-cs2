@@ -125,7 +125,10 @@
                 "regular": "Chalecos: dos impactos en el cuerpo, uno en la cabeza. Blancos más pequeños que se mueven, algunos señuelos disfrazados, menos de un segundo.",
                 "elite": "Chalecos y cascos: dos impactos en cualquier parte. Blancos pequeños en movimiento, muchos señuelos disfrazados, dos ventanas pueden coincidir, 1 s. Muy difícil, pero al alcance humano."
             },
-            "start": "Empezar el entrenamiento",
+            "start": {
+                "competitive": "Empezar en competitivo",
+                "training": "Empezar el entrenamiento"
+            },
             "controlsTitle": "Controles",
             "controlAim": "Apunta con el ratón",
             "controlShoot": "Disparar",
