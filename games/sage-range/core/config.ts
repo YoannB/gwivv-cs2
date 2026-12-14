@@ -2,7 +2,7 @@
 // reads is an integer (arena units, ticks), so a session replays bit for bit from its seed and its
 // shot log. Bumping RULES_VERSION retires every leaderboard entry made under the previous rules.
 
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 /**
  * Board season: bumping it starts empty leaderboards AND forgets every personal best kept in the

@@ -1,4 +1,5 @@
-// Visual effects driven by the engine's events: sparks, rings, floating points, screen shake.
+// Visual effects driven by the engine's events: sparks, rings, floating points. No screen shake: it would
+// move the drawn targets away from their hit zones (and ignore reduced motion).
 // Render-only and real-time (milliseconds), never part of the simulation or its replay.
 import type { GameEvent } from "../core/engine";
 import { PALETTE } from "./palette";
@@ -35,13 +36,12 @@ export interface Fx {
     particles: Particle[];
     rings: Ring[];
     floaters: Floater[];
-    shakeMs: number;
     /** Crosshair bloom after a shot, 0..1. */
     recoil: number;
 }
 
 export function createFx(): Fx {
-    return { particles: [], rings: [], floaters: [], shakeMs: 0, recoil: 0 };
+    return { particles: [], rings: [], floaters: [], recoil: 0 };
 }
 
 function burst(fx: Fx, x: number, y: number, count: number, color: string, speed: number): void {
@@ -95,7 +95,6 @@ export function applyEvents(fx: Fx, events: readonly GameEvent[]): void {
                     color: PALETTE.danger,
                     big: true,
                 });
-                fx.shakeMs = 220;
                 break;
             case "early":
                 fx.rings.push({ x: e.x, y: e.y, life: 400, ttl: 400, color: PALETTE.offWhite, radius: 50 });
@@ -108,7 +107,6 @@ export function applyEvents(fx: Fx, events: readonly GameEvent[]): void {
                     color: PALETTE.offWhite,
                     big: false,
                 });
-                fx.shakeMs = 120;
                 break;
             case "wasted":
                 burst(fx, e.x, e.y, 4, PALETTE.grey, 0.15);
@@ -161,7 +159,6 @@ export function updateFx(fx: Fx, dt: number): void {
         f.y -= 0.04 * dt;
     }
     fx.floaters = fx.floaters.filter((f) => f.life > 0);
-    fx.shakeMs = Math.max(0, fx.shakeMs - dt);
     fx.recoil = Math.max(0, fx.recoil - dt / 140);
 }
 

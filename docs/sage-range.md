@@ -1,7 +1,8 @@
 # SAGE RANGE (the `/range` mini-game)
 
 An original decision-and-precision range drawn in code (canvas + a few inline SVGs). No anime
-character, no third-party brand, logo, map, weapon, sound or UI from any existing game. The only
+character, no third-party brand, logo, map, weapon, sound or UI from any existing game; the sounds are
+synthesised with WebAudio (no audio file). The only
 picture is the generic `public/images/range-band.webp`, passed in by the host, blurred and dimmed.
 
 ## Self-contained by rule
@@ -23,7 +24,7 @@ a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's 
 | `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
 | `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`)                                                                                         |
 | `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                                                                                                                       |
-| `render/`                    | Canvas drawing and effects (render-only, real time, never part of a replay)                                                                                                         |
+| `render/`                    | Canvas drawing, effects and sounds (render-only, real time, never part of a replay)                                                                                                 |
 | `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
 | `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
 | `index.ts` / `server.ts`     | Public entries: client (component, types) / server (verify and rank, no React)                                                                                                      |
@@ -35,7 +36,7 @@ server must replay the same session bit for bit.
 
 ## Gameplay and scoring
 
-A range silhouette (bust: head, torso; hit zones match the drawing) rises (unreadable), holds while
+A range silhouette (bust: head, neck, torso) rises (unreadable), holds while
 a dashed ring fills (identity visible: orange = hostile, grey with a no-shoot mark = decoy), waits a
 HIDDEN extra hold (the opening cannot be anticipated: reaction time stays a reaction), opens (solid
 ring draining), then sinks. Openings are staggered (`maxOpen`, `openGapTicks`) so every window stays
@@ -46,7 +47,11 @@ results say why), and a stored best that fails it is dropped on read. Hostile ta
 difficulty's armour (`armor` in `core/config.ts`): none on Recruit (one hit anywhere), a vest on
 Regular (two body hits, one head hit), vest and helmet on Elite (two hits anywhere); a protected zone
 takes two hits, an unprotected one falls to one. Shooting before it opens = early shot; shooting a decoy = heavy penalty;
-letting a decoy go = points; letting a hostile go = streak lost. Kill points = base + head bonus +
+letting a decoy go = points; letting a hostile go = streak lost. What is drawn is what can be hit (`hitZone` in `core/engine.ts`
+↔ `silhouette`/`gear` in `render/draw.ts`): the head disc is the head, the neck column and the rounded torso
+are the body (the head bonus stays on the head the player sees), and armour is drawn INSIDE the silhouette (the
+helmet is a cap over the head disc, the vest a plate on the torso), so a helmet never makes a head look bigger
+than its zone and the head zone is the same size with or without one. Kill points = base + head bonus +
 speed bonus (falls to 0 at the end of the window), times the streak multiplier; the end bonus
 rewards accuracy and head precision. Mimic decoys (Regular, Elite) look hostile until they open:
 patience is the skill. Values live in `core/config.ts`; changing them changes scores, so bump
@@ -100,15 +105,60 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
 ## Movement, sensitivity, crosshair
 
 Moving targets strafe like a player (`strafe` in `core/engine.ts`): speed builds up by `accel` per
-tick to the target's `maxSpeed`, and at the end of its lane it brakes with the same acceleration and
-comes back. A target already strafes while guarded and keeps the same motion when it opens: the
+tick to the target's `maxSpeed`. Before the end of its lane it brakes with the same acceleration,
+starting on the last tick that still lets it stop inside the lane (`brakeDistance`, integer), so it
+slows down, stops less than one tick of top speed short of the end and comes straight back: no hard
+stop, no freeze at the edge. A target already strafes while guarded and keeps the same motion when it opens: the
 player tracks it during the wait, and the opening is never a sudden jump. Speeds are 1/100 arena units per tick so the maths stays integer.
 
-Settings (`core/settings.ts`, saved with the bests): sensitivity 0.10–5.00 (two decimals; 1.00 =
-the desktop cursor speed) and the crosshair (style, colour, size 1–10). During a session the canvas
-captures the mouse (Pointer Lock, raw input where the browser offers it) and the crosshair moves by
-`movementX/Y × sensitivity`; Esc releases the capture and pauses, Resume captures it again. Without
-capture (refused, or `pointerLock: false` in the test hook) the plain cursor position is used.
+Settings (`core/settings.ts`, saved with the bests): the CS2 sensitivity `cs2Sensitivity` 0.01–10.00 (up
+to three decimals, default 1.00), the crosshair (style, colour, size 1–10) and the sound switch (`sound`,
+OFF by default: opt-in). The former `sensitivity` field (relative to the desktop cursor) has no CS2 equivalent:
+it is ignored on read and the player starts from 1.00; the former `muted` flag is ignored too, so sound starts off
+for everyone.
+
+CS2-matched sensitivity: during a session the canvas captures the mouse (Pointer Lock, requested with
+`unadjustedMovement: true`, plain capture if the browser refuses), and the crosshair moves by
+`movementX/Y × unitsPerCount(cs2Sensitivity)` arena units, times the arena's scale on screen (the same hand
+movement on any screen size). `unitsPerCount` = sensitivity × 0.022 degrees (CS2's `m_yaw` and `m_pitch`)
+× the focal length of a CS2 screen drawn as the 16:9 arena: CS2's fixed 90-degree field of view on 4:3 is
+106.26 degrees across 16:9, so the focal length is 800 / tan 53.13° = 600 arena units. The match is made at the
+screen CENTRE (chosen over an edge match or a true perspective): small corrections and tracking feel as in CS2, while a flick from the centre
+to the edge takes about 44% more hand than in CS2 (where the camera turns instead of the crosshair). No DPI
+setting is needed: with raw input `movementX` is the mouse's own counts, as in CS2. Without raw input (the
+browser refused the option, or returns no promise: Safari, older Firefox) the counts went through the system's
+pointer speed and acceleration, and a note says the sensitivity is approximate for 6 s after each capture
+(`rawInputNote`); a browser that silently ignores the option is taken as raw. Esc releases the capture and
+pauses, Resume captures it again. Without capture (refused, or `pointerLock: false` in the test hook) the
+plain cursor position is used and no sensitivity applies.
+
+## Rendering, feedback and sound
+
+Kept light for small integrated GPUs (a test on an Intel Iris Xe laptop ended in a full system freeze, cause not
+established; these limits were added after it): the canvas bitmap never exceeds `MAX_CANVAS_PIXELS` (about
+1920 x 1080, `canvasDpr` in `render/draw.ts`, device ratio at most 2), no canvas shadow or `ctx.filter` is used
+(an open target gets a bright outline, the countdown digit is flat), and sounds are opt-in and capped.
+
+- Static backdrop (`render/backdrop.ts`): the picture (dimmed, blurred so it never shows shapes a player could
+  take for targets), sky, floor, lanes, back wall and rail bars are painted ONCE into an offscreen canvas at the
+  canvas resolution, and drawn as one image per frame. It is rebuilt only when the canvas size, the picture (once
+  loaded) or the target size changes. The picture is blurred by shrinking it 8 times and smoothing it back up
+  (no GPU filter). The flickering ceiling lights, the distance labels (the display
+  font may load late) and the progress bar stay per frame.
+- Render interpolation: the simulation moves targets in 1/60 s ticks; `PlayField` keeps each target's x
+  from before the last tick and `drawFrame` draws it at `prev + (x - prev) × alpha` (`interpolatedX`), with
+  `alpha` = the leftover simulation time / `TICK_MS`; the rise, sink and timing rings use the same
+  fractional time. A 144 Hz screen gets smooth motion; the drawing trails the engine by less than one tick
+  (at most 1.3 arena units at Elite's top speed). The hit test, the replay and the shot log stay on the tick grid.
+- No screen shake: it moved the drawn targets away from their hit zones and ignored reduced motion. A decoy hit or
+  an early shot is signalled by the red vignette (`drawPenalty`), the ring and the floating points.
+- Sounds (`render/sound.ts`): shot, hit, headshot (any head hit) and error (decoy hit, early shot), each a few
+  oscillator or noise nodes, master gain 0.35. `soundsFor` maps a tick's events to sounds. The AudioContext is
+  created on the shooting click only (a user gesture), never while the sound is off; without WebAudio, or when a node fails,
+  the game plays silently. A sound asked while the context is still starting (the click that
+  creates it also fires the first shot) plays as soon as the resume settles, so the first shot of a visit is
+  heard; only one sound waits that way, and it is dropped if the context never runs. At most `MAX_VOICES` (4)
+  sounds play at once (extra ones are dropped), and every node has a scheduled stop. The context is closed when the session ends.
 
 ## Personal best, sent whenever the player wants
 

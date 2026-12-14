@@ -195,8 +195,9 @@
             "bestShow": "Ver esta partida",
             "bestSend": "Enviar mi récord",
             "settingsTitle": "Ajustes",
-            "sensitivity": "Sensibilidad",
-            "sensitivityHint": "Se aplica cuando el juego captura el ratón (al empezar una sesión; Esc lo libera). 1,00 = la velocidad de tu cursor habitual.",
+            "sensitivity": "Sensibilidad de CS2",
+            "sensitivityHint": "Tu valor en CS2: la mira gira 0,022 grados por cuenta del ratón multiplicado por este valor, como en el centro de una pantalla de CS2 (16:9). Se aplica mientras el juego captura el ratón (al empezar una sesión; Esc lo libera).",
+            "rawInputNote": "La entrada directa del ratón no está disponible en este navegador: la sensibilidad es aproximada. Para acercarte más, desactiva la aceleración del puntero en tu sistema.",
             "crosshair": "Mira",
             "crosshairStyle": "Estilo de la mira",
             "crosshairStyles": {
@@ -208,6 +209,7 @@
             },
             "crosshairColor": "Color de la mira",
             "crosshairSize": "Tamaño",
+            "sound": "Efectos de sonido",
             "settingsReset": "Restablecer"
         }
     },

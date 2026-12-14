@@ -136,7 +136,7 @@
             "hudPenalty": "Penalidade",
             "pausedTitle": "Pausa",
             "resume": "Retomar",
-            "captureHint": "Clique para retomar o rato",
+            "captureHint": "Clique para retomar o mouse",
             "quit": "Abandonar a sessão",
             "canvasLabel": "Estande de tiro com alvos que se levantam",
             "resultsTitle": "Sessão concluída",
@@ -195,8 +195,9 @@
             "bestShow": "Ver esta partida",
             "bestSend": "Enviar meu recorde",
             "settingsTitle": "Configurações",
-            "sensitivity": "Sensibilidade",
-            "sensitivityHint": "Aplicada quando o jogo captura o mouse (ao iniciar uma sessão; Esc o libera). 1,00 = a velocidade do seu cursor normal.",
+            "sensitivity": "Sensibilidade do CS2",
+            "sensitivityHint": "Seu valor no CS2: a mira gira 0,022 grau por contagem do mouse multiplicado por este valor, como no centro de uma tela do CS2 (16:9). Aplicada enquanto o jogo captura o mouse (ao iniciar uma sessão; Esc o libera).",
+            "rawInputNote": "A entrada direta do mouse não está disponível neste navegador: a sensibilidade é aproximada. Para chegar mais perto, desative a aceleração do ponteiro no seu sistema.",
             "crosshair": "Mira",
             "crosshairStyle": "Estilo da mira",
             "crosshairStyles": {
@@ -208,6 +209,7 @@
             },
             "crosshairColor": "Cor da mira",
             "crosshairSize": "Tamanho",
+            "sound": "Efeitos sonoros",
             "settingsReset": "Redefinir"
         }
     },

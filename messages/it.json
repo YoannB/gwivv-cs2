@@ -195,8 +195,9 @@
             "bestShow": "Vedi questa partita",
             "bestSend": "Invia il mio record",
             "settingsTitle": "Impostazioni",
-            "sensitivity": "Sensibilità",
-            "sensitivityHint": "Applicata quando il gioco cattura il mouse (all'avvio di una sessione; Esc lo libera). 1,00 = la velocità del tuo cursore abituale.",
+            "sensitivity": "Sensibilità CS2",
+            "sensitivityHint": "Il tuo valore in CS2: il mirino ruota di 0,022 gradi per conteggio del mouse moltiplicato per questo valore, come al centro di uno schermo CS2 (16:9). Applicata mentre il gioco cattura il mouse (all'avvio di una sessione; Esc lo libera).",
+            "rawInputNote": "L'input diretto del mouse non è disponibile in questo browser: la sensibilità è approssimativa. Per avvicinarti, disattiva l'accelerazione del puntatore nel tuo sistema.",
             "crosshair": "Mirino",
             "crosshairStyle": "Stile del mirino",
             "crosshairStyles": {
@@ -208,6 +209,7 @@
             },
             "crosshairColor": "Colore del mirino",
             "crosshairSize": "Dimensione",
+            "sound": "Effetti sonori",
             "settingsReset": "Ripristina"
         }
     },

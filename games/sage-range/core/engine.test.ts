@@ -1,7 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { DIFFICULTY_CONFIGS, EMERGE_TICKS, FIRE_COOLDOWN_TICKS, POINTS, RETREAT_TICKS } from "./config";
-import { createGame, hitZone, looksValid, multiplier, stepGame, type GameState, type Target } from "./engine";
+import {
+    brakeDistance,
+    createGame,
+    hitZone,
+    looksValid,
+    multiplier,
+    stepGame,
+    type GameState,
+    type Target,
+} from "./engine";
 
 function target(over: Partial<Target> = {}): Target {
     return {
@@ -22,6 +31,7 @@ function target(over: Partial<Target> = {}): Target {
         corner: 11,
         headR: 21,
         headDy: 69,
+        neckA: 12,
         travel: 0,
         vest: true,
         helmet: false,
@@ -96,11 +106,37 @@ describe("hitZone", () => {
         expect(hitZone(t, 800, 600 + 51)).toBeNull();
     });
 
+    it("counts the neck between the head and the torso as the body", () => {
+        const t = target();
+        expect(hitZone(t, 800 + 12, 549)).toBe("body");
+        expect(hitZone(t, 800 + 13, 549)).toBeNull();
+        // Beside the neck column, above the head centre: outside every zone.
+        expect(hitZone(t, 800 + 12, 510)).toBeNull();
+        expect(hitZone(t, 800 + 12, 560)).toBe("body");
+    });
+
     it("follows the rounded corners of the torso", () => {
         const t = target();
         expect(hitZone(t, 800 + 30, 600 + 49)).toBeNull();
         expect(hitZone(t, 800 - 25, 600 - 45)).toBe("body");
         expect(hitZone(t, 800 + 30, 600)).toBe("body");
+    });
+});
+
+describe("brakeDistance", () => {
+    it("adds up the speeds left while braking, tick by tick", () => {
+        expect(brakeDistance(6, 6)).toBe(0);
+        expect(brakeDistance(12, 6)).toBe(6);
+        expect(brakeDistance(130, 8)).toBe(
+            [122, 114, 106, 98, 90, 82, 74, 66, 58, 50, 42, 34, 26, 18, 10, 2].reduce((a, b) => a + b),
+        );
+        expect(brakeDistance(1, 8)).toBe(0);
+    });
+
+    it("needs no room when still or unable to brake", () => {
+        expect(brakeDistance(0, 8)).toBe(0);
+        expect(brakeDistance(-5, 8)).toBe(0);
+        expect(brakeDistance(50, 0)).toBe(0);
     });
 });
 
@@ -357,8 +393,52 @@ describe("target phases", () => {
         }
         expect(turnedBack).toBe(true);
         expect(t.dir).toBe(1);
-        expect(Math.max(...seen)).toBe(801);
+        expect(Math.max(...seen)).toBeLessThanOrEqual(801);
         expect(Math.min(...seen)).toBe(799);
+    });
+});
+
+describe("lane ends", () => {
+    it("slows down before each end, never leaves the lane and never stalls there", () => {
+        const accel = DIFFICULTY_CONFIGS.elite.accel;
+        const state = createGame({ difficulty: "elite", seed: 1 });
+        state.nextSpawnTick = Number.POSITIVE_INFINITY;
+        const t = target({ maxSpeed: 130, travel: 100, openTicks: 100_000, phase: "guard", guardTicks: 100_000 });
+        state.targets = [t];
+        const xs: number[] = [];
+        let still = 0;
+        let longestStill = 0;
+        let lastStep = 0;
+        const turns: number[] = [];
+        for (let i = 0; i < 1200; i += 1) {
+            const before = t.xq;
+            stepGame(state, []);
+            xs.push(t.xq);
+            still = t.xq === before ? still + 1 : 0;
+            longestStill = Math.max(longestStill, still);
+            const step = t.xq - before;
+            if (step !== 0 && lastStep !== 0 && Math.sign(step) !== Math.sign(lastStep)) {
+                turns.push(Math.max(Math.abs(step), Math.abs(lastStep)));
+            }
+            if (step !== 0) lastStep = step;
+        }
+        expect(Math.max(...xs)).toBeLessThanOrEqual(90_000);
+        expect(Math.min(...xs)).toBeGreaterThanOrEqual(70_000);
+        // It turns close to each end (less than one tick of top speed short), and comes straight back.
+        expect(Math.max(...xs)).toBeGreaterThan(90_000 - 130);
+        expect(Math.min(...xs)).toBeLessThan(70_000 + 130);
+        expect(longestStill).toBeLessThanOrEqual(1);
+        // It turns at a crawl: braked down to less than one tick of acceleration.
+        expect(turns.length).toBeGreaterThan(4);
+        expect(Math.max(...turns)).toBeLessThanOrEqual(accel);
+    });
+
+    it("brings back a target placed outside its lane", () => {
+        const t = target({ maxSpeed: 50, travel: 10, xq: 95_000, x: 950, dir: 1, openTicks: 1000 });
+        const state = arena(t);
+        stepGame(state, []);
+        expect(t.xq).toBe(81_000);
+        expect(t.dir).toBe(-1);
     });
 });
 

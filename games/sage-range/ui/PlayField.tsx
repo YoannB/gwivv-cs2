@@ -5,9 +5,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TICK_MS, TICKS_PER_SECOND } from "../core/config";
 import { stepGame, type GameState } from "../core/engine";
 import { formatClock, formatPercent } from "../core/format";
-import { computeView, drawFrame, toArena, type View } from "../render/draw";
+import { canvasDpr, computeView, drawFrame, toArena, type View } from "../render/draw";
+import { createBackdropCache } from "../render/backdrop";
 import { applyEvents, createFx, onShot, updateFx } from "../render/fx";
-import type { Settings } from "../core/settings";
+import { createSound, soundsFor } from "../render/sound";
+import { unitsPerCount, type Settings } from "../core/settings";
 import type { SageRangeLabels } from "./types";
 
 interface Hud {
@@ -38,6 +40,8 @@ const sameHud = (a: Hud, b: Hud) =>
 
 /** Max simulation steps per frame, so a long frame never turns into a burst of ticks. */
 const MAX_STEPS = 6;
+/** How long the "no raw input" note stays after a capture. */
+const RAW_NOTE_MS = 6000;
 /** Pause between the last tick and the results, so the last effects can play. */
 const END_DELAY_MS = 700;
 
@@ -62,7 +66,7 @@ export function PlayField({
     locale: string;
     backdropSrc?: string;
     settings: Settings;
-    /** Capture the mouse (sensitivity applies); false keeps the plain cursor position (tests). */
+    /** Capture the mouse (the CS2 sensitivity applies); false keeps the plain cursor position (tests). */
     pointerLock: boolean;
     /**
      * Resumed by a click (Resume): capture the mouse at once. Resumed by Esc: no capture request (a
@@ -83,6 +87,8 @@ export function PlayField({
     const [hud, setHud] = useState<Hud>(() => readHud(game));
     /** The mouse must be captured again by a click: the canvas says so. */
     const [needsClick, setNeedsClick] = useState(false);
+    /** Captured without raw input: the sensitivity is approximate, a short note says so. */
+    const [rawNote, setRawNote] = useState(false);
 
     useEffect(() => {
         pausedRef.current = paused;
@@ -101,7 +107,12 @@ export function PlayField({
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
         const fx = createFx();
+        const backdropCache = createBackdropCache();
+        const sound = createSound();
+        const muted = () => !settingsRef.current.sound;
         const queue: { x: number; y: number }[] = [];
+        // Each target's x before the last tick: the frame is drawn between it and the current x.
+        const prevX = new Map<number, number>();
         let view: View = computeView(1, 1, 1);
         let pointer: { x: number; y: number } | null = null;
         let countdownLeft = countdownMs;
@@ -110,13 +121,18 @@ export function PlayField({
         let endedAt: number | null = null;
         let lastHud = readHud(game);
         let raf = 0;
-        // Pointer lock: the crosshair moves by the mouse's raw movement times the sensitivity.
+        // Pointer lock: the crosshair moves by the mouse's counts turned into arena units by the CS2
+        // sensitivity (`unitsPerCount`), whatever the screen size.
         let lockUsable = pointerLock && typeof canvas.requestPointerLock === "function";
         // Once the capture worked, a refusal is transient (Chrome refuses a re-capture for about a
         // second after Esc): the next click retries. Only a browser that never captured falls back to
         // the plain cursor, where the sensitivity cannot apply.
         let everLocked = false;
         const locked = () => document.pointerLockElement === canvas;
+        // Raw input (`unadjustedMovement`) confirmed by the browser: movementX/Y are the mouse's own
+        // counts. Otherwise they went through the system's pointer speed and acceleration.
+        let raw = false;
+        let noteTimer: ReturnType<typeof setTimeout> | undefined;
         const font = getComputedStyle(canvas).getPropertyValue("--sr-font-display").trim() || "sans-serif";
 
         let backdrop: HTMLImageElement | null = null;
@@ -127,7 +143,7 @@ export function PlayField({
 
         const resize = () => {
             const rect = canvas.getBoundingClientRect();
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = canvasDpr(rect.width, rect.height, window.devicePixelRatio);
             canvas.width = Math.round(rect.width * dpr);
             canvas.height = Math.round(rect.height * dpr);
             view = computeView(rect.width, rect.height, dpr);
@@ -145,10 +161,17 @@ export function PlayField({
             try {
                 // Raw input (no OS acceleration) where supported, plain capture otherwise.
                 const request = canvas.requestPointerLock({ unadjustedMovement: true }) as Promise<void> | undefined;
-                request?.catch(() => {
-                    const plain = canvas.requestPointerLock() as Promise<void> | undefined;
-                    plain?.catch(fail);
-                });
+                request?.then(
+                    () => {
+                        raw = true;
+                        setRawNote(false);
+                    },
+                    () => {
+                        raw = false;
+                        const plain = canvas.requestPointerLock() as Promise<void> | undefined;
+                        plain?.catch(fail);
+                    },
+                );
             } catch {
                 fail();
             }
@@ -165,10 +188,11 @@ export function PlayField({
                 return;
             }
             const from = pointer ?? { x: view.width / 2, y: view.height / 2 };
-            const sens = settingsRef.current.sensitivity;
+            // CSS pixels per count: arena units per count times the arena's scale on this screen.
+            const step = unitsPerCount(settingsRef.current.cs2Sensitivity) * view.scale;
             pointer = {
-                x: Math.min(view.width, Math.max(0, from.x + e.movementX * sens)),
-                y: Math.min(view.height, Math.max(0, from.y + e.movementY * sens)),
+                x: Math.min(view.width, Math.max(0, from.x + e.movementX * step)),
+                y: Math.min(view.height, Math.max(0, from.y + e.movementY * step)),
             };
         };
         const onLeave = () => {
@@ -178,6 +202,8 @@ export function PlayField({
             if (e.button !== 0) return;
             e.preventDefault();
             if (pausedRef.current || endedAt !== null) return;
+            // A click is a user gesture: the only moment the audio context may start.
+            if (!muted()) sound.unlock();
             if (!locked() && lockUsable) {
                 // First click after the capture was lost only takes the mouse back.
                 lock();
@@ -189,11 +215,17 @@ export function PlayField({
             if (!point) return;
             queue.push(point);
             onShot(fx);
+            if (!muted()) sound.play("shot");
         };
         const onLockChange = () => {
             if (locked()) {
                 everLocked = true;
                 setNeedsClick(false);
+                if (!raw) {
+                    setRawNote(true);
+                    clearTimeout(noteTimer);
+                    noteTimer = setTimeout(() => setRawNote(false), RAW_NOTE_MS);
+                }
                 pointer ??= { x: view.width / 2, y: view.height / 2 };
             } else {
                 setNeedsClick(lockUsable && endedAt === null);
@@ -222,7 +254,11 @@ export function PlayField({
                     let steps = 0;
                     while (acc >= TICK_MS && steps < MAX_STEPS && !game.over) {
                         const shot = queue.shift();
-                        applyEvents(fx, stepGame(game, shot ? [shot] : []));
+                        prevX.clear();
+                        for (const t of game.targets) prevX.set(t.id, t.x);
+                        const events = stepGame(game, shot ? [shot] : []);
+                        applyEvents(fx, events);
+                        if (!muted()) for (const kind of soundsFor(events)) sound.play(kind);
                         acc -= TICK_MS;
                         steps += 1;
                     }
@@ -242,10 +278,13 @@ export function PlayField({
                 view,
                 pointer,
                 backdrop,
+                backdropCache,
                 font,
                 countdown: countdownLeft > 0 ? Math.ceil(countdownLeft / (countdownMs / 3)) : null,
                 crosshair: settingsRef.current.crosshair,
                 nowMs: now,
+                alpha: Math.min(1, acc / TICK_MS),
+                prevX,
             });
             const next = readHud(game);
             if (!sameHud(next, lastHud)) {
@@ -269,6 +308,8 @@ export function PlayField({
             document.removeEventListener("pointerlockchange", onLockChange);
             document.removeEventListener("pointerlockerror", onLockError);
             relockRef.current = () => {};
+            clearTimeout(noteTimer);
+            sound.close();
             if (locked()) document.exitPointerLock?.();
         };
     }, [game, countdownMs, backdropSrc, pointerLock]);
@@ -287,6 +328,7 @@ export function PlayField({
                 <span className={hud.penalty ? "sr-hud__penalty is-on" : "sr-hud__penalty"}>{labels.hudPenalty}</span>
             </div>
             {needsClick && !paused ? <p className="sr-capture">{labels.captureHint}</p> : null}
+            {rawNote && !paused ? <p className="sr-capture sr-capture--note">{labels.rawInputNote}</p> : null}
             {children}
         </div>
     );

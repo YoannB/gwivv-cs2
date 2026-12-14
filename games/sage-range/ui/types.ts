@@ -24,11 +24,15 @@ export interface SageRangeLabels {
     settingsTitle: string;
     sensitivity: string;
     sensitivityHint: string;
+    /** Shown for a few seconds when the mouse is captured without raw input (sensitivity approximate). */
+    rawInputNote: string;
     crosshair: string;
     crosshairStyle: string;
     crosshairStyles: Record<CrosshairStyle, string>;
     crosshairColor: string;
     crosshairSize: string;
+    /** The sound switch (checked = game sounds on). */
+    sound: string;
     settingsReset: string;
     start: string;
     controlsTitle: string;
