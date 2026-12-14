@@ -190,8 +190,9 @@ established; these limits were added after it): the canvas bitmap never exceeds 
 ## Competitive and training modes
 
 The start screen picks a mode above the level (`ModePicker` in `ui/parts.tsx`; `MODES`, `isRanked`,
-`selectMode` in `core/saved.ts`). Competitive is the default for a first visit, then the last mode
-chosen comes back (`mode`, saved like the level; an unknown value reads as competitive). A session
+`selectMode` in `core/saved.ts`). Training is the default for a first visit (a newcomer discovers the
+game with a pause, and a stray Esc or Alt+Tab does not throw a run away), then the last mode chosen
+comes back (`mode`, saved like the level; an unknown value reads as training). A session
 keeps the mode it started in.
 
 - **Competitive**: no pause. Esc, losing the mouse capture, leaving the window (`blur`) or hiding

@@ -180,14 +180,14 @@ describe("saved data", () => {
         expect(parseSaved({ cleared: "recruit", selected: "god" })).toEqual(EMPTY_SAVED);
     });
 
-    it("reads the selected mode, competitive by default", () => {
-        expect(MODES[0]).toBe("competitive");
-        expect(EMPTY_SAVED.mode).toBe("competitive");
-        expect(parseSaved({ mode: "training" })).toEqual(empty({ mode: "training" }));
+    it("reads the selected mode, training by default", () => {
+        expect(MODES[0]).toBe("training");
+        expect(EMPTY_SAVED.mode).toBe("training");
+        expect(parseSaved({ mode: "competitive" })).toEqual(empty({ mode: "competitive" }));
         expect(parseSaved({ mode: "ranked" })).toEqual(EMPTY_SAVED);
-        const training = selectMode(EMPTY_SAVED, "training");
-        expect(training.mode).toBe("training");
-        expect(selectMode(training, "training")).toBe(training);
+        const competitive = selectMode(EMPTY_SAVED, "competitive");
+        expect(competitive.mode).toBe("competitive");
+        expect(selectMode(competitive, "competitive")).toBe(competitive);
         expect(isRanked("competitive")).toBe(true);
         expect(isRanked("training")).toBe(false);
     });

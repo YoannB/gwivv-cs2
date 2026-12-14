@@ -19,8 +19,11 @@ export const IDENTITY_MAX = 300;
 const CODE_MAX = 8_000;
 const CODE = /^[A-Za-z0-9_-]+$/;
 
-/** Competitive: no pause, ranked. Training: pause and settings mid-session, never ranked. */
-export const MODES = ["competitive", "training"] as const;
+/**
+ * Training: pause and settings mid-session, never ranked. Competitive: no pause, ranked. The first
+ * one is the default: a first visit discovers the game in training.
+ */
+export const MODES = ["training", "competitive"] as const;
 export type Mode = (typeof MODES)[number];
 
 /** Only a competitive session may become a best, be sent to the leaderboard or be ranked. */

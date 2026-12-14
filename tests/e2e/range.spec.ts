@@ -64,9 +64,8 @@ test.describe("Sage Range", () => {
         const game = page.locator(".sr");
         await expect(game).toHaveAttribute("data-phase", "menu");
 
-        // Competitive is the default; training is the mode with a pause.
-        await expect(page.locator('.sr-mode__option[data-mode="competitive"]')).toHaveAttribute("aria-checked", "true");
-        await page.locator('.sr-mode__option[data-mode="training"]').click();
+        // Training (the mode with a pause) is the default for a first visit.
+        await expect(page.locator('.sr-mode__option[data-mode="training"]')).toHaveAttribute("aria-checked", "true");
         await page.locator(".sr-difficulty__option").first().click();
         await page.locator(".sr-start__go").click();
         await expect(game).toHaveAttribute("data-phase", "play");
@@ -129,6 +128,7 @@ test.describe("Sage Range", () => {
         await page.goto(RANGE);
         const game = page.locator(".sr");
         await expect(game).toHaveAttribute("data-phase", "menu");
+        await page.locator('.sr-mode__option[data-mode="competitive"]').click();
         await page.locator(".sr-start__go").click();
         await expect(game).toHaveAttribute("data-phase", "play");
         await page.keyboard.press("Escape");
