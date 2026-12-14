@@ -111,7 +111,7 @@
                 "training": "Training"
             },
             "modeHint": {
-                "competitive": "Keine Pause: Esc oder das Verlassen des Fensters bricht die Sitzung ab. Nur dieser Modus zählt für Bestwerte, die Bestenliste und das Freischalten der Stufen.",
+                "competitive": "Keine Pause: Esc oder ein Tabwechsel bricht die Sitzung ab; geht die Maus verloren, läuft die Uhr weiter. Nur dieser Modus zählt für Bestwerte, die Bestenliste und das Freischalten der Stufen.",
                 "training": "Pause und Einstellungen während der Sitzung. Nie gewertet, und schaltet keine Stufe frei."
             },
             "difficultyTitle": "Schwierigkeit",
@@ -153,7 +153,7 @@
             "captureHint": "Klicken, um die Maus wieder zu übernehmen",
             "quit": "Sitzung beenden",
             "abandonedTitle": "Sitzung abgebrochen",
-            "abandonedText": "Keine Pause im Wettkampf: Esc oder das Verlassen des Fensters hat die Sitzung beendet. Nichts wurde gespeichert. Für Pausen den Trainingsmodus wählen.",
+            "abandonedText": "Keine Pause im Wettkampf: Esc oder ein Tabwechsel hat die Sitzung beendet. Nichts wurde gespeichert. Für Pausen den Trainingsmodus wählen.",
             "canvasLabel": "Schießstand mit auftauchenden Zielen",
             "resultsTitle": "Sitzung beendet",
             "newBest": "Neuer persönlicher Rekord",

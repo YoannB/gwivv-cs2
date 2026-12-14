@@ -111,7 +111,7 @@
                 "training": "Training"
             },
             "modeHint": {
-                "competitive": "No pause: Esc or leaving the window abandons the session. Only this mode counts for bests, the leaderboard and unlocking levels.",
+                "competitive": "No pause: Esc or switching tabs abandons the session; if the mouse is lost, the clock keeps running. Only this mode counts for bests, the leaderboard and unlocking levels.",
                 "training": "Pause and settings during the session. Never ranked, and unlocks no level."
             },
             "difficultyTitle": "Difficulty",
@@ -153,7 +153,7 @@
             "captureHint": "Click to take the mouse back",
             "quit": "Quit session",
             "abandonedTitle": "Session abandoned",
-            "abandonedText": "No pause in competitive: Esc or leaving the window stopped the session. Nothing was recorded. To take breaks, pick the Training mode.",
+            "abandonedText": "No pause in competitive: Esc or switching tabs stopped the session. Nothing was recorded. To take breaks, pick the Training mode.",
             "canvasLabel": "Shooting range with rising targets",
             "resultsTitle": "Session complete",
             "newBest": "New personal best",

@@ -253,17 +253,18 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
         setPaused(false);
     };
     const lockLostAt = useRef(-Infinity);
+    // Competitive: a lost capture (the system, a click elsewhere) does not stop the run: the clock
+    // keeps going and the canvas asks for a click to capture again. Not a pause, so nothing to exploit.
     const lockLost = useCallback(() => {
-        if (competitive) return abandon();
         lockLostAt.current = performance.now();
-        setPaused(true);
-    }, [competitive, abandon]);
+        if (!competitive) setPaused(true);
+    }, [competitive]);
 
-    // Training: Esc pauses and resumes; leaving the tab or the window pauses. Competitive: either
-    // abandons. Back ends the session in both.
+    // Training: Esc pauses and resumes; leaving the tab or the window pauses. Competitive: Esc or a
+    // hidden tab (the animation stops there: a de facto pause) abandons; a window that loses focus
+    // while still shown does not (the run goes on). Back ends the session in both.
     useEffect(() => {
         if (!playing) return;
-        const stop = competitive ? abandon : () => setPaused(true);
         const onKey = (e: KeyboardEvent) => {
             if (e.key !== "Escape") return;
             e.preventDefault();
@@ -274,9 +275,13 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
             setCaptureOnResume(false);
             setPaused((p) => !p);
         };
-        const onHide = () => stop();
+        const onHide = () => {
+            if (!competitive) setPaused(true);
+        };
         const onVisibility = () => {
-            if (document.hidden) stop();
+            if (!document.hidden) return;
+            if (competitive) abandon();
+            else setPaused(true);
         };
         const onBack = () => setScreen({ kind: "idle" });
         window.addEventListener("keydown", onKey);

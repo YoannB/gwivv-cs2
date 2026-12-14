@@ -76,7 +76,7 @@ export function PlayField({
      * browser keeps Esc to release the mouse and grants no capture on it); the next click captures.
      */
     captureOnResume: boolean;
-    /** The capture was released (Esc, focus lost): the parent pauses (training) or abandons (competitive). */
+    /** The capture was released (Esc, focus lost): the parent pauses (training; competitive goes on). */
     onLockLost: () => void;
     onEnd: (game: GameState) => void;
     children?: ReactNode;

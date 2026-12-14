@@ -200,12 +200,16 @@ game with a pause, and a stray Esc or Alt+Tab does not throw a run away), then t
 comes back (`mode`, saved like the level; an unknown value reads as training). A session
 keeps the mode it started in.
 
-- **Competitive**: no pause. Esc, losing the mouse capture, leaving the window (`blur`) or hiding
-  the tab ABANDONS the run, countdown included: the stage closes on an "abandoned" screen (phase
+- **Competitive**: no pause. Esc or hiding the tab (the animation stops there: a de facto pause)
+  ABANDONS the run, countdown included: the stage closes on an "abandoned" screen (phase
   `abandoned`: restart the same level, or back to the range), nothing is stored and nothing is
-  unlocked. Chosen over "the run goes on unranked": no paused-but-competitive state exists, so a
-  paused (frozen) run can never be aimed at and then ranked, and a run is only a minute long. A run
-  that already ended (`game.over`, during the last effects) is kept. Settings are locked during the
+  unlocked. No paused-but-competitive state exists, so a paused (frozen) run can never be aimed at
+  and then ranked. A lost capture or a window that loses focus while still shown does NOT abandon:
+  the clock keeps running, targets escape, and the canvas asks for a click to capture again (the
+  player only loses points, so nothing is gained). A run lost that way near its end by a system
+  hiccup would otherwise be thrown away. With the capture on, a browser may use the first Esc only
+  to release it (no key event): the run then goes on and the next Esc abandons. A run that already
+  ended (`game.over`, during the last effects) is kept. Settings are locked during the
   run (there is no menu to change them); they stay on the start screen. The HUD shows a reminder
   (`hudCompetitive`) and the controls panel says Esc abandons.
 - **Training**: Esc and a focus loss pause as before, with the settings in the pause menu. Its

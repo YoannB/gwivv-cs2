@@ -111,7 +111,7 @@
                 "training": "Treino"
             },
             "modeHint": {
-                "competitive": "Sem pausa: Esc ou sair da janela abandona a sessão. Só este modo conta para os recordes, o ranking e o desbloqueio de níveis.",
+                "competitive": "Sem pausa: Esc ou trocar de aba abandona a sessão; se o mouse for perdido, o relógio continua. Só este modo conta para os recordes, o ranking e o desbloqueio de níveis.",
                 "training": "Pausa e ajustes durante a sessão. Nunca ranqueado, e não desbloqueia nenhum nível."
             },
             "difficultyTitle": "Dificuldade",
@@ -153,7 +153,7 @@
             "captureHint": "Clique para retomar o mouse",
             "quit": "Abandonar a sessão",
             "abandonedTitle": "Sessão abandonada",
-            "abandonedText": "Sem pausa no competitivo: Esc ou sair da janela parou a sessão. Nada foi salvo. Para fazer pausas, escolha o modo Treino.",
+            "abandonedText": "Sem pausa no competitivo: Esc ou trocar de aba parou a sessão. Nada foi salvo. Para fazer pausas, escolha o modo Treino.",
             "canvasLabel": "Estande de tiro com alvos que se levantam",
             "resultsTitle": "Sessão concluída",
             "newBest": "Novo recorde pessoal",

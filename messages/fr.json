@@ -111,7 +111,7 @@
                 "training": "Entraînement"
             },
             "modeHint": {
-                "competitive": "Sans pause : Échap ou quitter la fenêtre abandonne la session. Seul ce mode compte pour les records, le classement et le débloquage des niveaux.",
+                "competitive": "Sans pause : Échap ou un changement d'onglet abandonne la session ; si la souris est perdue, le chrono continue. Seul ce mode compte pour les records, le classement et le débloquage des niveaux.",
                 "training": "Pause et réglages pendant la session. Jamais classé, et ne débloque aucun niveau."
             },
             "difficultyTitle": "Difficulté",
@@ -153,7 +153,7 @@
             "captureHint": "Cliquez pour reprendre la souris",
             "quit": "Abandonner la session",
             "abandonedTitle": "Session abandonnée",
-            "abandonedText": "Pas de pause en compétitif : Échap ou la sortie de la fenêtre a arrêté la session. Rien n'est enregistré. Pour faire des pauses, choisir le mode Entraînement.",
+            "abandonedText": "Pas de pause en compétitif : Échap ou un changement d'onglet a arrêté la session. Rien n'est enregistré. Pour faire des pauses, choisir le mode Entraînement.",
             "canvasLabel": "Stand de tir avec des cibles qui se lèvent",
             "resultsTitle": "Session terminée",
             "newBest": "Nouveau record personnel",

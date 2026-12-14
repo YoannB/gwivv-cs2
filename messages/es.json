@@ -111,7 +111,7 @@
                 "training": "Entrenamiento"
             },
             "modeHint": {
-                "competitive": "Sin pausa: Esc o salir de la ventana abandona la sesión. Solo este modo cuenta para los récords, la clasificación y el desbloqueo de niveles.",
+                "competitive": "Sin pausa: Esc o cambiar de pestaña abandona la sesión; si se pierde el ratón, el reloj sigue. Solo este modo cuenta para los récords, la clasificación y el desbloqueo de niveles.",
                 "training": "Pausa y ajustes durante la sesión. Nunca clasificado, y no desbloquea ningún nivel."
             },
             "difficultyTitle": "Dificultad",
@@ -153,7 +153,7 @@
             "captureHint": "Haz clic para recuperar el ratón",
             "quit": "Abandonar la sesión",
             "abandonedTitle": "Sesión abandonada",
-            "abandonedText": "Sin pausa en competitivo: Esc o salir de la ventana detuvo la sesión. No se ha guardado nada. Para hacer pausas, elige el modo Entrenamiento.",
+            "abandonedText": "Sin pausa en competitivo: Esc o cambiar de pestaña detuvo la sesión. No se ha guardado nada. Para hacer pausas, elige el modo Entrenamiento.",
             "canvasLabel": "Galería de tiro con blancos que se levantan",
             "resultsTitle": "Sesión terminada",
             "newBest": "Nuevo récord personal",
