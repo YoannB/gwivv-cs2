@@ -111,7 +111,7 @@
                 "training": "Entrenamiento"
             },
             "modeHint": {
-                "competitive": "Sin pausa: Esc o cambiar de pestaña abandona la sesión; si se pierde el ratón, el reloj sigue. Solo este modo cuenta para los récords, la clasificación y el desbloqueo de niveles.",
+                "competitive": "Sin pausa: Esc o cambiar de pestaña abandona la sesión; si la ventana pierde el foco, el reloj sigue. Solo este modo cuenta para los récords, la clasificación y el desbloqueo de niveles.",
                 "training": "Pausa y ajustes durante la sesión. Nunca clasificado, y no desbloquea ningún nivel."
             },
             "difficultyTitle": "Dificultad",

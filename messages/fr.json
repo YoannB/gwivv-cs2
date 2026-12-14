@@ -111,7 +111,7 @@
                 "training": "Entraînement"
             },
             "modeHint": {
-                "competitive": "Sans pause : Échap ou un changement d'onglet abandonne la session ; si la souris est perdue, le chrono continue. Seul ce mode compte pour les records, le classement et le débloquage des niveaux.",
+                "competitive": "Sans pause : Échap ou un changement d'onglet abandonne la session ; si la fenêtre perd le focus, le chrono continue. Seul ce mode compte pour les records, le classement et le débloquage des niveaux.",
                 "training": "Pause et réglages pendant la session. Jamais classé, et ne débloque aucun niveau."
             },
             "difficultyTitle": "Difficulté",

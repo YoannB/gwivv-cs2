@@ -111,7 +111,7 @@
                 "training": "Treino"
             },
             "modeHint": {
-                "competitive": "Sem pausa: Esc ou trocar de aba abandona a sessão; se o mouse for perdido, o relógio continua. Só este modo conta para os recordes, o ranking e o desbloqueio de níveis.",
+                "competitive": "Sem pausa: Esc ou trocar de aba abandona a sessão; se a janela perder o foco, o relógio continua. Só este modo conta para os recordes, o ranking e o desbloqueio de níveis.",
                 "training": "Pausa e ajustes durante a sessão. Nunca ranqueado, e não desbloqueia nenhum nível."
             },
             "difficultyTitle": "Dificuldade",

@@ -111,7 +111,7 @@
                 "training": "Training"
             },
             "modeHint": {
-                "competitive": "No pause: Esc or switching tabs abandons the session; if the mouse is lost, the clock keeps running. Only this mode counts for bests, the leaderboard and unlocking levels.",
+                "competitive": "No pause: Esc or switching tabs abandons the session; if the window loses focus, the clock keeps running. Only this mode counts for bests, the leaderboard and unlocking levels.",
                 "training": "Pause and settings during the session. Never ranked, and unlocks no level."
             },
             "difficultyTitle": "Difficulty",

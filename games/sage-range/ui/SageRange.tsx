@@ -60,6 +60,8 @@ interface OwnRun {
 }
 
 const COUNTDOWN_MS = 2400;
+/** Wait after a lost capture before telling an Esc (focus kept) from a focus change. */
+const ESC_SETTLE_MS = 150;
 const LOCATION_EVENT = "sage-range:location";
 
 function testHook(): SageRangeTestHook | undefined {
@@ -253,12 +255,18 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
         setPaused(false);
     };
     const lockLostAt = useRef(-Infinity);
-    // Competitive: a lost capture (the system, a click elsewhere) does not stop the run: the clock
-    // keeps going and the canvas asks for a click to capture again. Not a pause, so nothing to exploit.
+    // Competitive: a browser uses the Esc that releases the capture and sends the page no key event
+    // (Chrome). So a capture lost while the window keeps focus and stays shown is that Esc: abandon.
+    // Lost with the focus (Alt+Tab, a click on another screen), the run goes on: the clock keeps going
+    // and the canvas asks for a click to capture again; not a pause, so nothing to exploit. The focus
+    // and visibility events are let settle first.
     const lockLost = useCallback(() => {
         lockLostAt.current = performance.now();
-        if (!competitive) setPaused(true);
-    }, [competitive]);
+        if (!competitive) return setPaused(true);
+        window.setTimeout(() => {
+            if (document.hasFocus() && !document.hidden) abandon();
+        }, ESC_SETTLE_MS);
+    }, [competitive, abandon]);
 
     // Training: Esc pauses and resumes; leaving the tab or the window pauses. Competitive: Esc or a
     // hidden tab (the animation stops there: a de facto pause) abandons; a window that loses focus

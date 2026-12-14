@@ -111,7 +111,7 @@
                 "training": "Allenamento"
             },
             "modeHint": {
-                "competitive": "Nessuna pausa: Esc o cambiare scheda abbandona la sessione; se il mouse si perde, il tempo continua. Solo questa modalità conta per i record, la classifica e lo sblocco dei livelli.",
+                "competitive": "Nessuna pausa: Esc o cambiare scheda abbandona la sessione; se la finestra perde il focus, il tempo continua. Solo questa modalità conta per i record, la classifica e lo sblocco dei livelli.",
                 "training": "Pausa e impostazioni durante la sessione. Mai in classifica, e non sblocca nessun livello."
             },
             "difficultyTitle": "Difficoltà",

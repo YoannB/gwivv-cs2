@@ -111,7 +111,7 @@
                 "training": "Training"
             },
             "modeHint": {
-                "competitive": "Keine Pause: Esc oder ein Tabwechsel bricht die Sitzung ab; geht die Maus verloren, läuft die Uhr weiter. Nur dieser Modus zählt für Bestwerte, die Bestenliste und das Freischalten der Stufen.",
+                "competitive": "Keine Pause: Esc oder ein Tabwechsel bricht die Sitzung ab; verliert das Fenster den Fokus, läuft die Uhr weiter. Nur dieser Modus zählt für Bestwerte, die Bestenliste und das Freischalten der Stufen.",
                 "training": "Pause und Einstellungen während der Sitzung. Nie gewertet, und schaltet keine Stufe frei."
             },
             "difficultyTitle": "Schwierigkeit",
