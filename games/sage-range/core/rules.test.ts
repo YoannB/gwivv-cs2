@@ -7,14 +7,18 @@ import { fill, formatClock, formatNumber, formatPercent, utcDay } from "./format
 import { chance, createRng, nextFloat, nextInt } from "./rng";
 import {
     EMPTY_SAVED,
+    MODES,
     UNLOCK_GRADE,
     bestScore,
+    isRanked,
     isUnlocked,
     markSubmitted,
     parseSaved,
     recordClear,
     recordScore,
+    recordSession,
     selectLevel,
+    selectMode,
     selectedLevel,
     type SavedData,
 } from "./saved";
@@ -174,6 +178,42 @@ describe("saved data", () => {
             empty({ cleared: ["recruit", "elite"], selected: "regular" }),
         );
         expect(parseSaved({ cleared: "recruit", selected: "god" })).toEqual(EMPTY_SAVED);
+    });
+
+    it("reads the selected mode, competitive by default", () => {
+        expect(MODES[0]).toBe("competitive");
+        expect(EMPTY_SAVED.mode).toBe("competitive");
+        expect(parseSaved({ mode: "training" })).toEqual(empty({ mode: "training" }));
+        expect(parseSaved({ mode: "ranked" })).toEqual(EMPTY_SAVED);
+        const training = selectMode(EMPTY_SAVED, "training");
+        expect(training.mode).toBe("training");
+        expect(selectMode(training, "training")).toBe(training);
+        expect(isRanked("competitive")).toBe(true);
+        expect(isRanked("training")).toBe(false);
+    });
+
+    it("records a competitive session as a best and a clear, a training one as a clear only", () => {
+        const session = { difficulty: "recruit", score: 500, grade: "B", code: "Run1", eligible: true } as const;
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "competitive" })).toEqual({
+            saved: empty({ best: { recruit: run(500, "Run1") }, cleared: ["recruit"] }),
+            newBest: true,
+        });
+        // Training is never ranked, but its grade still opens the next level.
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "training" })).toEqual({
+            saved: empty({ cleared: ["recruit"] }),
+            newBest: false,
+        });
+        expect(recordSession(EMPTY_SAVED, { ...session, mode: "training", grade: "D" })).toEqual({
+            saved: EMPTY_SAVED,
+            newBest: false,
+        });
+        // A test session or one the server would refuse records nothing, in either mode.
+        for (const mode of MODES) {
+            expect(recordSession(EMPTY_SAVED, { ...session, mode, eligible: false })).toEqual({
+                saved: EMPTY_SAVED,
+                newBest: false,
+            });
+        }
     });
 
     it("keeps the levels opened under the former rule (any score) for data saved before clears", () => {

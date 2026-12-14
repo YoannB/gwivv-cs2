@@ -5,12 +5,12 @@ import type { Difficulty } from "../core/config";
 import type { GameState } from "../core/engine";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import { qualifies, type Boards } from "../core/leaderboard";
-import { EMPTY_SAVED, IDENTITY_MAX, bestScore, isUnlocked, type SavedData } from "../core/saved";
+import { EMPTY_SAVED, IDENTITY_MAX, bestScore, isRanked, isUnlocked, type Mode, type SavedData } from "../core/saved";
 import { decodeRun, payloadFromRun } from "../core/share";
 import { toPayload, type SubmissionPayload } from "../core/submission";
 import type { Summary } from "../core/summary";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings";
-import { Board, DifficultyPicker, ShareButton, TargetIcon } from "./parts";
+import { Board, DifficultyPicker, ModePicker, ShareButton, TargetIcon } from "./parts";
 import { SettingsPanel } from "./SettingsPanel";
 import type { SageRangeLabels, SageRangeLeaderboard } from "./types";
 
@@ -21,6 +21,8 @@ export function StartScreen({
     locale,
     difficulty,
     onDifficulty,
+    mode,
+    onMode,
     onStart,
     saved,
     boards,
@@ -35,6 +37,8 @@ export function StartScreen({
     locale: string;
     difficulty: Difficulty;
     onDifficulty: (d: Difficulty) => void;
+    mode: Mode;
+    onMode: (m: Mode) => void;
     onStart: () => void;
     saved: SavedData | null;
     boards: BoardsState;
@@ -56,6 +60,9 @@ export function StartScreen({
                 <h1 className="sr-title">{labels.title}</h1>
                 <p className="sr-motto">{labels.motto}</p>
                 <p className="sr-lead">{labels.intro}</p>
+
+                <h2 className="sr-heading">{labels.modeTitle}</h2>
+                <ModePicker value={mode} onChange={onMode} labels={labels} />
 
                 <h2 className="sr-heading">{labels.difficultyTitle}</h2>
                 <DifficultyPicker
@@ -169,7 +176,7 @@ export function StartScreen({
                         <dt>
                             <kbd>{labels.controlPauseKey}</kbd>
                         </dt>
-                        <dd>{labels.controlPause}</dd>
+                        <dd>{isRanked(mode) ? labels.controlAbandon : labels.controlPause}</dd>
                     </dl>
                 </section>
             </aside>
@@ -204,6 +211,8 @@ export type ResultsMode =
           kind: "own";
           game: GameState;
           newBest: boolean;
+          /** A training session: never a best, never sent. */
+          training: boolean;
           canSubmit: boolean;
           /** The server would refuse this session (inhuman reactions): it is neither a best nor sendable. */
           refused: boolean;
@@ -239,7 +248,8 @@ export function ResultsScreen({
     const armed = useArmed();
     const ms = (v: number | null) => (v === null ? "-" : fill(labels.ms, { value: formatNumber(v, locale) }));
     const own = mode.kind === "own";
-    const best = Math.max(saved ? bestScore(saved, summary.difficulty) : 0, own ? summary.score : 0);
+    // The best shown is the competitive one: a training score never counts as a best.
+    const best = Math.max(saved ? bestScore(saved, summary.difficulty) : 0, own && !mode.training ? summary.score : 0);
     // Someone else's session is shared in neutral words, never as "my score".
     const shareText = fill(own ? labels.shareText : labels.shareSessionText, {
         score: formatNumber(summary.score, locale),
@@ -279,6 +289,7 @@ export function ResultsScreen({
                         {best > 0 ? formatNumber(best, locale) : labels.bestNone}
                     </p>
                     {own && mode.newBest ? <p className="sr-badge">{labels.newBest}</p> : null}
+                    {own && mode.training ? <p className="sr-muted">{labels.trainingUnranked}</p> : null}
                     {own && mode.refused ? <p className="sr-error">{labels.sessionRefused}</p> : null}
                 </div>
             </div>

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { Difficulty } from "../core/config";
 import type { Boards } from "../core/leaderboard";
+import type { Mode } from "../core/saved";
 import type { CrosshairStyle } from "../core/settings";
 import type { SubmissionPayload } from "../core/submission";
 
@@ -16,6 +17,9 @@ export interface SageRangeLabels {
     ruleDecoy: string;
     ruleWait: string;
     ruleHead: string;
+    modeTitle: string;
+    mode: Record<Mode, string>;
+    modeHint: Record<Mode, string>;
     difficultyTitle: string;
     difficulty: Record<Difficulty, string>;
     difficultyHint: Record<Difficulty, string>;
@@ -39,6 +43,8 @@ export interface SageRangeLabels {
     controlAim: string;
     controlShoot: string;
     controlPause: string;
+    /** Esc in a competitive session: it abandons the run (no pause). */
+    controlAbandon: string;
     /** Key caps shown next to the controls, e.g. "Left click" and "Esc". */
     controlShootKey: string;
     controlPauseKey: string;
@@ -53,7 +59,12 @@ export interface SageRangeLabels {
     hudAccuracy: string;
     hudStreak: string;
     hudPenalty: string;
+    /** HUD reminder during a competitive session: Esc or leaving the window abandons. */
+    hudCompetitive: string;
     pausedTitle: string;
+    /** A competitive session stopped by Esc or a focus loss: nothing is recorded. */
+    abandonedTitle: string;
+    abandonedText: string;
     resume: string;
     /** Shown on the canvas when a click must capture the mouse again. */
     captureHint: string;
@@ -61,6 +72,8 @@ export interface SageRangeLabels {
     canvasLabel: string;
     resultsTitle: string;
     newBest: string;
+    /** Results of a training session: never a best, never sent. */
+    trainingUnranked: string;
     grade: string;
     statReaction: string;
     statTimeToDamage: string;

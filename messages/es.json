@@ -105,6 +105,15 @@
             "ruleDecoy": "Blanco gris tachado: un señuelo. Dispararle cuesta caro; dejarlo pasar suma.",
             "ruleWait": "Anillo lleno significa listo, no abierto: el blanco se abre un instante después, en un momento imprevisible. Disparar antes penaliza, y algunos señuelos solo se revelan al abrirse.",
             "ruleHead": "La rapidez y los disparos a la cabeza multiplican tus puntos; una racha de buenas decisiones los multiplica aún más.",
+            "modeTitle": "Modo",
+            "mode": {
+                "competitive": "Competitivo",
+                "training": "Entrenamiento"
+            },
+            "modeHint": {
+                "competitive": "Sin pausa: Esc o salir de la ventana abandona la sesión. Solo este modo cuenta para los récords y la clasificación.",
+                "training": "Pausa y ajustes durante la sesión. Nunca clasificado, pero una buena nota desbloquea igualmente el siguiente nivel."
+            },
             "difficultyTitle": "Dificultad",
             "difficulty": {
                 "recruit": "Recluta",
@@ -121,6 +130,7 @@
             "controlAim": "Apunta con el ratón",
             "controlShoot": "Disparar",
             "controlPause": "Pausa, reanudar o salir",
+            "controlAbandon": "Abandonar la sesión (sin pausa en competitivo)",
             "controlShootKey": "Clic izquierdo",
             "controlPauseKey": "Esc",
             "bestTitle": "Récord personal",
@@ -134,13 +144,17 @@
             "hudAccuracy": "Precisión",
             "hudStreak": "Racha",
             "hudPenalty": "Penalización",
+            "hudCompetitive": "Competitivo | Esc = abandonar",
             "pausedTitle": "Pausa",
             "resume": "Reanudar",
             "captureHint": "Haz clic para recuperar el ratón",
             "quit": "Abandonar la sesión",
+            "abandonedTitle": "Sesión abandonada",
+            "abandonedText": "Sin pausa en competitivo: Esc o salir de la ventana detuvo la sesión. No se ha guardado nada. Para hacer pausas, elige el modo Entrenamiento.",
             "canvasLabel": "Galería de tiro con blancos que se levantan",
             "resultsTitle": "Sesión terminada",
             "newBest": "Nuevo récord personal",
+            "trainingUnranked": "Entrenamiento: esta sesión no cuenta como récord ni para la clasificación.",
             "grade": "Nota",
             "statReaction": "Tiempo de reacción",
             "statTimeToDamage": "Time to damage",

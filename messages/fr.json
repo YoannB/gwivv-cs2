@@ -105,6 +105,15 @@
             "ruleDecoy": "Cible grise barrée : un leurre. Tirer dessus coûte cher ; la laisser passer rapporte.",
             "ruleWait": "Un anneau plein signifie prête, pas ouverte : la cible s'ouvre un instant plus tard, à un moment imprévisible. Tirer avant est pénalisé, et certains leurres ne se révèlent qu'à l'ouverture.",
             "ruleHead": "La vitesse et les tirs à la tête multiplient vos points ; une série de bonnes décisions les multiplie encore.",
+            "modeTitle": "Mode",
+            "mode": {
+                "competitive": "Compétitif",
+                "training": "Entraînement"
+            },
+            "modeHint": {
+                "competitive": "Sans pause : Échap ou quitter la fenêtre abandonne la session. Seul ce mode compte pour les records et le classement.",
+                "training": "Pause et réglages pendant la session. Jamais classé, mais une bonne note débloque quand même le niveau suivant."
+            },
             "difficultyTitle": "Difficulté",
             "difficulty": {
                 "recruit": "Recrue",
@@ -121,6 +130,7 @@
             "controlAim": "Viser à la souris",
             "controlShoot": "Tirer",
             "controlPause": "Pause, reprise ou abandon",
+            "controlAbandon": "Abandonner la session (pas de pause en compétitif)",
             "controlShootKey": "Clic gauche",
             "controlPauseKey": "Échap",
             "bestTitle": "Record personnel",
@@ -134,13 +144,17 @@
             "hudAccuracy": "Précision",
             "hudStreak": "Série",
             "hudPenalty": "Pénalité",
+            "hudCompetitive": "Compétitif | Échap = abandon",
             "pausedTitle": "Pause",
             "resume": "Reprendre",
             "captureHint": "Cliquez pour reprendre la souris",
             "quit": "Abandonner la session",
+            "abandonedTitle": "Session abandonnée",
+            "abandonedText": "Pas de pause en compétitif : Échap ou la sortie de la fenêtre a arrêté la session. Rien n'est enregistré. Pour faire des pauses, choisir le mode Entraînement.",
             "canvasLabel": "Stand de tir avec des cibles qui se lèvent",
             "resultsTitle": "Session terminée",
             "newBest": "Nouveau record personnel",
+            "trainingUnranked": "Entraînement : cette session ne compte ni comme record ni pour le classement.",
             "grade": "Note",
             "statReaction": "Temps de réaction",
             "statTimeToDamage": "Time to damage",

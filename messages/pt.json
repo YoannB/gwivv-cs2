@@ -105,6 +105,15 @@
             "ruleDecoy": "Alvo cinza riscado: um chamariz. Atirar nele custa caro; deixá-lo passar pontua.",
             "ruleWait": "Anel cheio significa pronto, não aberto: o alvo abre um instante depois, num momento imprevisível. Atirar antes é penalizado, e alguns chamarizes só se revelam ao abrir.",
             "ruleHead": "Rapidez e tiros na cabeça multiplicam seus pontos; uma sequência de decisões certas os multiplica de novo.",
+            "modeTitle": "Modo",
+            "mode": {
+                "competitive": "Competitivo",
+                "training": "Treino"
+            },
+            "modeHint": {
+                "competitive": "Sem pausa: Esc ou sair da janela abandona a sessão. Só este modo conta para os recordes e o ranking.",
+                "training": "Pausa e ajustes durante a sessão. Nunca ranqueado, mas uma boa nota desbloqueia mesmo assim o próximo nível."
+            },
             "difficultyTitle": "Dificuldade",
             "difficulty": {
                 "recruit": "Recruta",
@@ -121,6 +130,7 @@
             "controlAim": "Mire com o mouse",
             "controlShoot": "Atirar",
             "controlPause": "Pausar, retomar ou sair",
+            "controlAbandon": "Abandonar a sessão (sem pausa no competitivo)",
             "controlShootKey": "Clique esquerdo",
             "controlPauseKey": "Esc",
             "bestTitle": "Recorde pessoal",
@@ -134,13 +144,17 @@
             "hudAccuracy": "Precisão",
             "hudStreak": "Sequência",
             "hudPenalty": "Penalidade",
+            "hudCompetitive": "Competitivo | Esc = abandonar",
             "pausedTitle": "Pausa",
             "resume": "Retomar",
             "captureHint": "Clique para retomar o mouse",
             "quit": "Abandonar a sessão",
+            "abandonedTitle": "Sessão abandonada",
+            "abandonedText": "Sem pausa no competitivo: Esc ou sair da janela parou a sessão. Nada foi salvo. Para fazer pausas, escolha o modo Treino.",
             "canvasLabel": "Estande de tiro com alvos que se levantam",
             "resultsTitle": "Sessão concluída",
             "newBest": "Novo recorde pessoal",
+            "trainingUnranked": "Treino: esta sessão não conta como recorde nem para o ranking.",
             "grade": "Nota",
             "statReaction": "Tempo de reação",
             "statTimeToDamage": "Time to damage",

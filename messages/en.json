@@ -105,6 +105,15 @@
             "ruleDecoy": "Grey target with the crossed mark: a decoy. Shooting it costs dearly; letting it go scores.",
             "ruleWait": "A full ring means ready, not open: the target opens a moment later, at an unpredictable instant. A shot before that is a penalty, and some decoys only reveal themselves when they open.",
             "ruleHead": "Speed and head hits multiply your points; a streak of right decisions multiplies them again.",
+            "modeTitle": "Mode",
+            "mode": {
+                "competitive": "Competitive",
+                "training": "Training"
+            },
+            "modeHint": {
+                "competitive": "No pause: Esc or leaving the window abandons the session. Only this mode counts for bests and the leaderboard.",
+                "training": "Pause and settings during the session. Never ranked, but a good grade still unlocks the next level."
+            },
             "difficultyTitle": "Difficulty",
             "difficulty": {
                 "recruit": "Recruit",
@@ -121,6 +130,7 @@
             "controlAim": "Aim with the mouse",
             "controlShoot": "Shoot",
             "controlPause": "Pause, resume or quit",
+            "controlAbandon": "Abandon the session (no pause in competitive)",
             "controlShootKey": "Left click",
             "controlPauseKey": "Esc",
             "bestTitle": "Personal best",
@@ -134,13 +144,17 @@
             "hudAccuracy": "Accuracy",
             "hudStreak": "Streak",
             "hudPenalty": "Penalty",
+            "hudCompetitive": "Competitive | Esc = abandon",
             "pausedTitle": "Paused",
             "resume": "Resume",
             "captureHint": "Click to take the mouse back",
             "quit": "Quit session",
+            "abandonedTitle": "Session abandoned",
+            "abandonedText": "No pause in competitive: Esc or leaving the window stopped the session. Nothing was recorded. To take breaks, pick the Training mode.",
             "canvasLabel": "Shooting range with rising targets",
             "resultsTitle": "Session complete",
             "newBest": "New personal best",
+            "trainingUnranked": "Training: this session counts neither as a best nor for the leaderboard.",
             "grade": "Grade",
             "statReaction": "Reaction time",
             "statTimeToDamage": "Time to damage",

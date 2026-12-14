@@ -5,6 +5,7 @@
 // submission is one click. A best belongs to one board (rules version + season, BOARD_ID): once the
 // rules change or the boards are reset, it is forgotten with them. A cleared level is not: the grade
 // that clears it does not depend on the score values, so the progress survives a new board.
+// The mode last chosen is kept too: only a competitive session (no pause) becomes a sendable best.
 import { BOARD_ID, DIFFICULTIES, type Difficulty } from "./config";
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from "./settings";
 import { gradeAtLeast, type Grade } from "./summary";
@@ -17,6 +18,15 @@ export const IDENTITY_MAX = 300;
 /** Longest share code kept (a full minute of shots is a few kilobytes). */
 const CODE_MAX = 8_000;
 const CODE = /^[A-Za-z0-9_-]+$/;
+
+/** Competitive: no pause, ranked. Training: pause and settings mid-session, never ranked. */
+export const MODES = ["competitive", "training"] as const;
+export type Mode = (typeof MODES)[number];
+
+/** Only a competitive session may become a best, be sent to the leaderboard or be ranked. */
+export function isRanked(mode: Mode): boolean {
+    return mode === "competitive";
+}
 
 export interface BestRun {
     readonly score: number;
@@ -34,6 +44,8 @@ export interface SavedData {
     readonly cleared: readonly Difficulty[];
     /** Last level selected on the start screen. */
     readonly selected: Difficulty;
+    /** Last mode selected on the start screen. */
+    readonly mode: Mode;
     readonly identity: string;
     readonly settings: Settings;
 }
@@ -42,6 +54,7 @@ export const EMPTY_SAVED: SavedData = {
     best: {},
     cleared: [],
     selected: DIFFICULTIES[0],
+    mode: MODES[0],
     identity: "",
     settings: DEFAULT_SETTINGS,
 };
@@ -89,7 +102,8 @@ export function parseSaved(raw: unknown): SavedData {
     }
     const identity = typeof r.identity === "string" && r.identity.length <= IDENTITY_MAX ? r.identity.trim() : "";
     const selected = DIFFICULTIES.find((d) => d === r.selected) ?? DIFFICULTIES[0];
-    return { best, cleared: parseCleared(r), selected, identity, settings: parseSettings(r.settings) };
+    const mode = MODES.find((m) => m === r.mode) ?? MODES[0];
+    return { best, cleared: parseCleared(r), selected, mode, identity, settings: parseSettings(r.settings) };
 }
 
 /** Personal best score of a level, 0 without one. */
@@ -136,4 +150,37 @@ export function selectedLevel(saved: SavedData): Difficulty {
 /** Remembers the level chosen. */
 export function selectLevel(saved: SavedData, difficulty: Difficulty): SavedData {
     return saved.selected === difficulty ? saved : { ...saved, selected: difficulty };
+}
+
+/** Remembers the mode chosen. */
+export function selectMode(saved: SavedData, mode: Mode): SavedData {
+    return saved.mode === mode ? saved : { ...saved, mode };
+}
+
+/** A finished session, as the end of a run records it. */
+export interface FinishedSession {
+    readonly difficulty: Difficulty;
+    readonly score: number;
+    readonly grade: Grade;
+    /** Share code of the session. */
+    readonly code: string;
+    readonly mode: Mode;
+    /**
+     * The session could be sent at all: not a shortened test session (its code would not replay
+     * faithfully) and not one the server would refuse (`isHuman`).
+     */
+    readonly eligible: boolean;
+}
+
+/**
+ * Records a finished session. An eligible session clears its level at UNLOCK_GRADE or better in
+ * either mode (unlocking is progression, not ranking); only a competitive one can become the
+ * level's best, the run that may be sent to the leaderboard.
+ */
+export function recordSession(saved: SavedData, session: FinishedSession): { saved: SavedData; newBest: boolean } {
+    if (!session.eligible) return { saved, newBest: false };
+    const recorded = isRanked(session.mode)
+        ? recordScore(saved, session.difficulty, session.score, session.code)
+        : { saved, newBest: false };
+    return { saved: recordClear(recorded.saved, session.difficulty, session.grade), newBest: recorded.newBest };
 }

@@ -23,7 +23,7 @@ a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's 
 | `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per player, keyed by profile URL)                                                                                              |
 | `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
 | `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`)                                                                                         |
-| `core/saved.ts`, `format.ts` | Browser-saved data (bests, cleared levels, selected level, last tag); tiny formatting helpers                                                                                       |
+| `core/saved.ts`, `format.ts` | Browser-saved data (bests, cleared levels, selected level and mode, last tag), modes, `recordSession`; tiny formatting helpers                                                      |
 | `render/`                    | Canvas drawing, effects and sounds (render-only, real time, never part of a replay)                                                                                                 |
 | `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
 | `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
@@ -126,7 +126,8 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
 - Touch-only devices (`(hover: none) and (pointer: coarse)`) get an explanatory screen; the switch
   is CSS-only (no hydration mismatch).
 - Tests: `tests/e2e/range.spec.ts` uses the test hook `window.__SAGE_RANGE_TEST__` (seed, short
-  session, no countdown); hooked runs never offer the leaderboard.
+  session, no countdown); hooked runs never offer the leaderboard. It plays the pause flow in
+  training and checks that Esc abandons a competitive run.
 
 ## Movement, sensitivity, crosshair
 
@@ -155,7 +156,7 @@ setting is needed: with raw input `movementX` is the mouse's own counts, as in C
 browser refused the option, or returns no promise: Safari, older Firefox) the counts went through the system's
 pointer speed and acceleration, and a note says the sensitivity is approximate for 6 s after each capture
 (`rawInputNote`); a browser that silently ignores the option is taken as raw. Esc releases the capture and
-pauses, Resume captures it again. Without capture (refused, or `pointerLock: false` in the test hook) the
+pauses (training; competitive abandons), Resume captures it again. Without capture (refused, or `pointerLock: false` in the test hook) the
 plain cursor position is used and no sensitivity applies.
 
 ## Rendering, feedback and sound
@@ -186,21 +187,54 @@ established; these limits were added after it): the canvas bitmap never exceeds 
   heard; only one sound waits that way, and it is dropped if the context never runs. At most `MAX_VOICES` (4)
   sounds play at once (extra ones are dropped), and every node has a scheduled stop. The context is closed when the session ends.
 
+## Competitive and training modes
+
+The start screen picks a mode above the level (`ModePicker` in `ui/parts.tsx`; `MODES`, `isRanked`,
+`selectMode` in `core/saved.ts`). Competitive is the default for a first visit, then the last mode
+chosen comes back (`mode`, saved like the level; an unknown value reads as competitive). A session
+keeps the mode it started in.
+
+- **Competitive**: no pause. Esc, losing the mouse capture, leaving the window (`blur`) or hiding
+  the tab ABANDONS the run, countdown included: the stage closes on an "abandoned" screen (phase
+  `abandoned`: restart the same level, or back to the range), nothing is stored and nothing is
+  unlocked. Chosen over "the run goes on unranked": no paused-but-competitive state exists, so a
+  paused (frozen) run can never be aimed at and then ranked, and a run is only a minute long. A run
+  that already ended (`game.over`, during the last effects) is kept. Settings are locked during the
+  run (there is no menu to change them); they stay on the start screen. The HUD shows a reminder
+  (`hudCompetitive`) and the controls panel says Esc abandons.
+- **Training**: Esc and a focus loss pause as before, with the settings in the pause menu. Its
+  sessions are never stored as a best, never offered to the board and never submitted (results show
+  `trainingUnranked`; the "best" shown there stays the competitive one). Its share link replays like
+  any other (the code holds no mode).
+
+`recordSession` (`core/saved.ts`) records a finished session: an eligible one (not a test-hook
+session, `isHuman`) clears its level at `UNLOCK_GRADE` in EITHER mode, since unlocking is progression,
+not ranking; only a competitive one can become the level's best. The mode is client-side honesty like
+the seed (see Known limits): the server cannot tell a training code from a competitive one.
+
+`BOARD_SEASON` 3 started with the modes: boards and saved bests from before (when a paused run could
+be stored) are forgotten; the rules and share links are unchanged (`RULES_VERSION` stays).
+
+### Known limits (kept)
+
+The client chooses the seed (an offline perfect run is possible) and any Steam profile link can be
+pasted: the board is a moderated demo.
+
 ## Personal best, sent whenever the player wants
 
 The browser keeps, per level, the best session's score AND its share code (`core/saved.ts`). The
 start screen shows it with "see this run" (replays it) and "send my best" until it is on the board:
 the player can try as often as wanted and send the best one later; the server replays the code like
 any live submission (`payloadFromRun`). A better session replaces the stored best (not sent yet).
-Test-hook sessions are never stored.
+Test-hook and training sessions are never stored as a best.
 
 ## Level unlock and the selected level
 
 Levels open in order (`isUnlocked`): Recruit always, the next one once the level below is CLEARED,
 i.e. finished with grade `UNLOCK_GRADE` (C) or better (`recordClear`; grades in `core/summary.ts`,
 `gradeAtLeast`). The gate is a grade, not a score: the grade reads decisions, accuracy, head precision
-and time to damage, never the point values, so a scoring change does not move it. Only a session that
-could be stored as a best clears (not a test-hook session, not one the server would refuse, `isHuman`).
+and time to damage, never the point values, so a scoring change does not move it. Only an eligible session clears (not a test-hook session, not one the server would refuse, `isHuman`),
+in either mode: a training session clears too (`recordSession`).
 The cleared levels are saved apart from the bests (`cleared`) and are NOT stamped with `BOARD_ID`: a new
 board or new rules forget the bests, not the progress. Data saved before `cleared` existed (no list)
 keeps what the former rule opened: every stored best above 0, from any board, counts as cleared

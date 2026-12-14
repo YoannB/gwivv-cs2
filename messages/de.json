@@ -105,6 +105,15 @@
             "ruleDecoy": "Graues, durchgestrichenes Ziel: ein Köder. Ein Treffer kostet viel; es stehen zu lassen bringt Punkte.",
             "ruleWait": "Ein voller Ring heißt bereit, nicht offen: Das Ziel öffnet sich einen Moment später, zu einem unvorhersehbaren Zeitpunkt. Ein Schuss davor wird bestraft, und manche Köder zeigen sich erst beim Öffnen.",
             "ruleHead": "Tempo und Kopftreffer vervielfachen deine Punkte; eine Serie richtiger Entscheidungen noch einmal.",
+            "modeTitle": "Modus",
+            "mode": {
+                "competitive": "Wettkampf",
+                "training": "Training"
+            },
+            "modeHint": {
+                "competitive": "Keine Pause: Esc oder das Verlassen des Fensters bricht die Sitzung ab. Nur dieser Modus zählt für Bestwerte und die Bestenliste.",
+                "training": "Pause und Einstellungen während der Sitzung. Nie gewertet, aber eine gute Note schaltet trotzdem das nächste Level frei."
+            },
             "difficultyTitle": "Schwierigkeit",
             "difficulty": {
                 "recruit": "Rekrut",
@@ -121,6 +130,7 @@
             "controlAim": "Mit der Maus zielen",
             "controlShoot": "Schießen",
             "controlPause": "Pause, fortsetzen oder beenden",
+            "controlAbandon": "Sitzung abbrechen (keine Pause im Wettkampf)",
             "controlShootKey": "Linksklick",
             "controlPauseKey": "Esc",
             "bestTitle": "Persönlicher Rekord",
@@ -134,13 +144,17 @@
             "hudAccuracy": "Präzision",
             "hudStreak": "Serie",
             "hudPenalty": "Strafe",
+            "hudCompetitive": "Wettkampf | Esc = Abbruch",
             "pausedTitle": "Pause",
             "resume": "Fortsetzen",
             "captureHint": "Klicken, um die Maus wieder zu übernehmen",
             "quit": "Sitzung beenden",
+            "abandonedTitle": "Sitzung abgebrochen",
+            "abandonedText": "Keine Pause im Wettkampf: Esc oder das Verlassen des Fensters hat die Sitzung beendet. Nichts wurde gespeichert. Für Pausen den Trainingsmodus wählen.",
             "canvasLabel": "Schießstand mit auftauchenden Zielen",
             "resultsTitle": "Sitzung beendet",
             "newBest": "Neuer persönlicher Rekord",
+            "trainingUnranked": "Training: Diese Sitzung zählt weder als Bestwert noch für die Bestenliste.",
             "grade": "Note",
             "statReaction": "Reaktionszeit",
             "statTimeToDamage": "Time to Damage",
