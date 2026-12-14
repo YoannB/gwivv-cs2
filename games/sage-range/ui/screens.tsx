@@ -1,7 +1,7 @@
 "use client";
 // The start screen, the results screen and the small-touch-screen notice.
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { DIFFICULTIES, type Difficulty } from "../core/config";
+import type { Difficulty } from "../core/config";
 import type { GameState } from "../core/engine";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import { qualifies, type Boards } from "../core/leaderboard";
@@ -12,12 +12,13 @@ import {
     bestScore,
     isRanked,
     isUnlocked,
+    levelGuide,
     type Mode,
     type SavedData,
 } from "../core/saved";
 import { decodeRun, payloadFromRun } from "../core/share";
 import { toPayload, type SubmissionPayload } from "../core/submission";
-import { gradeAtLeast, type Summary } from "../core/summary";
+import type { Summary } from "../core/summary";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings";
 import { Board, DifficultyPicker, ModePicker, ShareButton, TargetIcon } from "./parts";
 import { SettingsPanel } from "./SettingsPanel";
@@ -268,7 +269,7 @@ export function ResultsScreen({
     });
     const board = boards ? boards[summary.difficulty] : null;
     const eligible = Boolean(own && mode.canSubmit && leaderboard && board && qualifies(board, summary.score));
-    const guide = levelGuide(saved ?? EMPTY_SAVED, summary, own && mode.canSubmit);
+    const guide = levelGuide(saved ?? EMPTY_SAVED, summary.difficulty, summary.grade, own && mode.canSubmit);
 
     return (
         <div className="sr-screen sr-results">
@@ -408,30 +409,6 @@ export function ResultsScreen({
             </div>
         </div>
     );
-}
-
-/**
- * What the results suggest next, so a player who progresses is not sent back to a menu. `cleared`:
- * this session (competitive, eligible) reached UNLOCK_GRADE. `next`: the level above, once open.
- * `lower`: the level below, offered after a session under UNLOCK_GRADE on a level above the first.
- * `hint`: "locked" (the level above is still closed: how to open it), "top" (last level cleared:
- * beat the best) or "stepDown" (last level not cleared: the level below to progress).
- */
-function levelGuide(
-    saved: SavedData,
-    summary: Summary,
-    counted: boolean,
-): { cleared: boolean; next: Difficulty | null; lower: Difficulty | null; hint: "locked" | "top" | "stepDown" | null } {
-    const index = DIFFICULTIES.indexOf(summary.difficulty);
-    const above: Difficulty | undefined = DIFFICULTIES[index + 1];
-    const passed = gradeAtLeast(summary.grade, UNLOCK_GRADE);
-    const cleared = counted && passed;
-    const next = above && isUnlocked(saved, above) ? above : null;
-    const lower = !passed && index > 0 ? DIFFICULTIES[index - 1] : null;
-    let hint: "locked" | "top" | "stepDown" | null = null;
-    if (above) hint = next ? null : "locked";
-    else hint = passed ? "top" : lower ? "stepDown" : null;
-    return { cleared, next, lower, hint };
 }
 
 /** A `#r=` link that does not hold a legal session (truncated, or made under older rules). */

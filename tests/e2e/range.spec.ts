@@ -82,6 +82,9 @@ test.describe("Sage Range", () => {
         await expect(game).toHaveAttribute("data-phase", "results", { timeout: 15_000 });
         await expect(page.getByTestId("sr-final-score")).toHaveText(/\d/);
         await expect(page.locator(".sr-submit")).toHaveCount(0);
+        // A training session never opens the next level: no "next level" button, a line says how.
+        await expect(page.getByTestId("sr-next-level")).toHaveCount(0);
+        await expect(page.getByTestId("sr-level-hint")).toBeVisible();
         const back = page.locator(".sr-actions a");
         await expect(back).toHaveAttribute("href", lp(DEFAULT_LOCALE, "/"));
 

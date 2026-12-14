@@ -185,3 +185,34 @@ export function recordSession(saved: SavedData, session: FinishedSession): { sav
     const recorded = recordScore(saved, session.difficulty, session.score, session.code);
     return { saved: recordClear(recorded.saved, session.difficulty, session.grade), newBest: recorded.newBest };
 }
+
+/** What the results suggest next (`levelGuide`). */
+export interface LevelGuide {
+    /** This session counted (competitive, eligible) and reached UNLOCK_GRADE. */
+    readonly cleared: boolean;
+    /** The level above, once open. */
+    readonly next: Difficulty | null;
+    /** The level below, offered after a session under UNLOCK_GRADE on a level above the first. */
+    readonly lower: Difficulty | null;
+    /**
+     * "locked": the level above is still closed (say how to open it). "top": the last level at
+     * UNLOCK_GRADE or better (beat the best). "stepDown": the last level under it (the level below
+     * helps to progress). null: nothing to add.
+     */
+    readonly hint: "locked" | "top" | "stepDown" | null;
+}
+
+/**
+ * Guidance after a session, so a player who progresses is not sent back to a plain menu. `saved` is
+ * read after the session was recorded; `counted`: the session was competitive and eligible.
+ */
+export function levelGuide(saved: SavedData, difficulty: Difficulty, grade: Grade, counted: boolean): LevelGuide {
+    const index = DIFFICULTIES.indexOf(difficulty);
+    const above: Difficulty | undefined = DIFFICULTIES[index + 1];
+    const passed = gradeAtLeast(grade, UNLOCK_GRADE);
+    const next = above && isUnlocked(saved, above) ? above : null;
+    const lower = !passed && index > 0 ? DIFFICULTIES[index - 1] : null;
+    // The last level is above the first, so a run under the grade there always has a level below.
+    const hint = above ? (next ? null : "locked") : passed ? "top" : "stepDown";
+    return { cleared: counted && passed, next, lower, hint };
+}

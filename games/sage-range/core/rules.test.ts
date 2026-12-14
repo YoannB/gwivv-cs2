@@ -12,6 +12,7 @@ import {
     bestScore,
     isRanked,
     isUnlocked,
+    levelGuide,
     markSubmitted,
     parseSaved,
     recordClear,
@@ -273,6 +274,35 @@ describe("saved data", () => {
         expect(isUnlocked(recruit, "regular")).toBe(true);
         expect(isUnlocked(recruit, "elite")).toBe(false);
         expect(isUnlocked(empty({ cleared: ["regular"] }), "elite")).toBe(true);
+    });
+
+    it("guides the next step after a session", () => {
+        const none = { cleared: false, next: null, lower: null };
+        // Recruit at C in competitive (recorded, so Regular is open): go to Regular.
+        const recruit = empty({ cleared: ["recruit"] });
+        expect(levelGuide(recruit, "recruit", "C", true)).toEqual({
+            ...none,
+            cleared: true,
+            next: "regular",
+            hint: null,
+        });
+        // The same grade in training (not counted, Regular still closed): how to open it.
+        expect(levelGuide(EMPTY_SAVED, "recruit", "A", false)).toEqual({ ...none, hint: "locked" });
+        // Recruit under the grade: nothing below, the hint says how to open Regular.
+        expect(levelGuide(EMPTY_SAVED, "recruit", "D", true)).toEqual({ ...none, hint: "locked" });
+        // Regular under the grade, Elite opened earlier: back to Recruit offered, Elite still reachable.
+        const both = empty({ cleared: ["recruit", "regular"] });
+        expect(levelGuide(both, "regular", "D", true)).toEqual({
+            ...none,
+            next: "elite",
+            lower: "recruit",
+            hint: null,
+        });
+        expect(levelGuide(recruit, "regular", "D", true)).toEqual({ ...none, lower: "recruit", hint: "locked" });
+        // Elite: beat the best at C or better, otherwise the level below.
+        expect(levelGuide(both, "elite", "B", true)).toEqual({ ...none, cleared: true, hint: "top" });
+        expect(levelGuide(both, "elite", "B", false)).toEqual({ ...none, hint: "top" });
+        expect(levelGuide(both, "elite", "D", true)).toEqual({ ...none, lower: "regular", hint: "stepDown" });
     });
 
     it("remembers the selected level, back to the first one when it is locked", () => {
