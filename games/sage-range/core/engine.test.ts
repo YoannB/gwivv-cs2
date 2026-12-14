@@ -1,12 +1,20 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { DIFFICULTY_CONFIGS, EMERGE_TICKS, FIRE_COOLDOWN_TICKS, POINTS, RETREAT_TICKS } from "./config";
+import {
+    DIFFICULTY_CONFIGS,
+    EMERGE_TICKS,
+    FIRE_COOLDOWN_TICKS,
+    POINTS,
+    RETREAT_TICKS,
+    SPEED_FLOOR_TICKS,
+} from "./config";
 import {
     brakeDistance,
     createGame,
     hitZone,
     looksValid,
     multiplier,
+    speedBonus,
     stepGame,
     type GameState,
     type Target,
@@ -94,6 +102,31 @@ describe("multiplier", () => {
         expect(multiplier(0)).toBe(100);
         expect(multiplier(3)).toBe(130);
         expect(multiplier(50)).toBe(100 + POINTS.streakCap * POINTS.streakStep);
+    });
+});
+
+describe("speedBonus", () => {
+    it("pays the full bonus at the floor and no more under it (no reward for inhuman reactions)", () => {
+        expect(speedBonus(SPEED_FLOOR_TICKS, 72)).toBe(POINTS.speed);
+        expect(speedBonus(1, 72)).toBe(POINTS.speed);
+        expect(speedBonus(0, 72)).toBe(POINTS.speed);
+    });
+
+    it("falls on a quadratic curve to 0 at the end of the window, and stays at 0 past it", () => {
+        // Halfway through the room after the floor: a quarter of the bonus.
+        expect(speedBonus(SPEED_FLOOR_TICKS + 30, SPEED_FLOOR_TICKS + 60)).toBe(POINTS.speed / 4);
+        expect(speedBonus(71, 72)).toBe(Math.floor(POINTS.speed / (63 * 63)));
+        expect(speedBonus(72, 72)).toBe(0);
+        expect(speedBonus(80, 72)).toBe(0);
+    });
+
+    it("drops fastest while the kill is fast: a ~190 ms kill clearly beats a ~300 ms one", () => {
+        const fast = speedBonus(11, 72);
+        const good = speedBonus(18, 72);
+        const late = speedBonus(54, 72);
+        expect(fast - good).toBeGreaterThan(40);
+        expect(speedBonus(54, 72) - speedBonus(61, 72)).toBeLessThan(fast - good);
+        expect(late).toBeLessThan(good);
     });
 });
 
@@ -234,7 +267,8 @@ describe("stepGame", () => {
         const state = arena(t);
         state.streak = 2;
         state.tick = 15;
-        const speed = Math.floor((POINTS.speed * (60 - 15)) / 60);
+        // 15 ticks into a 60-tick window: 45 ticks left of the 51 after the floor.
+        const speed = Math.floor((POINTS.speed * 45 * 45) / (51 * 51));
         const points = Math.floor(((POINTS.kill + POINTS.headshot + speed) * multiplier(2)) / 100);
         expect(stepGame(state, [HEAD])).toEqual([{ type: "kill", ...HEAD, points, headshot: true }]);
         expect(state.streak).toBe(3);

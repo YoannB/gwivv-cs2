@@ -52,10 +52,36 @@ letting a decoy go = points; letting a hostile go = streak lost. What is drawn i
 are the body (the head bonus stays on the head the player sees), and armour is drawn INSIDE the silhouette (the
 helmet is a cap over the head disc, the vest a plate on the torso), so a helmet never makes a head look bigger
 than its zone and the head zone is the same size with or without one. Kill points = base + head bonus +
-speed bonus (falls to 0 at the end of the window), times the streak multiplier; the end bonus
-rewards accuracy and head precision. Mimic decoys (Regular, Elite) look hostile until they open:
+speed bonus, times the streak multiplier; the end bonus rewards accuracy and head precision. The
+speed bonus (`speedBonus` in `core/engine.ts`) is quadratic in the time from the opening to the kill:
+`POINTS.speed` up to `SPEED_FLOOR_TICKS` (150 ms; faster earns no more, so inhuman reactions are
+never rewarded and `isHuman` stays the floor), then `POINTS.speed × (left / room)²` down to 0 at the
+end of the window, so it drops fastest while the kill is fast (see Balance below). Mimic decoys (Regular, Elite) look hostile until they open:
 patience is the skill. Values live in `core/config.ts`; changing them changes scores, so bump
 `RULES_VERSION` (it also starts new boards and forgets the saved personal bests).
+
+### Balance
+
+`core/balance.test.ts` plays seeded bot players on the real engine (no `Math.random`): each
+profile has a reaction time, a follow-up delay, a head-aim share, an aim spread and an error rate
+(decoys shot, early shots); "good+speed" is "good" with a pro's reactions, to isolate what speed
+alone is worth. `npm run test` runs a few seeds and guards the balance (speed gap within bounds,
+skill levels in order, decisions and head aim still paying, a good player graded C on Recruit, every
+bot passing `isHuman`); `RANGE_BALANCE_RUNS=200 npx vitest run games/sage-range/core/balance.test.ts`
+prints the full table. Mean scores over 200 seeds, rules 7 (quadratic, 300 points), with rules 6
+(linear, 100 points) in brackets:
+
+| Level   | pro             | good            | good+speed      | average         | casual         | pro / good    | speed alone   |
+| ------- | --------------- | --------------- | --------------- | --------------- | -------------- | ------------- | ------------- |
+| Recruit | 27 868 (15 310) | 21 502 (12 794) | 25 204 (13 474) | 15 895 (10 479) | 11 247 (8 341) | ×1.30 (×1.20) | ×1.17 (×1.05) |
+| Regular | 33 289 (19 638) | 21 750 (15 658) | 28 052 (16 903) | 10 718 (9 495)  | 4 157 (4 087)  | ×1.53 (×1.25) | ×1.29 (×1.08) |
+| Elite   | 32 241 (20 871) | 20 193 (16 016) | 28 062 (17 866) | 11 024 (10 516) | 4 998 (5 161)  | ×1.60 (×1.30) | ×1.39 (×1.12) |
+
+Kill rates, reactions, grades and `isHuman` do not depend on the points: every profile grades C or
+better on Recruit and passes `isHuman`. The target is a clear, not crushing gap: a pro scores about a
+third more than a good player on Recruit and about half more on the armoured levels (a second hit
+makes slow kills slower), while decisions keep their weight (a decoy resets a streak that now
+multiplies bigger kills).
 
 ## Results in the URL
 
