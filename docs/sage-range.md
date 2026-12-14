@@ -23,7 +23,7 @@ a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's 
 | `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per player, keyed by profile URL)                                                                                              |
 | `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
 | `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`)                                                                                         |
-| `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                                                                                                                       |
+| `core/saved.ts`, `format.ts` | Browser-saved data (bests, cleared levels, selected level, last tag); tiny formatting helpers                                                                                       |
 | `render/`                    | Canvas drawing, effects and sounds (render-only, real time, never part of a replay)                                                                                                 |
 | `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
 | `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
@@ -166,12 +166,27 @@ The browser keeps, per level, the best session's score AND its share code (`core
 start screen shows it with "see this run" (replays it) and "send my best" until it is on the board:
 the player can try as often as wanted and send the best one later; the server replays the code like
 any live submission (`payloadFromRun`). A better session replaces the stored best (not sent yet).
-Levels unlock in order from those bests (`isUnlocked`). Test-hook sessions are never stored.
+Test-hook sessions are never stored.
+
+## Level unlock and the selected level
+
+Levels open in order (`isUnlocked`): Recruit always, the next one once the level below is CLEARED,
+i.e. finished with grade `UNLOCK_GRADE` (C) or better (`recordClear`; grades in `core/summary.ts`,
+`gradeAtLeast`). The gate is a grade, not a score: the grade reads decisions, accuracy, head precision
+and time to damage, never the point values, so a scoring change does not move it. Only a session that
+could be stored as a best clears (not a test-hook session, not one the server would refuse, `isHuman`).
+The cleared levels are saved apart from the bests (`cleared`) and are NOT stamped with `BOARD_ID`: a new
+board or new rules forget the bests, not the progress. Data saved before `cleared` existed (no list)
+keeps what the former rule opened: every stored best above 0, from any board, counts as cleared
+(`parseCleared`), then the list is written with the next save.
+
+The start screen selects the last level chosen (`selected`, saved on every choice and on every start;
+`selectLevel` / `selectedLevel`), or the first level when that one is locked.
 
 A best is stamped with the board it was played for, `BOARD_ID` = `v<RULES_VERSION>-s<BOARD_SEASON>`
 (`core/config.ts`). On read, a best from another board is dropped: once the rules change or the
 boards are reset, no stale record (with a link that no longer replays) stays on the start screen,
-and the levels lock again until replayed. A future periodic board (monthly next to all-time) would
+(the cleared levels stay open, see above). A future periodic board (monthly next to all-time) would
 stamp its period the same way.
 
 ## Resetting the leaderboard

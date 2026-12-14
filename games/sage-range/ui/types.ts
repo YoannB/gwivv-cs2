@@ -19,7 +19,7 @@ export interface SageRangeLabels {
     difficultyTitle: string;
     difficulty: Record<Difficulty, string>;
     difficultyHint: Record<Difficulty, string>;
-    /** `{level}`: the level below, which needs a score first. */
+    /** `{level}`: the level below, to clear first; `{grade}`: the lowest grade that clears it. */
     difficultyLocked: string;
     settingsTitle: string;
     sensitivity: string;

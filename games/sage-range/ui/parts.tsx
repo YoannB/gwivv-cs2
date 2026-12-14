@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent } from "react";
 import type { Difficulty } from "../core/config";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import type { BoardEntry } from "../core/leaderboard";
+import { UNLOCK_GRADE } from "../core/saved";
 import type { SageRangeLabels } from "./types";
 
 /** The range target as an icon: a valid one (orange) or a decoy (grey, no-shoot mark). */
@@ -117,12 +118,15 @@ export function DifficultyPicker({
     value: Difficulty;
     onChange: (d: Difficulty) => void;
     labels: SageRangeLabels;
-    /** A level opens once the level below has a score. */
+    /** A level opens once the level below is cleared (UNLOCK_GRADE or better). */
     isLocked: (d: Difficulty) => boolean;
 }) {
     const levels: Difficulty[] = ["recruit", "regular", "elite"];
     const lockedHint = (d: Difficulty) =>
-        fill(labels.difficultyLocked, { level: labels.difficulty[levels[levels.indexOf(d) - 1]] });
+        fill(labels.difficultyLocked, {
+            level: labels.difficulty[levels[levels.indexOf(d) - 1]],
+            grade: UNLOCK_GRADE,
+        });
     return (
         <div className="sr-difficulty">
             <div

@@ -188,7 +188,7 @@
             "profileInvalid": "Ce n'est pas un lien de profil Steam lisible (steamcommunity.com/id/... ou /profiles/...).",
             "nameBlocked": "Ce pseudo Steam n'est pas accepté au classement.",
             "steamUnavailable": "Steam n'a pas répondu pour confirmer votre profil. Votre meilleur score reste enregistré sur cet appareil : envoyez-le plus tard depuis l'accueil du jeu.",
-            "difficultyLocked": "Faites un score en {level} pour débloquer le niveau suivant.",
+            "difficultyLocked": "Terminez {level} avec la note {grade} ou mieux pour débloquer le niveau suivant.",
             "submitNotRanked": "Vérifié, mais hors du top 10 cette fois.",
             "bestSubmitted": "Envoyé au classement.",
             "bestNotSubmitted": "Pas encore envoyé au classement : envoyez-le quand vous voulez.",

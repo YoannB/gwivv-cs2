@@ -4,6 +4,13 @@ import { POINTS, TICK_MS, type Difficulty } from "./config";
 import type { GameState } from "./engine";
 
 export type Grade = "S" | "A" | "B" | "C" | "D";
+/** Grades, best first. */
+export const GRADES: readonly Grade[] = ["S", "A", "B", "C", "D"];
+
+/** True when `grade` is `min` or better. */
+export function gradeAtLeast(grade: Grade, min: Grade): boolean {
+    return GRADES.indexOf(grade) <= GRADES.indexOf(min);
+}
 
 export interface Summary {
     readonly difficulty: Difficulty;
