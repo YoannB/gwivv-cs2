@@ -2,7 +2,7 @@
 // reads is an integer (arena units, ticks), so a session replays bit for bit from its seed and its
 // shot log. Bumping RULES_VERSION retires every leaderboard entry made under the previous rules.
 
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 7;
 
 /**
  * Board season: bumping it starts empty leaderboards AND forgets every personal best kept in the
@@ -44,8 +44,11 @@ export const RAILS: readonly { readonly y: number; readonly scale: number }[] = 
 export const POINTS = {
     kill: 100,
     headshot: 50,
-    /** Speed bonus at an instant kill, falling linearly to 0 at the end of the open window. */
-    speed: 100,
+    /**
+     * Speed bonus at a kill within SPEED_FLOOR_TICKS of the opening, falling on a quadratic curve to 0
+     * at the end of the open window: steep while it is fast, flat once it is late (see speedBonus).
+     */
+    speed: 300,
     rejected: 25,
     early: -50,
     decoy: -150,
@@ -56,6 +59,12 @@ export const POINTS = {
     /** End-of-session bonus: accuracy and head precision, each worth up to this much. */
     precisionBonus: 500,
 } as const;
+
+/**
+ * Kill time under which the speed bonus stops growing (9 ticks = 150 ms): a faster kill earns no
+ * more, so the bonus never rewards inhuman reactions (the server's isHuman check stays the floor).
+ */
+export const SPEED_FLOOR_TICKS = 9;
 
 export type Difficulty = "recruit" | "regular" | "elite";
 export const DIFFICULTIES: readonly Difficulty[] = ["recruit", "regular", "elite"];

@@ -15,10 +15,20 @@ import {
     useSyncExternalStore,
     type ReactNode,
 } from "react";
-import type { Difficulty } from "../core/config";
+import { DIFFICULTIES, type Difficulty } from "../core/config";
 import { createGame, type GameState } from "../core/engine";
 import type { Boards } from "../core/leaderboard";
-import { EMPTY_SAVED, isUnlocked, markSubmitted, parseSaved, recordScore, type SavedData } from "../core/saved";
+import {
+    EMPTY_SAVED,
+    isUnlocked,
+    markSubmitted,
+    parseSaved,
+    recordClear,
+    recordScore,
+    selectLevel,
+    selectedLevel,
+    type SavedData,
+} from "../core/saved";
 import { decodeRun, encodeRun, runCodeFromHash, runFromGame, withRankableBests } from "../core/share";
 import { DEFAULT_SETTINGS, type Settings } from "../core/settings";
 import { isHuman, replay } from "../core/submission";
@@ -104,7 +114,16 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
     const saved = useSyncExternalStore(store.subscribe, store.get, serverSaved);
     const hash = useSyncExternalStore(subscribeLocation, readHash, serverHash);
     const [ownRuns] = useState(() => new Map<string, OwnRun>());
-    const [difficulty, setDifficulty] = useState<Difficulty>("recruit");
+    // The level is part of the saved data: the last one chosen comes back on the next visit.
+    const difficulty = saved ? selectedLevel(saved) : DIFFICULTIES[0];
+    const setDifficulty = useCallback(
+        (level: Difficulty) => {
+            const current = store.get();
+            const next = selectLevel(current, level);
+            if (next !== current) store.set(next);
+        },
+        [store],
+    );
     const [screen, setScreen] = useState<Screen>({ kind: "idle" });
     const [paused, setPaused] = useState(false);
     const [run, setRun] = useState(0);
@@ -151,7 +170,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                 pointerLock: hook?.pointerLock !== false,
             });
         },
-        [difficulty],
+        [difficulty, setDifficulty],
     );
 
     const finish = useCallback(
@@ -162,11 +181,14 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
             const human = isHuman(summary);
             // A shortened test session is never a personal best: its code would not replay faithfully.
             // A session the server would refuse (inhuman reactions) is never one either: it could not be sent.
+            // Neither clears its level (the grade that opens the next one).
+            const before = store.get();
             const recorded =
                 testRun || !human
-                    ? { saved: store.get(), newBest: false }
-                    : recordScore(store.get(), summary.difficulty, summary.score, finished);
-            if (recorded.newBest) store.set(recorded.saved);
+                    ? { saved: before, newBest: false }
+                    : recordScore(before, summary.difficulty, summary.score, finished);
+            const next = testRun || !human ? before : recordClear(recorded.saved, summary.difficulty, summary.grade);
+            if (next !== before) store.set(next);
             ownRuns.set(finished, { game, summary, newBest: recorded.newBest, testRun, human });
             setScreen({ kind: "idle" });
             goTo(`#r=${finished}`);

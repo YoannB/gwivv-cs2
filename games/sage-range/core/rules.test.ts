@@ -5,9 +5,20 @@ import { BOARD_ID, POINTS, TICK_MS, isDifficulty } from "./config";
 import { createGame } from "./engine";
 import { fill, formatClock, formatNumber, formatPercent, utcDay } from "./format";
 import { chance, createRng, nextFloat, nextInt } from "./rng";
-import { DEFAULT_SETTINGS } from "./settings";
-import { EMPTY_SAVED, bestScore, isUnlocked, markSubmitted, parseSaved, recordScore } from "./saved";
-import { gradeFor, summarize } from "./summary";
+import {
+    EMPTY_SAVED,
+    UNLOCK_GRADE,
+    bestScore,
+    isUnlocked,
+    markSubmitted,
+    parseSaved,
+    recordClear,
+    recordScore,
+    selectLevel,
+    selectedLevel,
+    type SavedData,
+} from "./saved";
+import { GRADES, gradeAtLeast, gradeFor, summarize } from "./summary";
 
 describe("rng", () => {
     it("replays the same sequence for a seed and stays in range", () => {
@@ -99,6 +110,16 @@ describe("gradeFor", () => {
     });
 });
 
+describe("gradeAtLeast", () => {
+    it("orders the grades best first", () => {
+        expect(GRADES).toEqual(["S", "A", "B", "C", "D"]);
+        expect(gradeAtLeast("S", "C")).toBe(true);
+        expect(gradeAtLeast("C", "C")).toBe(true);
+        expect(gradeAtLeast("D", "C")).toBe(false);
+        expect(gradeAtLeast("B", "A")).toBe(false);
+    });
+});
+
 describe("format", () => {
     it("fills known placeholders and leaves unknown ones", () => {
         expect(fill("{score} pts {who}", { score: 12 })).toBe("12 pts {who}");
@@ -117,15 +138,12 @@ describe("format", () => {
 
 describe("saved data", () => {
     const run = (score: number, code = "AbC", submitted = false) => ({ score, code, submitted, board: BOARD_ID });
+    const empty = (more: Partial<SavedData> = {}): SavedData => ({ ...EMPTY_SAVED, ...more });
 
     it("reads stored data defensively", () => {
         expect(parseSaved(null)).toBe(EMPTY_SAVED);
-        expect(parseSaved({ best: null, identity: 4 })).toEqual({ best: {}, identity: "", settings: DEFAULT_SETTINGS });
-        expect(parseSaved({ best: {}, identity: "x".repeat(301) })).toEqual({
-            best: {},
-            identity: "",
-            settings: DEFAULT_SETTINGS,
-        });
+        expect(parseSaved({ best: null, identity: 4 })).toEqual(EMPTY_SAVED);
+        expect(parseSaved({ best: {}, identity: "x".repeat(301) })).toEqual(EMPTY_SAVED);
         expect(
             parseSaved({
                 best: {
@@ -134,13 +152,10 @@ describe("saved data", () => {
                     elite: { score: 9, code: "no spaces" },
                     god: run(9),
                 },
+                cleared: [],
                 identity: " steamcommunity.com/id/ace ",
             }),
-        ).toEqual({
-            best: { recruit: run(120, "AbC", true) },
-            identity: "steamcommunity.com/id/ace",
-            settings: DEFAULT_SETTINGS,
-        });
+        ).toEqual(empty({ best: { recruit: run(120, "AbC", true) }, identity: "steamcommunity.com/id/ace" }));
         expect(parseSaved({ best: { recruit: 120, regular: { score: 2.5, code: "A" } } }).best).toEqual({});
         expect(parseSaved({ best: { recruit: { score: 5, code: "A".repeat(8001) } } }).best).toEqual({});
         expect(parseSaved({ best: { recruit: { score: 5, code: 7 } } }).best).toEqual({});
@@ -154,12 +169,33 @@ describe("saved data", () => {
         });
     });
 
+    it("reads the cleared levels and the selected level", () => {
+        expect(parseSaved({ cleared: ["elite", "god", 3, "recruit", "elite"], selected: "regular" })).toEqual(
+            empty({ cleared: ["recruit", "elite"], selected: "regular" }),
+        );
+        expect(parseSaved({ cleared: "recruit", selected: "god" })).toEqual(EMPTY_SAVED);
+    });
+
+    it("keeps the levels opened under the former rule (any score) for data saved before clears", () => {
+        // No `cleared` list: every best above 0, from any board, counts as cleared.
+        expect(
+            parseSaved({
+                best: {
+                    recruit: { score: 40, code: "A", board: "v3-s1" },
+                    regular: { score: 0, code: "A", board: BOARD_ID },
+                    elite: { score: 2.5 },
+                },
+            }).cleared,
+        ).toEqual(["recruit"]);
+        expect(parseSaved({ best: { recruit: null, regular: "x", elite: { score: "9" } } }).cleared).toEqual([]);
+        expect(parseSaved({ identity: "" }).cleared).toEqual([]);
+        // Once the list exists, the bests no longer open anything.
+        expect(parseSaved({ best: { recruit: run(40) }, cleared: [] }).cleared).toEqual([]);
+    });
+
     it("keeps the best run per difficulty, not yet submitted", () => {
         const first = recordScore(EMPTY_SAVED, "elite", 300, "Run1");
-        expect(first).toEqual({
-            saved: { best: { elite: run(300, "Run1") }, identity: "", settings: DEFAULT_SETTINGS },
-            newBest: true,
-        });
+        expect(first).toEqual({ saved: empty({ best: { elite: run(300, "Run1") } }), newBest: true });
         expect(recordScore(first.saved, "elite", 300, "Run2")).toEqual({ saved: first.saved, newBest: false });
         expect(recordScore(first.saved, "elite", 0, "Run3").newBest).toBe(false);
         expect(bestScore(first.saved, "elite")).toBe(300);
@@ -167,7 +203,7 @@ describe("saved data", () => {
     });
 
     it("marks the best run as submitted only when it still is the best", () => {
-        const saved = { best: { elite: run(300, "Run1") }, identity: "", settings: DEFAULT_SETTINGS };
+        const saved = empty({ best: { elite: run(300, "Run1") } });
         expect(markSubmitted(saved, "elite", "Run1").best.elite).toEqual(run(300, "Run1", true));
         expect(markSubmitted(saved, "elite", "Old")).toBe(saved);
         expect(markSubmitted(saved, "recruit", "Run1")).toBe(saved);
@@ -175,14 +211,35 @@ describe("saved data", () => {
         expect(markSubmitted(sent, "elite", "Run1")).toBe(sent);
     });
 
-    it("opens the levels one after the other", () => {
+    it("clears a level at the unlock grade or better, once", () => {
+        expect(UNLOCK_GRADE).toBe("C");
+        expect(recordClear(EMPTY_SAVED, "recruit", "D")).toBe(EMPTY_SAVED);
+        const recruit = recordClear(EMPTY_SAVED, "recruit", "C");
+        expect(recruit.cleared).toEqual(["recruit"]);
+        expect(recordClear(recruit, "recruit", "S")).toBe(recruit);
+        expect(recordClear(recordClear(EMPTY_SAVED, "elite", "A"), "recruit", "B").cleared).toEqual([
+            "recruit",
+            "elite",
+        ]);
+    });
+
+    it("opens the levels one after the other, from the cleared ones", () => {
         expect(isUnlocked(EMPTY_SAVED, "recruit")).toBe(true);
         expect(isUnlocked(EMPTY_SAVED, "regular")).toBe(false);
-        const recruit = { best: { recruit: run(40) }, identity: "", settings: DEFAULT_SETTINGS };
+        // A best alone (any score) no longer opens the next level.
+        expect(isUnlocked(empty({ best: { recruit: run(40) } }), "regular")).toBe(false);
+        const recruit = empty({ cleared: ["recruit"] });
         expect(isUnlocked(recruit, "regular")).toBe(true);
         expect(isUnlocked(recruit, "elite")).toBe(false);
-        expect(isUnlocked({ best: { regular: run(10) }, identity: "", settings: DEFAULT_SETTINGS }, "elite")).toBe(
-            true,
-        );
+        expect(isUnlocked(empty({ cleared: ["regular"] }), "elite")).toBe(true);
+    });
+
+    it("remembers the selected level, back to the first one when it is locked", () => {
+        expect(selectedLevel(EMPTY_SAVED)).toBe("recruit");
+        const chosen = selectLevel(empty({ cleared: ["recruit"] }), "regular");
+        expect(chosen.selected).toBe("regular");
+        expect(selectLevel(chosen, "regular")).toBe(chosen);
+        expect(selectedLevel(chosen)).toBe("regular");
+        expect(selectedLevel(empty({ selected: "elite", cleared: ["recruit"] }))).toBe("recruit");
     });
 });

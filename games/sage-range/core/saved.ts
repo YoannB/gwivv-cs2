@@ -1,10 +1,16 @@
 // What the game keeps in the player's browser (through a storage adapter given by the host): the
 // best session per difficulty — its score AND its share code, so it can be replayed, shown or sent
-// to the leaderboard later — and the last identity typed for the leaderboard (this site: a Steam
-// profile link), so the next submission is one click. A best belongs to one board (rules version +
-// season, BOARD_ID): once the rules change or the boards are reset, it is forgotten with them.
+// to the leaderboard later —, the levels cleared (which open the next ones), the last level selected,
+// and the last identity typed for the leaderboard (this site: a Steam profile link), so the next
+// submission is one click. A best belongs to one board (rules version + season, BOARD_ID): once the
+// rules change or the boards are reset, it is forgotten with them. A cleared level is not: the grade
+// that clears it does not depend on the score values, so the progress survives a new board.
 import { BOARD_ID, DIFFICULTIES, type Difficulty } from "./config";
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from "./settings";
+import { gradeAtLeast, type Grade } from "./summary";
+
+/** Lowest grade that clears a level (opens the next one). */
+export const UNLOCK_GRADE: Grade = "C";
 
 /** Longest identity kept (a profile URL is far shorter). */
 export const IDENTITY_MAX = 300;
@@ -24,11 +30,21 @@ export interface BestRun {
 
 export interface SavedData {
     readonly best: Readonly<Partial<Record<Difficulty, BestRun>>>;
+    /** Levels finished at UNLOCK_GRADE or better (by a session that could be stored), in level order. */
+    readonly cleared: readonly Difficulty[];
+    /** Last level selected on the start screen. */
+    readonly selected: Difficulty;
     readonly identity: string;
     readonly settings: Settings;
 }
 
-export const EMPTY_SAVED: SavedData = { best: {}, identity: "", settings: DEFAULT_SETTINGS };
+export const EMPTY_SAVED: SavedData = {
+    best: {},
+    cleared: [],
+    selected: DIFFICULTIES[0],
+    identity: "",
+    settings: DEFAULT_SETTINGS,
+};
 
 function parseBest(raw: unknown): BestRun | null {
     if (typeof raw !== "object" || raw === null) return null;
@@ -37,6 +53,26 @@ function parseBest(raw: unknown): BestRun | null {
     if (typeof r.code !== "string" || r.code.length > CODE_MAX || !CODE.test(r.code)) return null;
     if (r.board !== BOARD_ID) return null;
     return { score: r.score, code: r.code, submitted: r.submitted === true, board: BOARD_ID };
+}
+
+/**
+ * Cleared levels. Data saved before they were tracked has no `cleared` list: a level opened then
+ * once it had a best above 0, so any such best (from any board, as the rules may have changed since)
+ * counts as cleared, and no player loses a level already open.
+ */
+function parseCleared(r: Record<string, unknown>): Difficulty[] {
+    if (Array.isArray(r.cleared)) {
+        const list: unknown[] = r.cleared;
+        return DIFFICULTIES.filter((d) => list.includes(d));
+    }
+    if (typeof r.best !== "object" || r.best === null) return [];
+    const b = r.best as Record<string, unknown>;
+    return DIFFICULTIES.filter((d) => {
+        const run = b[d];
+        if (typeof run !== "object" || run === null) return false;
+        const score = (run as Record<string, unknown>).score;
+        return typeof score === "number" && Number.isInteger(score) && score > 0;
+    });
 }
 
 /** Reads stored data defensively: anything unexpected falls back to empty values. */
@@ -52,7 +88,8 @@ export function parseSaved(raw: unknown): SavedData {
         }
     }
     const identity = typeof r.identity === "string" && r.identity.length <= IDENTITY_MAX ? r.identity.trim() : "";
-    return { best, identity, settings: parseSettings(r.settings) };
+    const selected = DIFFICULTIES.find((d) => d === r.selected) ?? DIFFICULTIES[0];
+    return { best, cleared: parseCleared(r), selected, identity, settings: parseSettings(r.settings) };
 }
 
 /** Personal best score of a level, 0 without one. */
@@ -79,8 +116,24 @@ export function markSubmitted(saved: SavedData, difficulty: Difficulty, code: st
     return { ...saved, best: { ...saved.best, [difficulty]: { ...run, submitted: true } } };
 }
 
-/** Levels open one after the other: Recruit always, the next one once the level below has a score. */
+/** Records a session's grade: UNLOCK_GRADE or better clears its level (and opens the next one). */
+export function recordClear(saved: SavedData, difficulty: Difficulty, grade: Grade): SavedData {
+    if (!gradeAtLeast(grade, UNLOCK_GRADE) || saved.cleared.includes(difficulty)) return saved;
+    return { ...saved, cleared: DIFFICULTIES.filter((d) => d === difficulty || saved.cleared.includes(d)) };
+}
+
+/** Levels open one after the other: Recruit always, the next one once the level below is cleared. */
 export function isUnlocked(saved: SavedData, difficulty: Difficulty): boolean {
     const index = DIFFICULTIES.indexOf(difficulty);
-    return index === 0 || bestScore(saved, DIFFICULTIES[index - 1]) > 0;
+    return index === 0 || saved.cleared.includes(DIFFICULTIES[index - 1]);
+}
+
+/** Level shown selected on the start screen: the last one chosen, or the first level once that one is locked. */
+export function selectedLevel(saved: SavedData): Difficulty {
+    return isUnlocked(saved, saved.selected) ? saved.selected : DIFFICULTIES[0];
+}
+
+/** Remembers the level chosen. */
+export function selectLevel(saved: SavedData, difficulty: Difficulty): SavedData {
+    return saved.selected === difficulty ? saved : { ...saved, selected: difficulty };
 }

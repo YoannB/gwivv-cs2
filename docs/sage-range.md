@@ -23,7 +23,7 @@ a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's 
 | `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per player, keyed by profile URL)                                                                                              |
 | `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
 | `core/share.ts`              | Session ↔ URL code (`#r=`), run fingerprint (`runId`), rankable bests (`withRankableBests`)                                                                                         |
-| `core/saved.ts`, `format.ts` | Browser-saved data (bests, last tag); tiny formatting helpers                                                                                                                       |
+| `core/saved.ts`, `format.ts` | Browser-saved data (bests, cleared levels, selected level, last tag); tiny formatting helpers                                                                                       |
 | `render/`                    | Canvas drawing, effects and sounds (render-only, real time, never part of a replay)                                                                                                 |
 | `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
 | `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
@@ -52,10 +52,36 @@ letting a decoy go = points; letting a hostile go = streak lost. What is drawn i
 are the body (the head bonus stays on the head the player sees), and armour is drawn INSIDE the silhouette (the
 helmet is a cap over the head disc, the vest a plate on the torso), so a helmet never makes a head look bigger
 than its zone and the head zone is the same size with or without one. Kill points = base + head bonus +
-speed bonus (falls to 0 at the end of the window), times the streak multiplier; the end bonus
-rewards accuracy and head precision. Mimic decoys (Regular, Elite) look hostile until they open:
+speed bonus, times the streak multiplier; the end bonus rewards accuracy and head precision. The
+speed bonus (`speedBonus` in `core/engine.ts`) is quadratic in the time from the opening to the kill:
+`POINTS.speed` up to `SPEED_FLOOR_TICKS` (150 ms; faster earns no more, so inhuman reactions are
+never rewarded and `isHuman` stays the floor), then `POINTS.speed × (left / room)²` down to 0 at the
+end of the window, so it drops fastest while the kill is fast (see Balance below). Mimic decoys (Regular, Elite) look hostile until they open:
 patience is the skill. Values live in `core/config.ts`; changing them changes scores, so bump
 `RULES_VERSION` (it also starts new boards and forgets the saved personal bests).
+
+### Balance
+
+`core/balance.test.ts` plays seeded bot players on the real engine (no `Math.random`): each
+profile has a reaction time, a follow-up delay, a head-aim share, an aim spread and an error rate
+(decoys shot, early shots); "good+speed" is "good" with a pro's reactions, to isolate what speed
+alone is worth. `npm run test` runs a few seeds and guards the balance (speed gap within bounds,
+skill levels in order, decisions and head aim still paying, a good player graded C on Recruit, every
+bot passing `isHuman`); `RANGE_BALANCE_RUNS=200 npx vitest run games/sage-range/core/balance.test.ts`
+prints the full table. Mean scores over 200 seeds, rules 7 (quadratic, 300 points), with rules 6
+(linear, 100 points) in brackets:
+
+| Level   | pro             | good            | good+speed      | average         | casual         | pro / good    | speed alone   |
+| ------- | --------------- | --------------- | --------------- | --------------- | -------------- | ------------- | ------------- |
+| Recruit | 27 868 (15 310) | 21 502 (12 794) | 25 204 (13 474) | 15 895 (10 479) | 11 247 (8 341) | ×1.30 (×1.20) | ×1.17 (×1.05) |
+| Regular | 33 289 (19 638) | 21 750 (15 658) | 28 052 (16 903) | 10 718 (9 495)  | 4 157 (4 087)  | ×1.53 (×1.25) | ×1.29 (×1.08) |
+| Elite   | 32 241 (20 871) | 20 193 (16 016) | 28 062 (17 866) | 11 024 (10 516) | 4 998 (5 161)  | ×1.60 (×1.30) | ×1.39 (×1.12) |
+
+Kill rates, reactions, grades and `isHuman` do not depend on the points: every profile grades C or
+better on Recruit and passes `isHuman`. The target is a clear, not crushing gap: a pro scores about a
+third more than a good player on Recruit and about half more on the armoured levels (a second hit
+makes slow kills slower), while decisions keep their weight (a decoy resets a streak that now
+multiplies bigger kills).
 
 ## Results in the URL
 
@@ -166,12 +192,27 @@ The browser keeps, per level, the best session's score AND its share code (`core
 start screen shows it with "see this run" (replays it) and "send my best" until it is on the board:
 the player can try as often as wanted and send the best one later; the server replays the code like
 any live submission (`payloadFromRun`). A better session replaces the stored best (not sent yet).
-Levels unlock in order from those bests (`isUnlocked`). Test-hook sessions are never stored.
+Test-hook sessions are never stored.
+
+## Level unlock and the selected level
+
+Levels open in order (`isUnlocked`): Recruit always, the next one once the level below is CLEARED,
+i.e. finished with grade `UNLOCK_GRADE` (C) or better (`recordClear`; grades in `core/summary.ts`,
+`gradeAtLeast`). The gate is a grade, not a score: the grade reads decisions, accuracy, head precision
+and time to damage, never the point values, so a scoring change does not move it. Only a session that
+could be stored as a best clears (not a test-hook session, not one the server would refuse, `isHuman`).
+The cleared levels are saved apart from the bests (`cleared`) and are NOT stamped with `BOARD_ID`: a new
+board or new rules forget the bests, not the progress. Data saved before `cleared` existed (no list)
+keeps what the former rule opened: every stored best above 0, from any board, counts as cleared
+(`parseCleared`), then the list is written with the next save.
+
+The start screen selects the last level chosen (`selected`, saved on every choice and on every start;
+`selectLevel` / `selectedLevel`), or the first level when that one is locked.
 
 A best is stamped with the board it was played for, `BOARD_ID` = `v<RULES_VERSION>-s<BOARD_SEASON>`
 (`core/config.ts`). On read, a best from another board is dropped: once the rules change or the
 boards are reset, no stale record (with a link that no longer replays) stays on the start screen,
-and the levels lock again until replayed. A future periodic board (monthly next to all-time) would
+(the cleared levels stay open, see above). A future periodic board (monthly next to all-time) would
 stamp its period the same way.
 
 ## Resetting the leaderboard

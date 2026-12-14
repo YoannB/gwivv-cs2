@@ -11,6 +11,7 @@ import {
     POINTS,
     RAILS,
     RETREAT_TICKS,
+    SPEED_FLOOR_TICKS,
     TARGET_GAP,
     TARGET_HP,
     type Difficulty,
@@ -178,6 +179,18 @@ export function multiplier(streak: number): number {
 }
 
 /**
+ * Speed bonus of a kill `elapsed` ticks after its target opened, in an `openTicks` window:
+ * POINTS.speed at SPEED_FLOOR_TICKS or less, then POINTS.speed x (time left / room)², down to 0 at
+ * the end of the window. Quadratic, so every early tick counts: a ~190 ms kill earns about a third
+ * more than a ~300 ms one, while a late kill earns little either way. Integer maths (replays).
+ */
+export function speedBonus(elapsed: number, openTicks: number): number {
+    const room = openTicks - SPEED_FLOOR_TICKS;
+    const left = Math.min(room, Math.max(0, openTicks - elapsed));
+    return Math.floor((POINTS.speed * left * left) / (room * room));
+}
+
+/**
  * Where a shot lands on a target: "head", "body" or null. The zones are the drawn silhouette
  * (`render/draw.ts`): head disc (a helmet is drawn inside it), neck column, rounded torso.
  */
@@ -274,8 +287,7 @@ function fire(state: GameState, x: number, y: number, events: GameEvent[]): void
         events.push({ type: "hit", x, y, headshot: zone === "head" });
         return;
     }
-    const left = target.openTicks - (state.tick - openedAt);
-    const speed = Math.floor((POINTS.speed * Math.max(0, left)) / target.openTicks);
+    const speed = speedBonus(state.tick - openedAt, target.openTicks);
     const base = POINTS.kill + (zone === "head" ? POINTS.headshot : 0) + speed;
     const points = Math.floor((base * multiplier(state.streak)) / 100);
     state.streak += 1;
