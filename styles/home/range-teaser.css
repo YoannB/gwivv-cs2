@@ -95,6 +95,11 @@
         background-color 0.2s ease,
         color 0.2s ease;
 }
+/* Light theme: the 70% see-through fill let the picture darken the label's background (3.5:1 at
+   worst); a near-opaque light fill keeps the burnt-orange label above 4.5:1 wherever it sits. */
+[data-theme="light"] .range-teaser__cta {
+    background: color-mix(in oklab, var(--surface-1) 92%, transparent);
+}
 a.range-teaser__cta:hover {
     color: var(--btn-fg);
     background: var(--accent-1);
