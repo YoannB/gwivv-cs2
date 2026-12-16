@@ -176,6 +176,20 @@
         margin-top: 12px;
         font-size: clamp(2.2rem, 10vw, 3.4rem);
     }
+    /* A tight halo in the page colour (follows the theme) outlines the brand word and the eyebrow
+       where the sky or the buildings stay close to their colour. It replaces the soft black glow,
+       which darkened the gradient of "CS2" and the light-theme sky behind the dark letters. The
+       gradient word takes it as a filter: a text-shadow would paint over its clipped background. */
+    .hero__eyebrow,
+    .hero__title {
+        text-shadow:
+            0 0 2px var(--bg-0),
+            0 0 6px color-mix(in oklab, var(--bg-0) 85%, transparent);
+    }
+    .hero__title-accent {
+        text-shadow: none;
+        filter: drop-shadow(0 0 2px var(--bg-0)) drop-shadow(0 0 5px color-mix(in oklab, var(--bg-0) 80%, transparent));
+    }
     .hero__eyebrow,
     .hero__motto,
     .hero__intro,
