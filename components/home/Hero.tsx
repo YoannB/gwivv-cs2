@@ -2,6 +2,9 @@ import { Band, BrandIcon } from "@/components/ui";
 import { BRAND_ACCENT_FROM, SITE_NAME, SOCIAL_LINKS } from "@/constants/site";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
+import { preload } from "react-dom";
+
+const HERO_SCENE = "/images/hero-scene.webp";
 
 // Player identity: eyebrow, brand word, signature, short intro and the platform links, over the
 // scene (a full-bleed Band: picture faded at its bottom, --bg-0 shade on the copy side; tuning in
@@ -10,9 +13,13 @@ import Image from "next/image";
 export async function Hero({ locale }: { locale: string }) {
     const t = await getTranslations({ locale, namespace: "hero" });
     const tc = await getTranslations({ locale, namespace: "common" });
+    // The scene is the page's Largest Contentful Paint (PageSpeed, mobile and desktop), but a CSS
+    // background is only found once the stylesheet applies: a high-priority preload in <head> starts
+    // it with the document instead.
+    preload(HERO_SCENE, { as: "image", fetchPriority: "high" });
     return (
         <Band
-            image="/images/hero-scene.webp"
+            image={HERO_SCENE}
             position="right center"
             mobilePosition="70% center"
             fade={["bottom"]}
@@ -51,6 +58,8 @@ export async function Hero({ locale }: { locale: string }) {
                     </ul>
                 </div>
                 <div className="hero__figure">
+                    {/* Above the fold, so eager, but not preloaded: a preload would take bandwidth
+                        from the scene, which is the LCP. */}
                     <Image
                         className="hero__character"
                         src="/images/hero-character.webp"
@@ -58,7 +67,7 @@ export async function Hero({ locale }: { locale: string }) {
                         width={1536}
                         height={1024}
                         sizes="(max-width: 900px) 100vw, 60vw"
-                        priority
+                        loading="eager"
                     />
                 </div>
             </div>
