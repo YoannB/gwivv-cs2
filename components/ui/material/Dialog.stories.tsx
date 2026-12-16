@@ -27,10 +27,10 @@ const withTranslations = (Story: ComponentType) => (
 /**
  * Demo wrapper.
  *
- * OPENING PARITY: `open` is `false` by default, so the Docs page
+ * Opening parity: `open` is `false` by default, so the Docs page
  * only shows one button per variant (the `Button` facade, to match
  * the interface) instead of stacked portals. Each story's dialog
- * opens on click, with ITS own content, one at a time.
+ * opens on click, with its own content, one at a time.
  */
 function StatefulDialog({ open: initiallyOpen = false, onClose = noop, ...props }: ComponentProps<typeof Dialog>) {
     const [open, setOpen] = useState(initiallyOpen);

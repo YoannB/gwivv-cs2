@@ -1,6 +1,6 @@
 // Pure, dictionary-free guess of the language a text is written in, among the six locales
 // the app ships (fr, en, es, de, it, pt). Weighted stop-word voting on accent/apostrophe-
-// insensitive tokens: good enough to preselect a language flag next to an editor, NOT a
+// insensitive tokens: good enough to preselect a language flag next to an editor, not a
 // classifier (short or mixed texts may fail; the caller passes a fallback, usually the UI
 // locale, which also wins near-ties). No React, no IO; generic for any text tool
 // (docs/text-tools.md).
@@ -16,7 +16,7 @@ export function languageTokens(text: string): string[] {
 
 // Frequent function words (articles, pronouns, prepositions, auxiliaries, elisions, greetings),
 // accent-free and lower-cased like the tokens. A word may sit in several lists ("que" is
-// fr/es/pt, "la" fr/es/it): it then votes 1/k for each of its k languages, so the DISTINCTIVE
+// fr/es/pt, "la" fr/es/it): it then votes 1/k for each of its k languages, so the distinctive
 // words ("notre", "the", "muy", "und", "che", "nao") decide and the shared ones only break
 // away from the languages that lack them. Elided fragments count: fr "j'", "qu'", "n'"; it
 // "dell'", "nell'"; en "'s", "n't" -> "t".

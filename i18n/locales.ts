@@ -1,11 +1,11 @@
-// PURE module (no next-intl import): served locales and resolution of the default locale.
+// Pure module (no next-intl import): served locales and resolution of the default locale.
 // Kept apart from routing.ts so it stays testable by Vitest without mocks.
 
 // Every locale the boilerplate ships messages and localized pathnames for.
 export const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "it", "pt"] as const;
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 
-// Served locales = NEXT_PUBLIC_LOCALES, a comma-separated SUBSET of SUPPORTED_LOCALES in display
+// Served locales = NEXT_PUBLIC_LOCALES, a comma-separated subset of SUPPORTED_LOCALES in display
 // order (e.g. "fr,en" for a bilingual launch, "fr" for a single-language site). Empty/missing =>
 // every supported locale. An unknown code throws at build time rather than being silently
 // dropped (a typo would otherwise remove a language from the site without notice).

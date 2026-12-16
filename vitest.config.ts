@@ -2,12 +2,13 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 
-// Expose ONLY the NEXT_PUBLIC_* variables TO TESTS (never OPENROUTER_API_KEY).
-// Vite reads import.meta.env; Next inlines process.env.NEXT_PUBLIC_* at build time.
-// Our client code uses process.env.NEXT_PUBLIC_* (literal access), so
-// process.env is enough on the Vitest side. Nothing is re-injected into import.meta.env,
-// but the NEXT_PUBLIC_* keys are guaranteed to be present in process.env at test runtime.
+// Tests see the NEXT_PUBLIC_* variables only (never OPENROUTER_API_KEY). Client code reads them as
+// literal process.env.NEXT_PUBLIC_* accesses (inlined by Next at build time), so process.env is
+// enough here: nothing is injected into import.meta.env.
 const publicEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith("NEXT_PUBLIC_")));
+
+// 100% on all four metrics (docs/testing.md → Coverage thresholds).
+const FULL = { statements: 100, branches: 100, functions: 100, lines: 100 };
 
 export default defineConfig({
     plugins: [react()],
@@ -16,7 +17,7 @@ export default defineConfig({
         environment: "jsdom",
         globals: false,
         setupFiles: ["./vitest.setup.ts"],
-        // Playwright E2E tests (*.spec.ts in e2e/) are EXCLUDED from Vitest.
+        // Playwright specs (tests/e2e/) are not collected by Vitest.
         include: [
             "tests/**/*.{test,spec}.{ts,tsx}",
             "lib/**/*.{test,spec}.{ts,tsx}",
@@ -35,8 +36,35 @@ export default defineConfig({
         env: publicEnv,
         coverage: {
             provider: "v8",
-            reporter: ["text", "html"],
-            exclude: ["e2e/**", ".storybook/**", "**/*.stories.{ts,tsx}"],
+            reporter: [["text", { skipFull: true }], "text-summary", "html"],
+            // Listed folders count even when no test imports a file: a new untested file shows at 0%.
+            include: ["lib/**", "hooks/**", "i18n/**", "components/**", "constants/**", "providers/**"],
+            exclude: [
+                "**/*.stories.{ts,tsx}",
+                "**/*.{test,spec}.{ts,tsx}",
+                // IO modules, covered by Playwright (docs/testing.md → IO & network).
+                "lib/ai/agent.ts",
+                "lib/ai/quota.ts",
+                "lib/ai/skill-io.ts",
+                "lib/articles/source.ts",
+                "lib/og/assets.ts",
+                "lib/og/render.tsx",
+                // Site IO module (Netlify Blobs / memory store of the Sage Range boards), covered by the
+                // /api/range/scores e2e specs.
+                "lib/range-scores.ts",
+                "i18n/request.ts",
+            ],
+            thresholds: {
+                // Global floor over the included folders (UI components included): catches a real drop.
+                statements: 60,
+                branches: 60,
+                functions: 55,
+                lines: 60,
+                // Pure logic: every branch is tested.
+                "lib/**": FULL,
+                "hooks/{use-ai-call,use-daily-limiter,use-store}.ts": FULL,
+                "i18n/{locales,pathnames,client-messages}.ts": FULL,
+            },
         },
     },
 });

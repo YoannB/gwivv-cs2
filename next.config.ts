@@ -19,7 +19,7 @@ const securityHeaders = buildSecurityHeaders({
 
 const nextConfig: NextConfig = {
     poweredByHeader: false,
-    // Inlined into the client bundle: ONLY a boolean derived from the key's presence, never the
+    // Inlined into the client bundle: only a boolean derived from the key's presence, never the
     // key. No key at build time => the AI layer is hidden (constants/site.ts AI_ENABLED).
     env: {
         NEXT_PUBLIC_AI_ENABLED: process.env.OPENROUTER_API_KEY?.trim() ? "true" : "false",

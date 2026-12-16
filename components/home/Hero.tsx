@@ -1,16 +1,26 @@
-import { BrandIcon } from "@/components/ui";
+import { Band, BrandIcon } from "@/components/ui";
 import { BRAND_ACCENT_FROM, SITE_NAME, SOCIAL_LINKS } from "@/constants/site";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 
 // Player identity: eyebrow, brand word, signature, short intro and the platform links, over the
-// scene (styles/home/hero.css) with the player illustration on the right (public/images/).
+// scene (a full-bleed Band: picture faded at its bottom, --bg-0 shade on the copy side; tuning in
+// styles/home/hero.css) with the player illustration on the right (public/images/).
 // Server Component: static, no interaction.
 export async function Hero({ locale }: { locale: string }) {
     const t = await getTranslations({ locale, namespace: "hero" });
     const tc = await getTranslations({ locale, namespace: "common" });
     return (
-        <section id="profile" className="hero" aria-labelledby="hero-title">
+        <Band
+            image="/images/hero-scene.webp"
+            position="right center"
+            mobilePosition="70% center"
+            fade={["bottom"]}
+            shade="left"
+            id="profile"
+            ariaLabelledby="hero-title"
+            className="hero"
+        >
             <div className="hero__inner">
                 <div className="hero__copy">
                     <p className="hero__eyebrow">{t("eyebrow")}</p>
@@ -52,6 +62,6 @@ export async function Hero({ locale }: { locale: string }) {
                     />
                 </div>
             </div>
-        </section>
+        </Band>
     );
 }

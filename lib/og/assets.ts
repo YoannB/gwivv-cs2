@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { dataUri, type OgFont } from "./model";
 
-// Social-image assets (fonts, logo). Every path is a LITERAL `path.join(process.cwd(), …)` so the
+// Social-image assets (fonts, logo). Every path is a literal `path.join(process.cwd(), …)` so the
 // file tracer ships the file with the function (docs/seo-layout.md → Social images). The images
 // are prerendered at build time anyway; the trace only matters if one is ever rendered on demand.
 // Geist (Vercel, SIL Open Font License 1.1, assets/og/OFL.txt) covers the accented Latin of the

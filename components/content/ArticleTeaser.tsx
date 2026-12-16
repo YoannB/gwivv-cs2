@@ -10,7 +10,7 @@ export interface ArticleTeaserProps {
     slug: string;
     // Entry route of the collection (default: the articles).
     itemHref?: EntryHref;
-    // Locale of the translation shown: the link goes to THAT translation's own URL.
+    // Locale of the translation shown: the link goes to that translation's own URL.
     locale: AppLocale;
     date: string;
     dateLabel: string;
@@ -41,7 +41,7 @@ export function ArticleTeaser({
     badges,
     collectionLabel,
 }: ArticleTeaserProps) {
-    // The translation's OWN URL, built like the sitemap/hreflang (entryPath → getPathname, which
+    // The translation's own URL, built like the sitemap/hreflang (entryPath → getPathname, which
     // honours localePrefix "as-needed"): no prefix for the default locale. next-intl's <Link> with
     // an explicit `locale` always prefixes (`/fr/articles/…` when fr is the default → 307 on every
     // click). The link only leaves the visited locale for a fallback entry (another language).

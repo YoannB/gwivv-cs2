@@ -40,3 +40,8 @@
     font-size: 0.9rem;
     color: var(--text-2);
 }
+/* Without JavaScript no tracker can run (GTM, ads and Disqus all need it) and the buttons could not
+   act: no banner. */
+html:not(.js) .cookie-banner {
+    display: none;
+}

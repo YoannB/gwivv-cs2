@@ -56,7 +56,7 @@ describe("visibleLegalSections — pure filter", () => {
     });
 });
 
-// The REAL copy, in every locale: what a site with the switches off would publish.
+// The real copy, in every locale: what a site with the switches off would publish.
 const LOCALES = { de, en, es, fr, it: it_, pt } as const;
 const PAGES = ["legal", "privacy", "cookies"] as const;
 const FLAG_RE = /^!?(ai|ads|gtm|consent|comments)$/;

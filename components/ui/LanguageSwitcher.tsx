@@ -11,12 +11,12 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 type ActiveLocale = (typeof routing.locales)[number];
 
 // Locale switch: `pathname` (logical key, from next-intl's usePathname) as
-// 1st argument; `locale` + `scroll` as 2nd argument (options). NEVER put `locale`
+// 1st argument; `locale` + `scroll` as 2nd argument (options). Never put `locale`
 // in the `to` object: its type only includes { pathname, query? } (see TS error 2353).
 //
-// Keyboard: a DISCLOSURE (button + list of buttons), not an ARIA listbox/menu: Tab / Shift+Tab move
+// Keyboard: a disclosure (button + list of buttons), not an ARIA listbox/menu: Tab / Shift+Tab move
 // through the languages, Enter/Space pick one (native buttons), Escape closes and gives focus back to
-// the toggle. The former listbox roles promised arrow-key navigation the widget never had.
+// the toggle. Listbox roles would promise arrow-key navigation the widget does not have.
 export function LanguageSwitcher() {
     const locale = useLocale();
     const t = useTranslations("showcase");
@@ -26,7 +26,7 @@ export function LanguageSwitcher() {
     const ref = useRef<HTMLDivElement>(null);
     const btnRef = useRef<HTMLButtonElement>(null);
     const menuId = useId();
-    // Only the SERVED locales (NEXT_PUBLIC_LOCALES) are offered.
+    // Only the served locales (NEXT_PUBLIC_LOCALES) are offered.
     const served = LOCALES.filter((l) => l.active);
     const current = served.find((l) => l.code === locale) ?? served[0];
 
@@ -47,7 +47,8 @@ export function LanguageSwitcher() {
         // A dynamic route (translated article slug) takes its param from the page's hreflang
         // alternate for `code`, read at click time from <head> (lib/locale-switch.ts).
         const alternate = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${code}"]`);
-        const target = switchTarget(pathname, alternate?.href ?? null);
+        // A listing page route keeps the number of the current URL (lib/locale-switch.ts).
+        const target = switchTarget(pathname, alternate?.href ?? null, window.location.pathname);
         router.replace(target as Parameters<typeof router.replace>[0], { locale: code as ActiveLocale, scroll: false });
     };
 

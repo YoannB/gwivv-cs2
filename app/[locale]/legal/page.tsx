@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "pages.legal" });
-    // description = intro (the old "body" key no longer exists in the JSON).
+    // description = the intro of the legal page.
     return pageMetadata({
         title: t("title"),
         description: t("intro").slice(0, 150),

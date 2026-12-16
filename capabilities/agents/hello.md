@@ -1,7 +1,6 @@
 ---
 id: hello
 name: AI Greeting
-model: openrouter/free
 temperature: 0.7
 maxTokens: 1000
 timeoutMs: 25000

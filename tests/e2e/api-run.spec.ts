@@ -30,12 +30,35 @@ test.describe("POST /api/run — server contract, no model call", () => {
         });
     });
 
+    for (const [label, data] of [
+        ["no agentId", { prompt: "E2E test" }],
+        ["empty agentId", { prompt: "E2E test", agentId: "" }],
+        ["skill without agent", { prompt: "E2E test", skillId: "i18n-copy", inputs: { namespace: "x" } }],
+    ] as const) {
+        test(`${label} → 400 invalid (no free prompt relay, no credit reserved)`, async ({ request }) => {
+            const response = await request.post("/api/run", {
+                headers: {
+                    "x-forwarded-for": e2eIp(`no-agent-${label}`),
+                },
+                data,
+            });
+
+            expect(response.status()).toBe(400);
+
+            const body = await response.json();
+
+            expect(body).toMatchObject({ error: { code: "invalid" } });
+            // Refused before reserveQuota: the answer carries no quota field.
+            expect(body.quota).toBeUndefined();
+        });
+    }
+
     test("missing prompt → 400 invalid", async ({ request }) => {
         const response = await request.post("/api/run", {
             headers: {
                 "x-forwarded-for": e2eIp("missing-prompt"),
             },
-            data: {},
+            data: { agentId: "hello" },
         });
 
         expect(response.status()).toBe(400);
@@ -56,6 +79,7 @@ test.describe("POST /api/run — server contract, no model call", () => {
             },
             data: {
                 prompt: "",
+                agentId: "hello",
             },
         });
 
@@ -75,9 +99,10 @@ test.describe("POST /api/run — server contract, no model call", () => {
             headers: {
                 "x-forwarded-for": e2eIp("long-prompt"),
             },
-            // DEFAULT_MAX_PROMPT_CHARS (lib/ai/parse-agent.ts) is 8000; no agent => default bound.
+            // DEFAULT_MAX_PROMPT_CHARS (lib/ai/parse-agent.ts) is 8000; `hello` keeps the default bound.
             data: {
                 prompt: "a".repeat(8001),
+                agentId: "hello",
             },
         });
 
@@ -99,6 +124,7 @@ test.describe("POST /api/run — server contract, no model call", () => {
             },
             data: {
                 prompt: "   ",
+                agentId: "hello",
             },
         });
 
@@ -142,6 +168,7 @@ test.describe("POST /api/run — server contract, no model call", () => {
             },
             data: {
                 prompt: "E2E test",
+                agentId: "hello",
                 skillId: "e2e-skill-does-not-exist",
             },
         });

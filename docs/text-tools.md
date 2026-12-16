@@ -5,16 +5,16 @@ text" (proofreading, rephrasing, summarizing with a visible delta, template fill
 kit is AI-agnostic: it compares two strings; where the second string comes from (a model
 reply, a fixed reference, a rule engine) is the app's business. Domain rules built on top
 (for example an AI-disclosure verdict from the kind of edits) belong to the app built on it,
-NOT here.
+not here.
 
 ## Pure logic (100%-branch rule, see `docs/testing.md`)
 
 - `lib/text/diff.ts` — `tokenize` (whitespace kept as tokens, punctuation split from words),
   `diffWords(before, after)` → `DiffOp[]` (`equal | insert | delete | replace`, `old` on
   replace), `rebuildAfter` / `rebuildBefore` (both lossless). Alignment equality = same raw
-  token OR same skeleton (case/accent/apostrophe-insensitive), so an accent fix is a visible
+  token or same skeleton (case/accent/apostrophe-insensitive), so an accent fix is a visible
   `replace` and an inserted comma does not shift the alignment. Only two non-whitespace
-  tokens fuse into a `replace`. LCS is O(n·m) in tokens: ALWAYS bound the input upstream
+  tokens fuse into a `replace`. LCS is O(n·m) in tokens: always bound the input upstream
   (`Textarea maxLength`, and the server bound on `/api/run`: the agent's `maxPromptChars`, see
   _Agent contract_ in `docs/ai-capabilities.md`).
 - `lib/text/similarity.ts` — `diffStats` (whitespace-only ops ignored), `similarityPercent`
@@ -29,15 +29,15 @@ NOT here.
   UI locale) wins unless another language leads it by `LEAD_MARGIN` (half a vote): no match,
   only shared words, or a near-tie. Its tests also run every `corrector.examples.*` text found
   in `messages/*.json` (an app's tool examples), each against its own locale. A hint to
-  preselect a language flag next to an editor, NOT a classifier (short or mixed texts
+  preselect a language flag next to an editor, not a classifier (short or mixed texts
   can fail); derive it at render, never store it.
 
 ## Components (neutral API, `components/ui/`)
 
-- `Textarea` — `maxLength` (native), `showCount` (counter OUTSIDE `.mui-field` so the rotating
+- `Textarea` — `maxLength` (native), `showCount` (counter outside `.mui-field` so the rotating
   focus ring keeps hugging the field), `readOnly` (focusable, unlike `disabled`). Height is
   fixed by `rows` (no auto-grow).
-- `DiffView` + `DiffLegend` — renders ops as React text in `<ins>/<del>/<mark>`. NEVER
+- `DiffView` + `DiffLegend` — renders ops as React text in `<ins>/<del>/<mark>`. Never
   `dangerouslySetInnerHTML`: model output is text (see _Caching, response safety_ in
   `docs/ai-capabilities.md`). Its box copies the MUI multiline field (1rem, line-height
   1.4375em, 16.5px 14px padding), so `rows` equal ⇒ heights equal. Change both together.
@@ -58,7 +58,7 @@ NOT here.
 ## Hooks
 
 - `useDirtyGuard(isDirty)` — `run(action)` executes now, or opens a confirmation when the
-  input is dirty; wire `open/confirm/cancel` to `<ConfirmDialog>`. `isDirty` is DERIVED at
+  input is dirty; wire `open/confirm/cancel` to `<ConfirmDialog>`. `isDirty` is derived at
   render by the caller (e.g. `input.trim() !== "" && input !== loadedExample`).
 - `useElapsedSeconds(since)` — whole seconds since a `Date.now()` value; pair it with
   `useAiPendingSince()` (set by `store.setAiPending`) to show the wait on a pending button.
@@ -78,7 +78,7 @@ NOT here.
 5. When the source changes after a reply, the old diff is stale: derive "stale" at render
    (`source !== sourceOfReply`) and show the placeholder instead of a misleading diff.
 
-There is deliberately NO text-tool demo on the home page: a before/after editor is a
+There is deliberately no text-tool demo on the home page: a before/after editor is a
 product (e.g. a proofreading app), not a boilerplate section. The pieces are documented and
 exercised in Storybook (`UI/DiffView`, `UI/EditorPair`, `UI/ChoiceChips`, `UI/AiNotice`,
 `UI/Textarea`, `UI/Gauge`) and the pure logic in `tests/unit/text-*.test.ts`. `messages/*.json`

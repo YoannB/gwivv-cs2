@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Claude Code keeps session worktrees in .claude/worktrees/* (full checkouts with their own .next,
-// storybook-static, node_modules…). No tool of the Definition of done may scan them: ESLint once
-// reported ~1.9k errors from them. Each tool is ASKED (its own API), not just its config text.
+// storybook-static, node_modules…). No tool of the Definition of done may scan them (ESLint
+// alone would report ~1.9k errors from them). Each tool is asked (its own API), not just its config text.
 import { ESLint } from "eslint";
 import { readFileSync } from "node:fs";
 import { getFileInfo } from "prettier";
@@ -13,7 +13,7 @@ const WORKTREE_FILE = ".claude/worktrees/some-session/lib/file.ts";
 
 // `new ESLint()` loads eslint.config.mjs and every plugin it imports (typescript-eslint, Next,
 // React…) and Prettier resolves its config and ignore files: fast alone, but a loaded parallel
-// `npm run test` once pushed the ESLint case past Vitest's 5 s default (red, then green on rerun).
+// `npm run test` can push the ESLint case past Vitest's 5 s default.
 // The two cases that load a real tool get an explicit budget; the assertions are unchanged.
 const LOADS_A_TOOL = { timeout: 30_000 };
 

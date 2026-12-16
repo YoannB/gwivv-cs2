@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { AiError, clientErrorPayload, statusFor, type AiErrorCode } from "@/lib/ai/errors";
+import { AiError, clientErrorPayload, providerStatus, statusFor, type AiErrorCode } from "@/lib/ai/errors";
 import { describe, expect, it } from "vitest";
 
 describe("AiError", () => {
@@ -109,5 +109,34 @@ describe("statusFor", () => {
         expect(statusFor(null)).toBe(500);
         expect(statusFor(undefined)).toBe(500);
         expect(statusFor("nope")).toBe(500);
+    });
+});
+
+describe("providerStatus — busy detection on the structured status, never on words", () => {
+    it("reads statusCode (APICallError)", () => {
+        expect(providerStatus({ statusCode: 429, message: "x" })).toBe(429);
+    });
+    it("follows lastError (RetryError after the SDK retries)", () => {
+        expect(providerStatus({ message: "failed after 3 attempts", lastError: { statusCode: 429 } })).toBe(429);
+    });
+    it("follows cause", () => {
+        expect(providerStatus({ cause: { statusCode: 503 } })).toBe(503);
+    });
+    it("prefers lastError over cause", () => {
+        expect(providerStatus({ lastError: { statusCode: 429 }, cause: { statusCode: 500 } })).toBe(429);
+    });
+    it("ignores words in the message (generate, moderate, rate, 429)", () => {
+        expect(providerStatus(new Error("could not generate: moderate rate 429"))).toBeUndefined();
+    });
+    it("ignores a non-numeric statusCode", () => {
+        expect(providerStatus({ statusCode: "429" })).toBeUndefined();
+    });
+    it.each([undefined, null, "429", 429])("returns undefined for %j", (value) => {
+        expect(providerStatus(value)).toBeUndefined();
+    });
+    it("stops on a cyclic cause chain", () => {
+        const e: { cause?: unknown } = {};
+        e.cause = e;
+        expect(providerStatus(e)).toBeUndefined();
     });
 });

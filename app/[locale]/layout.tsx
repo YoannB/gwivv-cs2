@@ -2,6 +2,7 @@ import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Footer } from "@/components/layout/Footer";
 import { GtmScript } from "@/components/layout/GtmScript";
 import { Header } from "@/components/layout/Header";
+import { SiteBackground } from "@/components/layout/SiteBackground";
 import { SplashLoader } from "@/components/ui";
 import { CLIENT_MESSAGES } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
@@ -16,7 +17,7 @@ import type { ReactNode } from "react";
 const MAIN_ID = "main";
 
 // Segment layout: validates the locale, loads messages, sets up the providers and the chrome.
-// <html>/<body> and the beforeInteractive script live in app/layout.tsx (root).
+// <html>/<body> and the inline boot script live in app/layout.tsx (root).
 export function generateStaticParams() {
     return routing.locales.map((locale) => ({ locale }));
 }
@@ -43,6 +44,8 @@ export default async function LocaleLayout({
             <a href={`#${MAIN_ID}`} className="skip-link">
                 {t("skipToContent")}
             </a>
+            {/* Fixed site background of the wide page mode (null unless SITE_BACKGROUND is set). */}
+            <SiteBackground />
             <Header />
             <main id={MAIN_ID} tabIndex={-1}>
                 {children}

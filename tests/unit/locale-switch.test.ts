@@ -36,4 +36,16 @@ describe("switchTarget", () => {
     it("non-terminal dynamic route (unsupported): home", () => {
         expect(switchTarget("/[category]/list", "https://example.com/fr/x/list")).toEqual({ pathname: "/" });
     });
+
+    it("a listing page route keeps the number of the current URL (same in every locale)", () => {
+        expect(switchTarget("/articles/page/[n]", "https://example.com/fr/articles", "/fr/articles/page/3")).toEqual({
+            pathname: "/articles/page/[n]",
+            params: { n: "3" },
+        });
+    });
+
+    it("a listing page route without a current URL: the listing", () => {
+        expect(switchTarget("/articles/page/[n]", null)).toEqual({ pathname: "/articles" });
+        expect(switchTarget("/page/[n]", null, "/")).toEqual({ pathname: "/" });
+    });
 });

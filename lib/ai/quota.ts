@@ -1,10 +1,10 @@
 import "server-only";
-// SERVER AI quota (enforceable) — IO adapter of the lib/ai/quota-core.ts engine.
+// Server AI quota (enforceable) — IO adapter of the lib/ai/quota-core.ts engine.
 // Prod: Netlify Blobs with strong consistency + conditional writes (ETag), the only way
 // to get counters shared across serverless invocations without losing increments.
 // Dev/test (NODE_ENV !== production): process-local memory store.
 // Store missing/failing in prod => AI_QUOTA_FAIL_MODE (default "closed": 503), always
-// logged. The HARD financial cap remains the credit limit of the OpenRouter key.
+// logged. The hard financial cap remains the credit limit of the OpenRouter key.
 import { AI_DAILY_LIMIT } from "@/constants/site";
 import { getStore } from "@netlify/blobs";
 import { NextResponse } from "next/server";
@@ -32,22 +32,22 @@ const DEV_SECRET = "dev-quota-secret";
 const STORE_DEADLINE_MS = 4_000;
 
 // Memory singleton held by globalThis: each Route Handler may get its own
-// instance of this module (separate bundles); without it /api/run, /api/hello and the dev reset
+// instance of this module (separate bundles); without it /api/run and the dev reset
 // would see different counters.
 const devGlobal = globalThis as { __aiQuotaMemory?: CasStore };
 
 // fetch given to @netlify/blobs. Three roles:
-// 1. ORIGINAL fetch (not patched by Next, kept in `_nextOriginalFetch`): the patched
+// 1. Original fetch (not patched by Next, kept in `_nextOriginalFetch`): the patched
 //    fetch duplicates every response via body.tee() for its cache, and Blobs does
 //    `await res.body.cancel()` on a 404 => cancelling a tee branch never
 //    resolves, the CAS read hangs (observed in prod: GET 404 in 30 ms, then stuck).
 //    It also keeps Next from caching quota counters.
 // 2. Body fully read (bufferResponse): safety net in case Next's internal property
-//    disappears — a fresh Response with no pending stream can no longer hang on cancel.
+//    disappears — a fresh Response with no pending stream cannot hang on cancel.
 // 3. Logging: Blobs retries silently on 429/5xx/network errors. Every HTTP failure
-//    is logged (method + status, NEVER the URL: it may carry a signed token).
+//    is logged (method + status, never the URL: it may carry a signed token).
 //    404 (missing key) and 412 (stale ETag, CAS) are normal protocol replies.
-// AI_QUOTA_DEBUG=1: also traces the start and end of EVERY request (host only).
+// AI_QUOTA_DEBUG=1: also traces the start and end of every request (host only).
 const DEBUG = process.env.AI_QUOTA_DEBUG === "1";
 const originalFetch: typeof fetch =
     (globalThis.fetch as typeof fetch & { _nextOriginalFetch?: typeof fetch })._nextOriginalFetch ?? globalThis.fetch;
@@ -111,7 +111,7 @@ function logError(message: string, error: unknown): void {
 
 export type QuotaGate = { ok: true; ticket: QuotaTicket | null } | { ok: false; error: AiError; retryAfter?: number };
 
-/** Call BEFORE the LLM. ok:false => reply with quotaDeniedResponse(gate). */
+/** Call before the LLM. ok:false => reply with quotaDeniedResponse(gate). */
 export async function reserveQuota(ip: string): Promise<QuotaGate> {
     try {
         const { deps, secret } = resolveDeps();
@@ -151,7 +151,7 @@ export async function refundQuota(ticket: QuotaTicket | null): Promise<void> {
     }
 }
 
-/** DEV only: empties the memory store ("Reset limiter" button). No-op in prod. */
+/** Dev only: empties the memory store ("Reset limiter" button). No-op in prod. */
 export function resetDevQuota(): boolean {
     if (IS_PROD) return false;
     devGlobal.__aiQuotaMemory = undefined;

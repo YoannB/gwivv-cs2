@@ -1,8 +1,8 @@
 /* =====================================================================
-   globals.css — cascade MANIFEST for the global (non-MUI) styles.
+   globals.css — cascade manifest for the global (non-MUI) styles.
    Each file under styles/ is one former section of this file, moved verbatim.
-   The ORDER BELOW IS THE CASCADE ORDER: it reproduces the original single-file
-   order exactly, so it is NOT grouped by folder (e.g. styles/ui/* sits between
+   The order below is the cascade order: it reproduces the original single-file
+   order exactly, so it is not grouped by folder (e.g. styles/ui/* sits between
    home/showcase and home/seo-resources). Never reorder lines to "tidy" them;
    add a new file where its rules must win, and keep @import rules first.
    Which file owns what: docs/ui-material.md → "Styling system / CSS file ownership".

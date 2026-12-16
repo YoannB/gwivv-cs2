@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { useTranslations } from "next-intl";
 import { Icon } from "./Icon";
 
-// Shows the USAGE (count / limit). Hidden if limit <= 0.
+// Shows the usage (count / limit). Hidden if limit <= 0.
 // className enables the compact header variant (limit-badge--header).
 export function LimitBadge({ className }: { className?: string }) {
     const { hidden, count, limit } = useDailyLimiter();

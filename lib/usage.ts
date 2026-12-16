@@ -5,7 +5,7 @@ export interface UsageState {
     date: string;
     count: number;
 }
-// Day in the quota time zone (NEXT_PUBLIC_AI_QUOTA_TZ, UTC by default): the SAME cut as the
+// Day in the quota time zone (NEXT_PUBLIC_AI_QUOTA_TZ, UTC by default): the same cut as the
 // server quota keys (lib/ai/quota-pure.ts), so the badge resets when the server does.
 export function todayISO(d = new Date(), tz: string = AI_QUOTA_TZ): string {
     return dayIn(d.getTime(), tz);
@@ -22,7 +22,7 @@ export function canCall(usage: UsageState, limit: number): boolean {
     return limit > 0 && remaining(usage, limit) > 0;
 }
 
-// SERVER-ALIGNED COUNTER. /api/run and /api/hello send `quota.remaining` (credits left today on
+// SERVER-ALIGNED counter. /api/run sends `quota.remaining` (credits left today on
 // the server) whenever the server quota is enforced. The browser counter is only a display
 // convenience: when the server speaks, it wins. Tolerant: anything but a non-negative integer
 // is ignored (undefined), and the caller falls back to its own increment.

@@ -671,6 +671,17 @@
         "archive": "Archive",
         "archiveNotice": "Archived content: published a while ago and kept as it was, it may be out of date."
     },
+    "pagination": {
+        "nav": "Pagination",
+        "newer": "Newer",
+        "more": "Load more",
+        "loading": "Loading...",
+        "status": "Page {page} of {total}",
+        "pageTitle": "{title} - page {page}",
+        "pageDescription": "{intro} (page {page} of {total})",
+        "added": "{count, plural, one {# item added} other {# items added}}, page {page} of {total}.",
+        "end": "End of the list."
+    },
     "comments": {
         "title": "Comments",
         "notice": "Comments are provided by Disqus, a third-party service. Showing them loads Disqus, which may place its own cookies and process your data under its privacy policy.",

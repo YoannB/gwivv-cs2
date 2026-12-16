@@ -1,4 +1,4 @@
-// Render of an ARCHIVED entry (docs/articles.md → New and archive badges): the entry page shows the
+// Render of an archived entry (docs/articles.md → New and archive badges): the entry page shows the
 // Archive badge and the archive notice and never offers comments, and its card in a listing carries
 // the Archive badge, never New. The demo publishes no archived article, so the entry is an in-memory
 // fixture handed to the real page factory and feed (the content source is mocked): nothing is

@@ -20,7 +20,7 @@ import {
     truncate,
 } from "./model";
 
-// IO side of the social images (pure rules: lib/og/model.ts). Texts come from the SAME sources as
+// IO side of the social images (pure rules: lib/og/model.ts). Texts come from the same sources as
 // the pages' metadata: the messages namespace of OG_PAGES (title + description, else intro) and
 // the entry front matter, so the image never drifts from the page.
 

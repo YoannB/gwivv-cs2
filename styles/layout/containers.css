@@ -37,6 +37,19 @@
     display: block;
     min-width: 0;
 }
+/* No advertising layout (PageShell): one container, no rail. PAGE_WIDTH "default" keeps exactly
+   the rails layout's center column: 1280 - 2 x (160 + 24) = 912px, centered, only where the rails
+   were visible (above 1280px, like .page-shell__rail); below, the full container, as before. */
+@media (min-width: 1281px) {
+    .page-shell--default {
+        max-width: 912px;
+    }
+}
+/* PAGE_WIDTH "wide": the full container. Reading measure of its centered zones (hero subtitle,
+   FAQ), the same 912px as the default column. */
+.page-shell--wide {
+    --wide-measure: 912px;
+}
 @media (max-width: 1280px) {
     .page-shell {
         grid-template-columns: minmax(0, 1fr);
@@ -69,4 +82,158 @@
 .card:hover {
     box-shadow: var(--shadow-2);
     border-color: color-mix(in oklab, var(--accent-1) 45%, var(--border-2));
+}
+
+/* ===== Full-bleed image band (components/ui/Band.tsx; docs/seo-layout.md → Image-to-background
+   fade) =====
+   The picture (::before) spans the viewport width (inset calc(50% - 50vw), the overflow is cut by
+   html { overflow-x: clip }) while the children stay in the page column. Every edge listed in
+   `fade` is MASKED to transparent, never painted with --bg-0: the fixed site background shows
+   through instead of a straight edge. Vertical and horizontal fades are two mask layers,
+   intersected. The shade (::after) is a wash of --bg-0, so it follows the theme, masked by the
+   same vertical fade. Tuning: --band-fade (top/bottom depth), --band-fade-side (left/right depth),
+   --band-image-opacity, --band-shade-strength (edge), --band-shade-mid (at 38%); zero-specificity defaults, so any site class wins. */
+:where(.band) {
+    --band-fade: 25%;
+    --band-fade-side: 50%;
+    --band-image-opacity: 1;
+    --band-shade-strength: 85%;
+    --band-shade-mid: 55%;
+    --band-fade-top: 0%;
+    --band-fade-bottom: 0%;
+    --band-fade-left: 0%;
+    --band-fade-right: 0%;
+}
+:where(.band--fade-top) {
+    --band-fade-top: var(--band-fade);
+}
+:where(.band--fade-bottom) {
+    --band-fade-bottom: var(--band-fade);
+}
+:where(.band--fade-left) {
+    --band-fade-left: var(--band-fade-side);
+}
+:where(.band--fade-right) {
+    --band-fade-right: var(--band-fade-side);
+}
+.band {
+    position: relative;
+    isolation: isolate;
+}
+.band::before,
+.band::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    pointer-events: none;
+}
+.band::before {
+    background: var(--band-image) var(--band-position) / cover no-repeat;
+    opacity: var(--band-image-opacity);
+    -webkit-mask-image:
+        linear-gradient(
+            180deg,
+            transparent 0%,
+            #000 var(--band-fade-top),
+            #000 calc(100% - var(--band-fade-bottom)),
+            transparent 100%
+        ),
+        linear-gradient(
+            90deg,
+            transparent 0%,
+            #000 var(--band-fade-left),
+            #000 calc(100% - var(--band-fade-right)),
+            transparent 100%
+        );
+    mask-image:
+        linear-gradient(
+            180deg,
+            transparent 0%,
+            #000 var(--band-fade-top),
+            #000 calc(100% - var(--band-fade-bottom)),
+            transparent 100%
+        ),
+        linear-gradient(
+            90deg,
+            transparent 0%,
+            #000 var(--band-fade-left),
+            #000 calc(100% - var(--band-fade-right)),
+            transparent 100%
+        );
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+.band::after {
+    -webkit-mask-image: linear-gradient(
+        180deg,
+        transparent 0%,
+        #000 var(--band-fade-top),
+        #000 calc(100% - var(--band-fade-bottom)),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        180deg,
+        transparent 0%,
+        #000 var(--band-fade-top),
+        #000 calc(100% - var(--band-fade-bottom)),
+        transparent 100%
+    );
+}
+.band--shade-left::after {
+    background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--bg-0) var(--band-shade-strength), transparent) 0%,
+        color-mix(in oklab, var(--bg-0) var(--band-shade-mid), transparent) 38%,
+        transparent 70%
+    );
+}
+.band--shade-right::after {
+    background: linear-gradient(
+        270deg,
+        color-mix(in oklab, var(--bg-0) var(--band-shade-strength), transparent) 0%,
+        color-mix(in oklab, var(--bg-0) var(--band-shade-mid), transparent) 38%,
+        transparent 70%
+    );
+}
+.band--shade-bottom::after {
+    background: linear-gradient(
+        0deg,
+        color-mix(in oklab, var(--bg-0) var(--band-shade-strength), transparent) 0%,
+        transparent 55%
+    );
+}
+/* A foreground illustration on the band fades at its bottom too (--band-figure-fade). */
+.band__figure {
+    -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 var(--band-figure-fade, 22%));
+    mask-image: linear-gradient(0deg, transparent 0%, #000 var(--band-figure-fade, 22%));
+}
+/* Mobile (the hero breakpoint): the copy sits under the picture or on it, so the fades and the
+   shade become vertical and the crop moves to --band-position-mobile. */
+@media (max-width: 900px) {
+    :where(.band) {
+        --band-fade-left: 0%;
+        --band-fade-right: 0%;
+    }
+    .band::before {
+        background-position: var(--band-position-mobile);
+    }
+    .band--mobile-shade-none::after {
+        background: none;
+    }
+    .band--mobile-shade-bottom::after {
+        background: linear-gradient(
+            0deg,
+            color-mix(in oklab, var(--bg-0) var(--band-shade-strength), transparent) 0%,
+            transparent 55%
+        );
+    }
+    .band--mobile-shade-full::after {
+        background: radial-gradient(
+            ellipse 120% 70% at 50% 50%,
+            color-mix(in oklab, var(--bg-0) var(--band-shade-strength), transparent) 0%,
+            color-mix(in oklab, var(--bg-0) 45%, transparent) 70%,
+            transparent 100%
+        );
+    }
 }

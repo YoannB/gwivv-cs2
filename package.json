@@ -14,9 +14,8 @@
         "start": "next start",
         "lint": "eslint .",
         "typecheck": "tsc --noEmit",
-        "test": "vitest run",
+        "test": "vitest run --coverage",
         "test:watch": "vitest",
-        "test:coverage": "vitest run --coverage",
         "test:e2e": "playwright test",
         "storybook": "storybook dev -p 6006",
         "storybook:build": "storybook build",
@@ -70,5 +69,10 @@
         "typescript": "^5.9.3",
         "vite": "^8.3.4",
         "vitest": "^5.0.3"
+    },
+    "overrides": {
+        "@joshwooding/vite-plugin-react-docgen-typescript": {
+            "glob": "^14.0.9"
+        }
     }
 }

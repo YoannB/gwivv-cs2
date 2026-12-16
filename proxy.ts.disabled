@@ -1,7 +1,20 @@
 import createMiddleware from "next-intl/middleware";
+import { NextResponse, type NextRequest } from "next/server";
+import { PATHNAMES } from "./i18n/pathnames";
 import { routing } from "./i18n/routing";
+import { firstPageRedirect, pageSegments } from "./lib/articles/pagination";
 
-export const proxy = createMiddleware(routing);
+const intl = createMiddleware(routing);
+const PAGE_SEGMENTS = pageSegments(PATHNAMES);
+
+// Same behaviour as middleware.ts: a listing's "/page/1" is a 308 to the listing.
+export function proxy(request: NextRequest) {
+  const target = firstPageRedirect(request.nextUrl.pathname, PAGE_SEGMENTS);
+  if (target === null) return intl(request);
+  const url = request.nextUrl.clone();
+  url.pathname = target;
+  return NextResponse.redirect(url, 308);
+}
 
 export const config = {
   matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",

@@ -1,16 +1,33 @@
 import { AppSplash } from "@/components/ui/AppSplash";
 import { SPLASH } from "@/constants/site";
+import { SPLASH_MIN_MS, validateSplash } from "@/lib/splash";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 // The pre-hydration splash (app/layout.tsx → AppSplash) and its option SPLASH
 // (constants/site.ts; docs/seo-layout.md → Pre-hydration splash).
 
-describe("SPLASH — what the splash shows", () => {
-    it("is two booleans, logo and bar", () => {
-        expect(Object.keys(SPLASH).sort()).toEqual(["bar", "logo"]);
+describe("SPLASH — the site's splash settings", () => {
+    it("is enabled, logo, bar (booleans) and maxMs (a valid delay)", () => {
+        expect(Object.keys(SPLASH).sort()).toEqual(["bar", "enabled", "logo", "maxMs"]);
+        expect(typeof SPLASH.enabled).toBe("boolean");
         expect(typeof SPLASH.logo).toBe("boolean");
         expect(typeof SPLASH.bar).toBe("boolean");
+        expect(validateSplash(SPLASH)).toBe(SPLASH);
+    });
+});
+
+describe("validateSplash", () => {
+    const base = { enabled: true, logo: false, bar: true, maxMs: 3000 };
+
+    it("accepts an integer >= SPLASH_MIN_MS", () => {
+        expect(validateSplash({ ...base, maxMs: SPLASH_MIN_MS })).toEqual({ ...base, maxMs: SPLASH_MIN_MS });
+    });
+
+    it("rejects a too short, fractional or non-numeric delay", () => {
+        for (const maxMs of [SPLASH_MIN_MS - 1, 0, -1, 1500.5, Number.NaN, Infinity]) {
+            expect(() => validateSplash({ ...base, maxMs })).toThrow(/SPLASH.maxMs/);
+        }
     });
 });
 

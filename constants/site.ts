@@ -6,6 +6,7 @@ import {
     type CollectionConfig,
     type CollectionDefaults,
 } from "../lib/articles/collections";
+import { DEFAULT_PAGE_SIZE, validatePageSize } from "../lib/articles/pagination";
 import { resolveRules, validateRules, type ResolvedRules } from "../lib/articles/status";
 import {
     collectionHasComments,
@@ -15,11 +16,20 @@ import {
     type SiteComments,
 } from "../lib/comments";
 import { resolveTimeZone } from "../lib/day";
-import { isAiEnabled, isConsentRequired } from "../lib/flags";
+import {
+    isAdsEnabled,
+    isAiEnabled,
+    isConsentRequired,
+    validatePageWidth,
+    validateSiteBackground,
+    type PageWidth,
+    type SiteBackground,
+} from "../lib/flags";
 import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
+import { validateSplash, type SplashConfig } from "../lib/splash";
 
-// RELATIVE imports only (never `@/`): next.config.ts imports this file, and the config loader
+// Relative imports only (never `@/`): next.config.ts imports this file, and the config loader
 // does not resolve `@/` aliases in the files it imports.
 //
 // The site's identity and configuration, as plain values. The copy lives in
@@ -38,12 +48,38 @@ export const BASE_APP_URL = "https://github.com/YoannB/axons";
 export const SITE_URL: string = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 export const AI_DAILY_LIMIT = Number(process.env.NEXT_PUBLIC_AI_DAILY_LIMIT ?? 0) || 0;
 // AI feature switch. NEXT_PUBLIC_AI_ENABLED is computed by next.config.ts at build time from the
-// PRESENCE of OPENROUTER_API_KEY (only the boolean reaches the client, never the key). No key or a
+// presence of OPENROUTER_API_KEY (only the boolean reaches the client, never the key). No key or a
 // daily limit of 0 => every AI surface (buttons, counter, notices, dev reset) is hidden.
 export const AI_ENABLED = isAiEnabled(process.env.NEXT_PUBLIC_AI_ENABLED, AI_DAILY_LIMIT);
-// Time zone of the AI "day" (client counter AND server quota keys): empty => UTC.
+// Time zone of the AI "day" (client counter and server quota keys): empty => UTC.
 export const AI_QUOTA_TZ = resolveTimeZone(process.env.NEXT_PUBLIC_AI_QUOTA_TZ);
-export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
+// Advertising layout (docs/seo-layout.md → Ads): true = the site is designed for ads (ad rails
+// and slots, placeholders in development, reserved width in production); false (default) = a
+// wide site with no rail, no slot and no reserved space anywhere.
+export const ADVERTISING_LAYOUT: boolean = process.env.NEXT_PUBLIC_ADVERTISING_LAYOUT === "true";
+// Ad network client id; may arrive after go-live. Only meaningful with ADVERTISING_LAYOUT.
+export const ADVERTISING_CLIENT_ID: string = process.env.NEXT_PUBLIC_ADVERTISING_CLIENT_ID ?? "";
+// Ads declared (cookie banner purpose, legal pages) only with the layout AND a client id.
+export const ADS_ENABLED = isAdsEnabled(ADVERTISING_LAYOUT, ADVERTISING_CLIENT_ID);
+// Content width without the advertising layout (a design choice, not an env variable; no effect
+// when ADVERTISING_LAYOUT is true): "default" = the rails layout's center column (~912px),
+// centered, with no rail; "wide" = the full 1280px container with the centered wide home.
+export const PAGE_WIDTH: PageWidth = validatePageWidth("wide");
+// Fixed site background of the wide page mode (docs/seo-layout.md → Site background): images under
+// public/ (e.g. public/backgrounds/), one per screen shape, only the matching one is downloaded.
+// Example: { default: "/backgrounds/site-16x10.webp", wide: "/backgrounds/site-16x9.webp",
+// portrait: "/backgrounds/site-portrait.webp", portraitPosition: "center bottom" }.
+// null (Axons) = no background. Needs PAGE_WIDTH "wide" (any other value fails the build); ignored
+// with ADVERTISING_LAYOUT, like PAGE_WIDTH (components/layout/SiteBackground.tsx decides).
+export const SITE_BACKGROUND: SiteBackground | null = validateSiteBackground(
+    {
+        default: "/images/bg-desktop-16x10.webp",
+        wide: "/images/bg-desktop-16x9.webp",
+        portrait: "/images/bg-mobile-portrait.webp",
+        portraitPosition: "center bottom",
+    },
+    PAGE_WIDTH,
+);
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
 
 // Site chrome switches. A one-page tool can drop the header nav (the footer and the HTML sitemap
@@ -53,7 +89,7 @@ export const GITHUB_LINK_ENABLED: boolean = false;
 /** Brand word: SITE_NAME[0..BRAND_ACCENT_FROM) plain, the rest accented ("GWIVV " white, "CS2" orange). */
 export const BRAND_ACCENT_FROM: number = 6;
 
-/** MUI colours of one theme mode (hex): primary/secondary main and the text drawn ON the primary. */
+/** MUI colours of one theme mode (hex): primary/secondary main and the text drawn on the primary. */
 export interface PaletteMode {
     readonly primary: string;
     readonly secondary: string;
@@ -67,11 +103,14 @@ export const PALETTE: { readonly dark: PaletteMode; readonly light: PaletteMode 
 };
 
 /**
- * What the pre-hydration splash (`#app-splash`, rendered by app/layout.tsx) shows: `logo` = the
- * logo (class `.splash-logo`, animated by CSS) above the bar; `bar` = the animated progress bar
- * (docs/seo-layout.md → Pre-hydration splash).
+ * The pre-hydration splash (`#app-splash`, rendered by app/layout.tsx; docs/seo-layout.md →
+ * Pre-hydration splash). It shows only when JavaScript runs and leaves on hydration.
+ * `enabled: false` = no splash. `logo` = the logo (class `.splash-logo`, animated by CSS) above the
+ * bar; `bar` = the animated progress bar. `maxMs` = safety net: it fades out after that delay even
+ * if hydration has not happened (slow JS). 3000: lets a logo animation finish (the breath cycle is
+ * 2.6 s; derived sites draw theirs) and rarely cuts a normal mobile hydration short.
  */
-export const SPLASH: { readonly logo: boolean; readonly bar: boolean } = { logo: false, bar: true };
+export const SPLASH: SplashConfig = validateSplash({ enabled: true, logo: false, bar: true, maxMs: 3000 });
 
 export type LocaleCode = "fr" | "en" | "es" | "de" | "it" | "pt";
 export interface LocaleMeta {
@@ -81,7 +120,7 @@ export interface LocaleMeta {
     active: boolean;
 }
 
-// Display metadata of every SUPPORTED locale. `active` = served on this site (NEXT_PUBLIC_LOCALES,
+// Display metadata of every supported locale. `active` = served on this site (NEXT_PUBLIC_LOCALES,
 // single source in i18n/locales.ts): the language switcher lists active locales only.
 const LOCALE_META: Omit<LocaleMeta, "active">[] = [
     { code: "fr", native: "Français", flag: "🇫🇷" },
@@ -110,22 +149,28 @@ export const ARTICLES_COLLECTION = {
     enabled: ARTICLES_ENABLED,
     href: "/articles",
     itemHref: "/articles/[slug]",
+    pageHref: "/articles/page/[n]",
     namespace: "pages.articles",
     schemaType: "BlogPosting",
 } as const satisfies CollectionConfig;
 export const COLLECTIONS = validateCollections([ARTICLES_COLLECTION]);
 export type Collection = (typeof COLLECTIONS)[number];
 export const getCollection = (id: string): Collection => findCollection(COLLECTIONS, id);
-// "New" / "Archive" badge rules and comments switch of EVERY collection; a collection's own value
+// "New" / "Archive" badge rules and comments switch of every collection; a collection's own value
 // wins. e.g. { newForDays: 90, archiveBefore: "2018-01-01" }. No rule => no badge
 // (docs/articles.md → New and archive badges). `comments: true` shows comments under the
-// non-archived entries, ACTIVE ONLY with a Disqus shortname (see COMMENTS below).
-export const COLLECTION_DEFAULTS: CollectionDefaults = { comments: true };
+// non-archived entries, active only with a Disqus shortname (see COMMENTS below). `pageSize`: entries
+// per listing page of the collections that declare a `pageHref` (docs/articles.md → Pagination).
+export const COLLECTION_DEFAULTS: CollectionDefaults = { comments: true, pageSize: DEFAULT_PAGE_SIZE };
 validateRules(COLLECTION_DEFAULTS, "COLLECTION_DEFAULTS");
+validatePageSize(COLLECTION_DEFAULTS.pageSize, "COLLECTION_DEFAULTS");
 validateCommentsSwitch(COLLECTION_DEFAULTS, "COLLECTION_DEFAULTS");
 /** Badge rules of a collection: its own newForDays / archiveBefore, else the site defaults. */
 export const collectionRules = (collection: CollectionConfig): ResolvedRules =>
     resolveRules(collection, COLLECTION_DEFAULTS);
+/** Entries per listing page of a collection: its own pageSize, else the site default. */
+export const collectionPageSize = (collection: CollectionConfig): number =>
+    collection.pageSize ?? COLLECTION_DEFAULTS.pageSize ?? DEFAULT_PAGE_SIZE;
 /** Routes of the disabled collections (nav and sitemap.xml skip them). */
 export const HIDDEN_HREFS: readonly string[] = hiddenHrefs(COLLECTIONS);
 export const ENABLED_COLLECTIONS = COLLECTIONS.filter((c) => c.enabled);
@@ -174,7 +219,7 @@ export const CONSENT_REQUIRED = isConsentRequired({
     commentsEnabled: COMMENTS_ENABLED,
 });
 
-// Pages with their OWN social image (logical href → messages namespace with title + description
+// Pages with their own social image (logical href → messages namespace with title + description
 // or intro), then the enabled collection listings. Entries of enabled collections are automatic;
 // any other page shares the home image (lib/seo.ts, docs/seo-layout.md → Social images).
 export const OG_PAGES: Readonly<Record<string, string>> = buildOgPages(
@@ -399,10 +444,8 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
     { id: "allstar", label: "Allstar", href: "https://allstar.gg/u/Gwivv" },
 ];
 
-// SYMMETRIC, THIN vertical rails (160x600): symmetry kept (the 160/300
-// asymmetry looked bad) AND breathing room in the center (~912px on a 1280 container) => the
-// feature-strip and the hero are no longer squashed. Do NOT go back to 300: 300+300 steals
-// 600px from the content and squeezes the feature-strip.
+// Two symmetric 160x600 rails leave ~912px of content on a 1280 container. 300px rails
+// would take 600px from the content and squeeze the hero and the feature strip.
 export const AD_SIZES = {
     verticalRight: { w: 160, h: 600 },
     verticalLeft: { w: 160, h: 600 },

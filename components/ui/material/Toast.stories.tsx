@@ -10,16 +10,16 @@ const noop = () => {};
 /**
  * Demo wrapper.
  *
- * OPENING PARITY: `visible` is `false` by default, so the Docs page
+ * Opening parity: `visible` is `false` by default, so the Docs page
  * only shows one `Button` per variant instead of `Snackbar`s stacked
  * in the portal. The toast shows on click, one at a time; auto-hide
  * (or the close button) closes it and brings the button back.
  * The open button uses the `Button` facade (not a raw `<button>`)
  * to match the web interface rendering (halo / gradient).
  *
- * PROGRESS BAR (`showProgress`): the `toastProgress` CSS animation is
- * NOT infinite (`forwards`); `key={generation}` therefore remounts the `Toast` node
- * on every re-display, which REPLAYS the bar from scaleX(1). Without this
+ * Progress bar (`showProgress`): the `toastProgress` CSS animation is
+ * not infinite (`forwards`); `key={generation}` therefore remounts the `Toast` node
+ * on every re-display, which replays the bar from scaleX(1). Without this
  * remount, a toast re-displayed on the same node would keep the bar already at
  * scaleX(0) (invisible). That is why `generation` exists, not a detail.
  */
@@ -172,7 +172,7 @@ export const ManualDismissal: Story = {
  * Visible countdown bar. Longer duration so that the linear scaleX(1)->scaleX(0)
  * is readable by eye; the bar and the auto-hide start at the
  * same instant (mount) and last `duration`, so they end
- * together. The `showProgress` control stays active on ALL the other
+ * together. The `showProgress` control stays active on all the other
  * stories (Controls tab): you can toggle it on the fly on Info,
  * Warning, etc., without a dedicated story.
  */

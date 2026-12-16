@@ -4,12 +4,15 @@ import { parseSkill } from "@/lib/ai/parse-skill";
 import type { LoadedSkill } from "@/lib/ai/skill-pure";
 import { describe, expect, it } from "vitest";
 
-// BASELINE: PURE composition, no fs/network/mock. Each it locks ONE branch of
+// Baseline: pure composition, no fs/network/mock. Each it locks one branch of
 // composeRun (required prompt, agent/skill/resources sections, tolerant filter, precedence
 // by source, inputs substitution). Fixtures are really parsed (not literals) to also exercise
-// parse-agent/parse-skill. NB: top-level fixtures MUST have their closing `---`
+// parse-agent/parse-skill. NB: top-level fixtures must have their closing `---`
 // (the parser fails fast on the frontmatter) — an omission crashes the whole module
 // at import (const evaluated before any `it`), hence a "0 test / Failed Suites".
+
+// The site default model (`OPENROUTER_MODEL`, passed by run()).
+const SITE_MODEL = "site/default";
 
 const AGENT = parseAgent(`---
 id: hello
@@ -41,27 +44,33 @@ const skillWith = (resources: { relPath: string; content: string }[]): LoadedSki
 
 describe("composeRun — required prompt", () => {
     it("throws on an empty prompt (!user branch)", () => {
-        expect(() => composeRun({ prompt: "" })).toThrow(/prompt/);
+        expect(() => composeRun({ defaultModel: SITE_MODEL, prompt: "" })).toThrow(/prompt/);
     });
     it("throws on a whitespace-only prompt", () => {
-        expect(() => composeRun({ prompt: "   \n " })).toThrow(/prompt/);
+        expect(() => composeRun({ defaultModel: SITE_MODEL, prompt: "   \n " })).toThrow(/prompt/);
     });
     it("prompt over the default bound, no agent => throws (DEFAULT_MAX_PROMPT_CHARS branch)", () => {
-        expect(() => composeRun({ prompt: "a".repeat(DEFAULT_MAX_PROMPT_CHARS + 1) })).toThrow(/too long/);
+        expect(() =>
+            composeRun({ defaultModel: SITE_MODEL, prompt: "a".repeat(DEFAULT_MAX_PROMPT_CHARS + 1) }),
+        ).toThrow(/too long/);
     });
     it("prompt exactly at the default bound => accepted", () => {
-        expect(composeRun({ prompt: "a".repeat(DEFAULT_MAX_PROMPT_CHARS) }).messages).toHaveLength(1);
+        expect(
+            composeRun({ defaultModel: SITE_MODEL, prompt: "a".repeat(DEFAULT_MAX_PROMPT_CHARS) }).messages,
+        ).toHaveLength(1);
     });
     it("agent bound wins over the default (agent.maxPromptChars branch)", () => {
         const short = parseAgent("---\nid: s\nmaxPromptChars: 5\n---\nsys");
-        expect(() => composeRun({ prompt: "abcdef", agent: short })).toThrow(/6 > 5/);
-        expect(composeRun({ prompt: "  abcde  ", agent: short }).messages[1].content).toBe("abcde");
+        expect(() => composeRun({ defaultModel: SITE_MODEL, prompt: "abcdef", agent: short })).toThrow(/6 > 5/);
+        expect(composeRun({ defaultModel: SITE_MODEL, prompt: "  abcde  ", agent: short }).messages[1].content).toBe(
+            "abcde",
+        );
     });
     it("prompt only => user message only + DEFAULTS (!system branch, src undefined)", () => {
-        const c = composeRun({ prompt: " hi " });
+        const c = composeRun({ defaultModel: SITE_MODEL, prompt: " hi " });
         expect(c.messages).toEqual([{ role: "user", content: "hi" }]);
         expect(c).toMatchObject({
-            model: "openrouter/free",
+            model: SITE_MODEL,
             temperature: 0.7,
             maxTokens: 300,
             timeoutMs: 25000,
@@ -69,13 +78,30 @@ describe("composeRun — required prompt", () => {
     });
 });
 
+describe("composeRun — site default model", () => {
+    it("agent without model => the site default, never the skill's model (precedence by source)", () => {
+        const bare = parseAgent("---\nid: bare\n---\nsys");
+        const c = composeRun({
+            defaultModel: SITE_MODEL,
+            prompt: "t",
+            agent: bare,
+            skill: skillWith([]),
+            inputs: { locale: "fr", namespace: "n" },
+        });
+        expect(c.model).toBe(SITE_MODEL);
+        expect(c.temperature).toBe(0.7);
+    });
+    it("skill without model => the site default", () => {
+        const bare = parseSkill("---\nname: n\ndescription: d\n---\nproc");
+        expect(
+            composeRun({ defaultModel: SITE_MODEL, prompt: "t", skill: { ...bare, id: "n", resources: [] } }).model,
+        ).toBe(SITE_MODEL);
+    });
+});
+
 describe("composeRun — system sections", () => {
     it("agent only => Agent profile section rendered, agent params", () => {
-        const c = composeRun({
-            prompt: "t",
-            agent: AGENT,
-            inputs: { locale: "fr" },
-        });
+        const c = composeRun({ defaultModel: SITE_MODEL, prompt: "t", agent: AGENT, inputs: { locale: "fr" } });
         expect(c.messages[0]).toEqual({
             role: "system",
             content: "## Agent profile\nReply in fr.",
@@ -90,6 +116,7 @@ describe("composeRun — system sections", () => {
     });
     it("skill only => Skill procedure section (+ no resources => no resources section)", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             skill: skillWith([]),
             inputs: { locale: "fr", namespace: "nav" },
@@ -105,6 +132,7 @@ describe("composeRun — system sections", () => {
     });
     it("agent+skill => both sections, agent then skill", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             agent: AGENT,
             skill: skillWith([]),
@@ -115,6 +143,7 @@ describe("composeRun — system sections", () => {
     });
     it("resources present => Skill resources section serialized", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             skill: skillWith([{ relPath: "tool.json", content: "{}" }]),
             inputs: { locale: "fr", namespace: "n" },
@@ -130,6 +159,7 @@ describe("composeRun — resource filter (tolerant)", () => {
     ]);
     it("includeResources restricted to the requested relPaths", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             skill,
             inputs: { locale: "fr", namespace: "n" },
@@ -141,6 +171,7 @@ describe("composeRun — resource filter (tolerant)", () => {
     });
     it("requested but missing path => ignored without crash (filter branch)", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             skill,
             inputs: { locale: "fr", namespace: "n" },
@@ -150,6 +181,7 @@ describe("composeRun — resource filter (tolerant)", () => {
     });
     it("includeResources absent => all resources (!include branch)", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             skill,
             inputs: { locale: "fr", namespace: "n" },
@@ -163,6 +195,7 @@ describe("composeRun — resource filter (tolerant)", () => {
 describe("composeRun — param precedence (per whole source)", () => {
     it("agent present => its params win over the skill (src=agent branch)", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             agent: AGENT,
             skill: skillWith([]),
@@ -173,6 +206,7 @@ describe("composeRun — param precedence (per whole source)", () => {
     });
     it("no agent, skill present => skill params (src=skill branch)", () => {
         const c = composeRun({
+            defaultModel: SITE_MODEL,
             prompt: "t",
             skill: skillWith([]),
             inputs: { locale: "fr", namespace: "n" },
@@ -183,12 +217,7 @@ describe("composeRun — param precedence (per whole source)", () => {
 
 describe("composeRun — substitution inputs", () => {
     it("unknown placeholders become empty in agent AND skill (?? '')", () => {
-        const c = composeRun({
-            prompt: "t",
-            agent: AGENT,
-            skill: skillWith([]),
-            inputs: {},
-        });
+        const c = composeRun({ defaultModel: SITE_MODEL, prompt: "t", agent: AGENT, skill: skillWith([]), inputs: {} });
         expect(c.messages[0]!.content).toContain("Reply in .");
         expect(c.messages[0]!.content).toContain("Do  in .");
     });

@@ -6,7 +6,7 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Server-renders, then HYDRATES (the real first-visit path): every value React writes to
+// Server-renders, then hydrates (the real first-visit path): every value React writes to
 // <html data-theme> is recorded. The boot script's value is simulated by presetting data-theme.
 
 function Probe() {
@@ -33,11 +33,11 @@ function stubSystem(system: "light" | "dark") {
 async function hydrateAndRecord(bootValue: "light" | "dark"): Promise<string[]> {
     const html = document.documentElement;
     html.dataset.theme = bootValue;
-    // renderToString runs with `window` defined (jsdom) but React uses the SERVER snapshots.
+    // renderToString runs with `window` defined (jsdom) but React uses the server snapshots.
     container.innerHTML = renderToString(tree);
     const writes: string[] = [];
     const observer = new MutationObserver((records) => {
-        // Writes batched into one callback: each value is the NEXT record's oldValue, the last
+        // Writes batched into one callback: each value is the next record's oldValue, the last
         // one the live attribute (reading only the live value would hide a corrected flash).
         records.forEach((r, i) => writes.push((records[i + 1]?.oldValue ?? html.dataset.theme) || ""));
     });

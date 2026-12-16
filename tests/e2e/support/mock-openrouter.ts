@@ -1,13 +1,13 @@
-// FAKE OpenRouter for the server-contract E2E (tests/e2e/api-run-output.spec.ts). Started by
+// Fake OpenRouter for the server-contract E2E (tests/e2e/api-run-output.spec.ts). Started by
 // playwright.config.ts as a second webServer (`node tests/e2e/support/mock-openrouter.ts`, Node
 // strips the types), and the app under test points at it with OPENROUTER_BASE_URL. It lets a
-// spec decide the MODEL REPLY, so the route's handling of that reply (output contract, refund,
+// spec decide the model reply, so the route's handling of that reply (output contract, refund,
 // `quota.remaining`) is tested end to end without ever reaching the real provider.
 //
 // Protocol: the spec's prompt is `mock:{"id":"<unique>","reply":"<model reply>"}`. The mock
 // answers an OpenAI-style chat completion whose content is `reply`, and remembers `id`;
 // GET /seen?id=<unique> tells the spec the call really came here (a reused dev server started
-// WITHOUT OPENROUTER_BASE_URL would otherwise go to the real provider unnoticed).
+// without OPENROUTER_BASE_URL would otherwise go to the real provider unnoticed).
 // Erasable TypeScript only (no enum, no parameter property): run directly by Node 24.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 

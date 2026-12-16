@@ -2,7 +2,7 @@
 import { useCallback, useState } from "react";
 
 // Asks before an action would discard unsaved user input (load an example, reset a form,
-// switch a preset). `isDirty` is DERIVED by the caller at render (e.g. input !== source), so
+// switch a preset). `isDirty` is derived by the caller at render (e.g. input !== source), so
 // the hook holds only the pending action. Pair it with <ConfirmDialog>:
 //
 //   const guard = useDirtyGuard(input.trim() !== "" && input !== loadedExample);

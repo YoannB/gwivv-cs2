@@ -1,7 +1,7 @@
 import type { Link } from "@/i18n/routing";
 import type { DiffOp } from "@/lib/text/diff";
 import type { ComponentProps, ReactNode } from "react";
-// CLEAN application types: no sx, classes or MUI types cross this API.
+// Clean application types: no sx, classes or MUI types cross this API.
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 /** Internal route: a typed pathname of `i18n/routing` (localized by next-intl's Link). */
@@ -45,8 +45,8 @@ interface AppButtonActionProps extends AppButtonBaseProps {
     href?: undefined;
     external?: never;
     /**
-     * Long action in progress: same spinner and look as `loading`, but WITHOUT the native
-     * `disabled` attribute (`aria-disabled` + `aria-busy`), so the button KEEPS the focus; clicks
+     * Long action in progress: same spinner and look as `loading`, but without the native
+     * `disabled` attribute (`aria-disabled` + `aria-busy`), so the button keeps the focus; clicks
      * and Enter/Space are ignored (`onClick` is not called, a submit does not submit).
      */
     busy?: boolean;
@@ -70,7 +70,7 @@ export interface AppInputProps extends AppFieldProps {
     type?: string;
 }
 export interface AppTextareaProps extends AppFieldProps {
-    /** Visible lines. The height is FIXED (no auto-grow), so two areas with the same `rows` align. */
+    /** Visible lines. The height is fixed (no auto-grow), so two areas with the same `rows` align. */
     rows?: number;
     /** Hard cap on the number of characters (native maxlength). */
     maxLength?: number;
@@ -217,7 +217,7 @@ export interface AppTabsProps {
     activeId: string;
     /** Accessible name of the tab strip (a <nav> for links, a group for panel switches). */
     ariaLabel: string;
-    /** Called for tabs WITHOUT href. */
+    /** Called for tabs without href. */
     onSelect?: (id: string) => void;
     onClose?: (id: string) => void;
     /** Accessible label of the close buttons, e.g. (label) => `Close ${label}`. */
@@ -245,8 +245,32 @@ export interface AppTerminalProps {
     rows?: number;
     /**
      * Live log (default true): role="log" + aria-live="polite", new lines are announced. Set false
-     * for STATIC content (a code sample, a file listing): a plain named, focusable region.
+     * for static content (a code sample, a file listing): a plain named, focusable region.
      */
     live?: boolean;
     className?: string;
+}
+/** An edge of a Band image that touches the page (masked to transparent). */
+export type AppBandEdge = "top" | "bottom" | "left" | "right";
+/** Side of the copy, where a Band lays its readability shade (built from --bg-0). */
+export type AppBandShade = "none" | "left" | "right" | "bottom";
+/** Band shade below the mobile breakpoint (900px), where the copy sits under the picture or on it. */
+export type AppBandMobileShade = "none" | "bottom" | "full";
+export interface AppBandProps {
+    /** Root-relative image path under public/ (e.g. "/images/band.webp"); fails the build otherwise. */
+    image: string;
+    /** CSS background-position of the picture (default "center"). */
+    position?: string;
+    /** Below 900px (default: `position`). */
+    mobilePosition?: string;
+    /** Edges masked to transparent (default top + bottom). Left/right fades apply above 900px only. */
+    fade?: readonly AppBandEdge[];
+    /** Readability shade on the copy side (default "none"). */
+    shade?: AppBandShade;
+    /** Shade below 900px (default "bottom" when `shade` is set, else "none"). */
+    mobileShade?: AppBandMobileShade;
+    id?: string;
+    className?: string;
+    ariaLabelledby?: string;
+    children: ReactNode;
 }

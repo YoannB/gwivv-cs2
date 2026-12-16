@@ -3,11 +3,11 @@ import { COOKIE_THEME } from "../../lib/cookies";
 import { LS_THEME_MODE } from "../../lib/storage";
 import { themeToggle } from "./support/home";
 
-// Theme flash at hydration: EVERY value <html data-theme> takes during the load is recorded by a
+// Theme flash at hydration: every value <html data-theme> takes during the load is recorded by a
 // MutationObserver installed before any page script (addInitScript), so a value written and then
 // corrected within the same load (a one-frame flash, invisible to a final-state assertion) still
 // fails the spec. The `data-theme` the server HTML ships with is a parse-time default the head
-// boot script replaces before the first paint: only WRITES (attribute mutations) are recorded.
+// boot script replaces before the first paint: only writes (attribute mutations) are recorded.
 //
 // Each test uses a fresh context (Playwright's default): no cookie, no localStorage.
 
@@ -22,7 +22,7 @@ async function recordThemeWrites(page: Page) {
         const writes: string[] = [];
         window.__themeWrites = writes;
         new MutationObserver((records) => {
-            // Several writes can be batched into one callback: each value is the NEXT record's
+            // Several writes can be batched into one callback: each value is the next record's
             // oldValue, the last one the live attribute (the live value alone hides a corrected flash).
             records.forEach((r, i) => {
                 const value = records[i + 1]?.oldValue ?? (r.target as Element).getAttribute("data-theme");

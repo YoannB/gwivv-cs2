@@ -1,4 +1,4 @@
-// PURE module (no process.env, no next-intl, no React): comments under collection entries.
+// Pure module (no process.env, no next-intl, no React): comments under collection entries.
 // The site declares a provider (constants/site.ts `COMMENTS_PROVIDER`), each collection opts in
 // (`comments: true`, or `COLLECTION_DEFAULTS.comments`), and the shortname comes from
 // NEXT_PUBLIC_DISQUS_SHORTNAME first, then the provider's `shortname`. No declaration or no
@@ -10,7 +10,7 @@ export interface SiteComments {
     readonly provider: "disqus";
     /**
      * Disqus shortname (Admin → Settings → General). Optional: NEXT_PUBLIC_DISQUS_SHORTNAME, when
-     * set, WINS over this value (one build per environment, e.g. a preview forum).
+     * set, wins over this value (one build per environment, e.g. a preview forum).
      */
     readonly shortname?: string;
 }
@@ -55,7 +55,7 @@ export function validateCommentsSwitch(value: CommentsSwitch, where: string): vo
     }
 }
 
-/** Does this collection show comments? Needs resolved comments AND the collection's (or default) switch. */
+/** Does this collection show comments? Needs resolved comments and the collection's (or default) switch. */
 export function collectionHasComments(
     resolved: ResolvedComments | null,
     collection: CommentsSwitch,
@@ -64,7 +64,7 @@ export function collectionHasComments(
     return resolved !== null && (collection.comments ?? defaults.comments ?? false);
 }
 
-/** Comments are active on the site when at least one ENABLED collection shows them. */
+/** Comments are active on the site when at least one enabled collection shows them. */
 export function commentsActive(
     resolved: ResolvedComments | null,
     collections: readonly (CommentsSwitch & { readonly enabled: boolean })[],
@@ -75,7 +75,7 @@ export function commentsActive(
 
 /**
  * Stable thread identifier: `<collection>/<entry id>/<locale>`. Independent of the URL and of the
- * translated slug (renaming a slug keeps the thread). One thread PER TRANSLATION: a Disqus thread
+ * translated slug (renaming a slug keeps the thread). One thread per translation: a Disqus thread
  * stores one URL and one title, and readers answer in the page's language, so a shared thread
  * would mix languages and point every notification at a single translation.
  */

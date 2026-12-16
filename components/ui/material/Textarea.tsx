@@ -46,7 +46,7 @@ export function Textarea({
         </div>
     );
     if (!counted) return field;
-    // The counter sits OUTSIDE .mui-field so the rotating focus ring keeps hugging the field.
+    // The counter sits outside .mui-field so the rotating focus ring keeps hugging the field.
     return (
         <div className="field-counted">
             {field}

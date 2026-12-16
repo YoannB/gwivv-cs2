@@ -1,32 +1,36 @@
 /* ===== Hero: player identity ===== */
-/* Full-bleed band: the scene fills the width, the content follows the 1280px container. */
+/* Full-bleed Band (components/ui/Band.tsx; docs/seo-layout.md → Image-to-background fade): the
+   scene spans the viewport and is masked to transparent at its bottom, the --bg-0 shade sits on the
+   copy side (vertical below 900px), and the content follows the page column. Only the tuning lives
+   here. Contrast of the copy over the scene (measured in both themes, desktop and mobile): the Band
+   masks its shade separately from the picture, so in the bottom fade more picture shows under the
+   intro than with the former single layer; the shade at 38% is 80% (doc: 70%) to keep the copy at
+   least as readable, the picture is lighter below 900px, and in the light theme (dark copy over a
+   dark scene) the picture is lighter still. */
 .hero {
+    --band-fade: 45%;
+    --band-image-opacity: 0.9;
+    --band-shade-strength: 100%;
+    --band-shade-mid: 80%;
     /* How far the statistics card (styles/home/stats.css, negative margin-top) overlaps the hero's
        bottom: the copy keeps clear of it, only the illustration runs under the card. Keep in sync. */
     --stats-overlap: 96px;
     position: relative;
     /* Under the sticky header (64px) when reached from the header's Profile link. */
     scroll-margin-top: 64px;
-    isolation: isolate;
-    overflow: hidden;
     min-height: min(78vh, 760px);
     display: flex;
     align-items: stretch;
 }
-/* The scene, darkened on the left where the copy sits. Its bottom is MASKED to transparent (not
-   painted with --bg-0): it dissolves into the fixed site background below instead of ending on a
-   straight edge. */
-.hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-        linear-gradient(90deg, var(--bg-0) 0%, color-mix(in oklab, var(--bg-0) 70%, transparent) 38%, transparent 70%),
-        url("/images/hero-scene.webp") right center / cover no-repeat;
-    opacity: 0.9;
-    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+[data-theme="light"] .hero {
+    --band-image-opacity: 0.6;
+}
+@media (max-width: 900px) {
+    /* The brand word sits on the scene's sky: lighter still, so no mid tone of the picture meets
+       the dark orange of "CS2". */
+    [data-theme="light"] .hero {
+        --band-image-opacity: 0.25;
+    }
 }
 .hero__inner {
     position: relative;
@@ -34,9 +38,7 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: center;
     width: 100%;
-    max-width: min(1280px, 100%);
-    margin-inline: auto;
-    padding: 48px 20px calc(32px + var(--stats-overlap));
+    padding: 48px 0 calc(32px + var(--stats-overlap));
 }
 .hero__copy {
     position: relative;
@@ -143,23 +145,61 @@
 @media (max-width: 900px) {
     .hero {
         --stats-overlap: 40px;
+        /* Dimmer than on desktop: the orange "CS2" sits on the orange sky of the scene. */
+        --band-image-opacity: 0.5;
         min-height: 0;
     }
-    .hero::before {
-        background:
-            linear-gradient(0deg, var(--bg-0) 0%, transparent 45%),
-            url("/images/hero-scene.webp") 70% center / cover no-repeat;
-    }
+    /* The brand word sits in the plain sky at the top left of the illustration, not over the
+       character's dark outfit and bright orange (WCAG contrast); the eyebrow and the rest of the
+       copy follow under the illustration, below its faded bottom. The copy box steps aside
+       (display: contents) so its children join this grid; the second row takes the rest of the
+       illustration's height. */
     .hero__inner {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
         padding-top: 16px;
     }
+    .hero__copy {
+        display: contents;
+    }
     .hero__figure {
-        order: -1;
-        margin: 0 -20px -18% 0;
+        grid-row: 1 / 3;
+        grid-column: 1;
+        margin: 0 -20px 0 0;
     }
     .hero__title {
-        font-size: clamp(2.6rem, 14vw, 4.2rem);
+        position: relative;
+        z-index: 1;
+        grid-row: 1;
+        grid-column: 1;
+        justify-self: start;
+        margin-top: 12px;
+        font-size: clamp(2.2rem, 10vw, 3.4rem);
+    }
+    /* A tight halo in the page colour (follows the theme) outlines the brand word and the eyebrow
+       where the sky or the buildings stay close to their colour. It replaces the soft black glow,
+       which darkened the gradient of "CS2" and the light-theme sky behind the dark letters. The
+       gradient word takes it as a filter: a text-shadow would paint over its clipped background. */
+    .hero__eyebrow,
+    .hero__title {
+        text-shadow:
+            0 0 2px var(--bg-0),
+            0 0 6px color-mix(in oklab, var(--bg-0) 85%, transparent);
+    }
+    .hero__title-accent {
+        text-shadow: none;
+        filter: drop-shadow(0 0 2px var(--bg-0)) drop-shadow(0 0 5px color-mix(in oklab, var(--bg-0) 80%, transparent));
+    }
+    .hero__eyebrow,
+    .hero__motto,
+    .hero__intro,
+    .hero__social {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+    }
+    .hero__motto {
+        justify-self: start;
     }
 }
 

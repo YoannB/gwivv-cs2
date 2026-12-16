@@ -1,9 +1,13 @@
 /* ===== Loader / Splash ===== */
+/* The splash shows only when JavaScript runs: the boot script (lib/boot-script.ts) adds `js` on
+   <html> before the first paint. Without JS it stays display:none and the content shows at once.
+   It leaves on hydration (SplashLoader -> .is-leaving) or, at the latest, when the boot script's
+   SPLASH.maxMs timer adds `splash-timeout` on <html>. Hidden, never removed. */
 #app-splash {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    display: grid;
+    display: none;
     /* place-content groups logo + bar in the middle (default align-content would stretch the
        rows and push them to the quarters of the screen); place-items centers each one. */
     place-content: center;
@@ -14,7 +18,11 @@
         opacity 0.4s ease,
         visibility 0s linear 0.4s;
 }
-#app-splash.is-leaving {
+html.js #app-splash {
+    display: grid;
+}
+#app-splash.is-leaving,
+html.splash-timeout #app-splash {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -70,6 +78,40 @@ body:has(.root-not-found) #app-splash {
     100% {
         transform: translateX(320%);
     }
+}
+/* Client navigation in progress (NavPending inside the header/footer links, docs/seo-layout.md →
+   Pre-hydration splash): one thin bar under the sticky header, the loader bar's gradient full width.
+   Fixed: inside the header its containing block is the header (backdrop-filter), so the bar sits on
+   the header's bottom edge; a footer link places it at the same height (64px header). Shown only
+   after a short delay, so a fast navigation never flashes it. */
+.nav-pending {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 64px;
+    z-index: 41;
+    height: 3px;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+}
+.site-header .nav-pending {
+    top: auto;
+    bottom: -2px;
+}
+.nav-pending.is-pending {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s ease 0.15s;
+}
+.nav-pending.is-pending::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    animation: bar 1.1s ease-in-out infinite;
 }
 .loader__text {
     font-size: 0.8rem;

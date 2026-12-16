@@ -1,4 +1,4 @@
-// PURE skill logic: deterministic serialization and input validation.
+// Pure skill logic: deterministic serialization and input validation.
 // No node:fs, no server-only, no network dependency.
 // This module must stay importable by Vitest and 100% branch-testable.
 import type { SkillDef } from "./parse-skill";
@@ -26,7 +26,7 @@ export function assertCapabilityId(id: string): string {
     return id;
 }
 
-// DETERMINISTIC serialization: binary sort by relPath (not localeCompare, which depends
+// Deterministic serialization: binary sort by relPath (not localeCompare, which depends
 // on the runtime locale => not reproducible), each resource in a block tagged
 // with its path.
 export function serializeSkillResources(resources: SkillResource[]): string {
@@ -37,8 +37,8 @@ export function serializeSkillResources(resources: SkillResource[]): string {
     return sorted.map((r) => `### Resource: ${r.relPath}\n${r.content.trim()}\n`).join("\n");
 }
 
-// Validation of the REQUIRED inputs declared by the skill, with PASS-THROUGH of
-// undeclared keys (e.g. `locale` injected by the route, required by the AGENT but not by the
+// Validation of the required inputs declared by the skill, with PASS-THROUGH of
+// undeclared keys (e.g. `locale` injected by the route, required by the agent but not by the
 // skill): only what the skill declares is normalized (trim/slice), nothing else
 // is dropped. Error = plain Error (mapped to invalid 400 by run).
 export function validateSkillInputs(skill: SkillDef, raw: Record<string, unknown>): Record<string, string> {

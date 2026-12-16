@@ -3,10 +3,10 @@ import MuiAlert from "@mui/material/Alert";
 import Snackbar from "@mui/material/Snackbar";
 import type { CSSProperties } from "react";
 import type { AppToastView } from "../types";
-// Anchored BOTTOM-LEFT: the sticky video occupies the bottom right (right:24/bottom:24),
-// toasts used to overlap it. The vertical offset that avoids the Netlify badge is set in CSS
+// Anchored bottom-left: the sticky video occupies the bottom right (right:24/bottom:24) and
+// toasts would overlap it. The vertical offset that avoids the Netlify badge is set in CSS
 // (material/index.css, .MuiSnackbar-anchorOriginBottomLeft).
-// data-severity: NEUTRAL attribute set by the facade, targeted by material/index.css
+// data-severity: neutral attribute set by the facade, targeted by material/index.css
 // for the severity background color (robust against MUI's internal .MuiAlert-filled*
 // classes, whose generation changes across versions).
 // showProgress: opt-in countdown bar, rendered as the .toast-with-progress pseudo-element

@@ -1,5 +1,5 @@
 // Filesystem loading of skills. IO module, deliberately separate from skill-pure.ts.
-// As per docs/testing.md, this module is NOT covered by mocked unit tests:
+// As per docs/testing.md, this module is not covered by mocked unit tests:
 // it belongs to E2E / integration.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -13,7 +13,7 @@ function skillDir(id: string): string {
     return path.join(process.cwd(), "capabilities", "skills", id);
 }
 
-// DETERMINISTIC recursive walk of the skill folder, manifest excluded.
+// Deterministic recursive walk of the skill folder, manifest excluded.
 // Reads files only; relPath relative to the folder, separators normalized to "/".
 function collectResources(dir: string, base: string): SkillResource[] {
     const out: SkillResource[] = [];

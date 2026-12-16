@@ -1,11 +1,11 @@
-/* Styles TIED TO MATERIAL UI only (see docs/ui-material.md). Imported by MaterialProviders. */
+/* Styles tied to material UI only (see docs/ui-material.md). Imported by MaterialProviders. */
 
 /* ===== Native controls: cancel the intrinsic width (size/cols) ===== */
 /* An <input>/<textarea> keeps an intrinsic width that defines its min-content;
-   min-width:0 on the MUI WRAPPER does NOT propagate to the native element. Without this, the
+   min-width:0 on the MUI wrapper does not propagate to the native element. Without this, the
    grid column refuses to shrink and the min-content bubbles up to the container
    (e.g. a forced 768px). So min-width:0 + width/max-width:100% are set on the
-   native elements AND the MUI roots, here, at the adapter boundary. */
+   native elements and the MUI roots, here, at the adapter boundary. */
 .mui-field input,
 .mui-field textarea,
 .mui-field select,
@@ -22,7 +22,7 @@
     width: 100%;
 }
 
-/* ===== Field: FIXED light border (MUI outline) + SOLID, SMOOTH rotating ring ===== */
+/* ===== Field: fixed light border (MUI outline) + solid, smooth rotating ring ===== */
 @property --angle {
     syntax: "<angle>";
     initial-value: 0deg;
@@ -101,7 +101,7 @@
     border-radius: var(--radius-lg) !important;
 }
 
-/* ===== Dialog close button: DEDICATED keyframe that ENDS visible ===== */
+/* ===== Dialog close button: dedicated keyframe that ends visible ===== */
 .dialog-close {
     position: absolute;
     top: 10px;
@@ -177,7 +177,7 @@
     }
 }
 
-/* ===== Toasts: 2-CLASS SPECIFICITY + BOTTOM-LEFT anchoring ===== */
+/* ===== Toasts: 2-CLASS specificity + BOTTOM-LEFT anchoring ===== */
 .MuiSnackbar-root .MuiAlert-root {
     border-radius: var(--radius-md) !important;
     box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55) !important;
@@ -243,14 +243,14 @@
    {bottom,left} (see its anti-badge comment), so a responsive useMediaQuery
    would switch the .MuiSnackbar-anchorOrigin* classes between SSR and
    client => hydration mismatch. The CSS applies identically on both sides.
-   !important on ALL layout props: .MuiSnackbar-anchorOriginBottomLeft
+   !important on all layout props: .MuiSnackbar-anchorOriginBottomLeft
    has the same specificity (0,1,0) as .MuiSnackbar-root and the injection order
    of Emotion / static CSS is not guaranteed => on a tie, without !important, the anchoring
    rule would win and the toast would stay at the bottom. bottom:auto cancels the
    anti-badge bottom:56px, with no conflict: there is no Netlify badge at the top.
-   Centered with left:0;right:0;margin-inline:auto + width:fit-content => NO
+   Centered with left:0;right:0;margin-inline:auto + width:fit-content => no
    overridden transform => MUI's Grow transition (which animates the child, not the root)
-   stays intact. Targets .MuiSnackbar-root = STABLE root class, present whatever
+   stays intact. Targets .MuiSnackbar-root = stable root class, present whatever
    the anchorOrigin. The Snackbar being portaled into body (disablePortal
    false by default) and body/html having neither transform nor filter, fixed stays
    relative to the viewport => top:76px is valid. ===== */

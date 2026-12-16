@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
 const LANGS: DetectableLanguage[] = ["fr", "en", "es", "de", "it", "pt"];
 
 // Short, typo-laden social-media texts (the hard case: few words, missing accents). The French
-// one was detected as Spanish ("que", "en") before the weighted lists.
+// one shares "que" and "en" with Spanish: the weighted lists must still pick French.
 const FIXTURES: [DetectableLanguage, string][] = [
     [
         "fr",

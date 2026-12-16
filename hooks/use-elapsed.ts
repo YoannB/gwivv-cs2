@@ -2,7 +2,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 // Whole seconds elapsed since `since` (a Date.now() value), 0 when `since` is null.
-// The clock is an EXTERNAL system read through useSyncExternalStore: an interval notifies
+// The clock is an external system read through useSyncExternalStore: an interval notifies
 // React once per second while a caller is active, so there is no setState in an effect and
 // no stale value when a new wait starts (the result is derived from `since` at render).
 // Typical use: `useElapsedSeconds(useAiPendingSince())` to show "12 s" on a pending button.

@@ -8,6 +8,7 @@ coverage/
 storybook-static/
 playwright-report/
 test-results/
+.lighthouseci/
 next-env.d.ts
 next.config.compiled.js
 tsconfig.tsbuildinfo

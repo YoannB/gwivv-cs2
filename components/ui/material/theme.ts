@@ -1,7 +1,7 @@
 import { PALETTE, type PaletteMode } from "@/constants/site";
 import { createTheme, type Theme, type ThemeOptions } from "@mui/material/styles";
 
-// The mode IS PASSED AS A PARAMETER (no more hard-coded 'dark'): otherwise CssBaseline paints the
+// The mode is a parameter (never a hard-coded 'dark'): otherwise CssBaseline paints the
 // <body> #121212 and field texts stay light => light mode breaks.
 //
 // background.default/paper = 'transparent' so that styles/tokens.css (--* tokens) keeps
@@ -39,7 +39,7 @@ export function buildTheme(mode: "light" | "dark", palette: PaletteMode = PALETT
                 },
             },
             // CssBaseline injects `body { background-color: var(--mui-palette-background-default);
-            // color: var(--mui-palette-text-primary) }` AFTER styles/base.css (Emotion): the transparent
+            // color: var(--mui-palette-text-primary) }` after styles/base.css (Emotion): the transparent
             // background erased --bg-0, and a palette built for the other mode (Storybook) painted the
             // text white on light. Re-point both at the tokens so styles/tokens.css stays authoritative.
             MuiCssBaseline: {

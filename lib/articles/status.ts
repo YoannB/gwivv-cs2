@@ -1,5 +1,5 @@
-// PURE module (no clock, no next-intl, no fs): the "New" and "Archive" status of a collection
-// entry. "Today" is always INJECTED as a calendar day (YYYY-MM-DD) computed by the caller in the
+// Pure module (no clock, no next-intl, no fs): the "New" and "Archive" status of a collection
+// entry. "Today" is always injected as a calendar day (YYYY-MM-DD) computed by the caller in the
 // site's time zone (next-intl `timeZone`), so the logic is deterministic and testable.
 // docs/articles.md → New and archive badges.
 import { isValidIsoDate, type Article, type ListedArticle } from "./parse";
@@ -8,7 +8,7 @@ import { isValidIsoDate, type Article, type ListedArticle } from "./parse";
 export interface CollectionRules {
     /** An entry is "new" for this many days after its `date`. 0 / absent => no "New" badge. */
     readonly newForDays?: number;
-    /** Entries dated BEFORE this day (YYYY-MM-DD, exclusive) are archives. Absent => none. */
+    /** Entries dated before this day (YYYY-MM-DD, exclusive) are archives. Absent => none. */
     readonly archiveBefore?: string;
 }
 
@@ -56,7 +56,7 @@ export function isArchived(article: Pick<Article, "date" | "archived">, rules: R
 }
 
 /**
- * "New" = not an archive AND dated less than `newForDays` days before `today` (day 0 = the
+ * "New" = not an archive and dated less than `newForDays` days before `today` (day 0 = the
  * publication day; a future date counts as new). A 0 window never marks anything new.
  */
 export function entryStatus(
