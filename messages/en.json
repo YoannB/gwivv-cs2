@@ -20,7 +20,7 @@
     },
     "hero": {
         "eyebrow": "Counter-Strike 2 player",
-        "motto": "La patience est une arme.",
+        "motto": "Patience is a weapon.",
         "intro": "Counter-Strike 2 enthusiast, always chasing precision and the right timing.",
         "socialLabel": "GWIVV on gaming and video platforms",
         "illustrationAlt": "Illustration of GWIVV in tactical gear, holding a rifle",
@@ -98,7 +98,7 @@
         "metaDescription": "An original in-browser range: spot the right target, hold, then strike. Reaction time, time to damage and head precision, against the 10 best on the leaderboard.",
         "game": {
             "title": "Sage Range",
-            "motto": "La patience est une arme.",
+            "motto": "Patience is a weapon.",
             "intro": "A decision and precision trainer. Targets rise on three rails; some must fall, others must be left alone. Read them, hold until the right moment, then take them down, ideally with one shot to the head.",
             "rulesTitle": "Rules of engagement",
             "ruleValid": "Orange target: hostile. Unarmoured it falls to one hit; armour (vest, helmet) takes two hits where it covers.",
