@@ -25,6 +25,13 @@
 [data-theme="light"] .hero {
     --band-image-opacity: 0.6;
 }
+@media (max-width: 900px) {
+    /* The copy sits on the scene: lighter still, so no mid tone of the picture meets the dark
+       orange of the brand word. */
+    [data-theme="light"] .hero {
+        --band-image-opacity: 0.4;
+    }
+}
 .hero__inner {
     position: relative;
     display: grid;
