@@ -95,7 +95,7 @@
     },
     "range": {
         "metaTitle": "Sage Range - decision and precision trainer",
-        "metaDescription": "An original in-browser range: spot the right target, hold, then strike. Reaction time, time to damage and head precision, against the global top 10.",
+        "metaDescription": "An original in-browser range: spot the right target, hold, then strike. Reaction time, time to damage and head precision, against the 10 best on the leaderboard.",
         "game": {
             "title": "Sage Range",
             "motto": "La patience est une arme.",
@@ -138,7 +138,7 @@
             "controlPauseKey": "Esc",
             "bestTitle": "Personal best",
             "bestNone": "No score yet",
-            "boardTitle": "Global top 10",
+            "boardTitle": "The 10 best on the leaderboard",
             "boardEmpty": "No record yet. Be the first.",
             "boardLoading": "Loading the leaderboard...",
             "boardUnavailable": "The leaderboard is unavailable right now.",
@@ -185,7 +185,7 @@
             "shareCopied": "Copied to clipboard",
             "shareText": "I scored {score} on Sage Range ({difficulty}). Can you beat it?",
             "shareSessionText": "{score} on Sage Range ({difficulty}). Can you beat it?",
-            "submitTitle": "You made the global top 10",
+            "submitTitle": "You made the 10 best on the leaderboard",
             "submit": "Save my score",
             "submitting": "Verifying the session...",
             "submitted": "Ranked #{rank}",

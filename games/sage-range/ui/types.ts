@@ -153,7 +153,7 @@ export type SubmitResult =
     | { ok: true; rank: number | null; score: number; name: string; boards: Boards }
     | { ok: false; error: "identity" | "steam" | "name" | "rejected" | "duplicate" | "rate" | "unavailable" };
 
-/** Global top scores, provided by the host (transport and server are the host's business). */
+/** The top scores of the board, provided by the host (transport and server are the host's business). */
 export interface SageRangeLeaderboard {
     load(): Promise<Boards | null>;
     submit(payload: SubmissionPayload): Promise<SubmitResult>;

@@ -95,7 +95,7 @@
     },
     "range": {
         "metaTitle": "Sage Range - treino de decisão e precisão",
-        "metaDescription": "Um estande de tiro original no navegador: identifique o alvo certo, espere e acerte. Tempo de reação, time to damage e precisão na cabeça, contra o top 10 mundial.",
+        "metaDescription": "Um estande de tiro original no navegador: identifique o alvo certo, espere e acerte. Tempo de reação, time to damage e precisão na cabeça, contra os 10 melhores do ranking.",
         "game": {
             "title": "Sage Range",
             "motto": "La patience est une arme.",
@@ -138,7 +138,7 @@
             "controlPauseKey": "Esc",
             "bestTitle": "Recorde pessoal",
             "bestNone": "Ainda sem pontuação",
-            "boardTitle": "Top 10 mundial",
+            "boardTitle": "Os 10 melhores do ranking",
             "boardEmpty": "Ainda sem recorde. Seja o primeiro.",
             "boardLoading": "Carregando a classificação...",
             "boardUnavailable": "A classificação está indisponível no momento.",
@@ -185,7 +185,7 @@
             "shareCopied": "Copiado para a área de transferência",
             "shareText": "Fiz {score} no Sage Range ({difficulty}). Consegue superar?",
             "shareSessionText": "{score} no Sage Range ({difficulty}). Consegue superar?",
-            "submitTitle": "Você entrou no top 10 mundial",
+            "submitTitle": "Você entrou nos 10 melhores do ranking",
             "submit": "Salvar minha pontuação",
             "submitting": "Verificando a sessão...",
             "submitted": "Posição n.º {rank}",
