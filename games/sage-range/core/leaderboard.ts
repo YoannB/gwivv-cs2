@@ -1,4 +1,4 @@
-// Global top scores, one board per difficulty. Pure: the storage (server side) and the transport
+// Top scores, one board per difficulty. Pure: the storage (server side) and the transport
 // (client side) are injected by the host site; this module only reads, ranks and inserts.
 import { BOARD_ID, isDifficulty, type Difficulty } from "./config";
 import { cleanDisplayName } from "./names";
