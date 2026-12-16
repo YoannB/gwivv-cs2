@@ -7,7 +7,8 @@
    switches to its full-width radial shade (mobileShade="full").
    --band-fade-side is 70% (doc: 60%): the linear side fade then lets through no more picture
    behind the copy than the former stepped mask (35% at a quarter of the width), so the text
-   contrast does not drop. */
+   contrast does not drop. Below 900px (stacked copy over the picture) the picture is at 0.6; in the
+   light theme (dark copy over a dark picture) it is lighter and the wash stronger. */
 .range-teaser {
     --band-fade-side: 70%;
     --band-image-opacity: 0.9;
@@ -15,12 +16,22 @@
     scroll-margin-top: 64px;
     color: var(--text-1);
 }
+[data-theme="light"] .range-teaser {
+    --band-image-opacity: 0.5;
+    --band-shade-strength: 95%;
+    --band-shade-mid: 70%;
+}
+@media (max-width: 900px) {
+    .range-teaser {
+        --band-image-opacity: 0.6;
+    }
+}
 @media (min-width: 901px) {
     .range-teaser::after {
         background: radial-gradient(
             ellipse 70% 85% at 18% 50%,
-            color-mix(in oklab, var(--bg-0) 85%, transparent) 0%,
-            color-mix(in oklab, var(--bg-0) 55%, transparent) 50%,
+            color-mix(in oklab, var(--bg-0) var(--band-shade-strength), transparent) 0%,
+            color-mix(in oklab, var(--bg-0) var(--band-shade-mid), transparent) 50%,
             transparent 100%
         );
     }
@@ -118,9 +129,6 @@ a.range-teaser__cta:hover .range-teaser__crosshair {
 @media (max-width: 640px) {
     /* Stacked: the picture fills the band behind the copy, still faded top and bottom, and the
        shade covers the whole width so the text stays readable on top of it. */
-    .range-teaser {
-        --band-image-opacity: 0.6;
-    }
     .range-teaser__inner {
         min-height: 0;
         padding-block: 64px;

@@ -2,12 +2,16 @@
 /* Full-bleed Band (components/ui/Band.tsx; docs/seo-layout.md → Image-to-background fade): the
    scene spans the viewport and is masked to transparent at its bottom, the --bg-0 shade sits on the
    copy side (vertical below 900px), and the content follows the page column. Only the tuning lives
-   here. */
+   here. Contrast of the copy over the scene (measured in both themes, desktop and mobile): the Band
+   masks its shade separately from the picture, so in the bottom fade more picture shows under the
+   intro than with the former single layer; the shade at 38% is 80% (doc: 70%) to keep the copy at
+   least as readable, the picture is lighter below 900px, and in the light theme (dark copy over a
+   dark scene) the picture is lighter still. */
 .hero {
     --band-fade: 45%;
     --band-image-opacity: 0.9;
     --band-shade-strength: 100%;
-    --band-shade-mid: 70%;
+    --band-shade-mid: 80%;
     /* How far the statistics card (styles/home/stats.css, negative margin-top) overlaps the hero's
        bottom: the copy keeps clear of it, only the illustration runs under the card. Keep in sync. */
     --stats-overlap: 96px;
@@ -17,6 +21,9 @@
     min-height: min(78vh, 760px);
     display: flex;
     align-items: stretch;
+}
+[data-theme="light"] .hero {
+    --band-image-opacity: 0.6;
 }
 .hero__inner {
     position: relative;
@@ -131,6 +138,7 @@
 @media (max-width: 900px) {
     .hero {
         --stats-overlap: 40px;
+        --band-image-opacity: 0.75;
         min-height: 0;
     }
     .hero__inner {
