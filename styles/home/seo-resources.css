@@ -58,7 +58,7 @@
         transform: none;
     }
 }
-/* Close button: shown ONLY in pinned mode, because that is where it gets
+/* Close button: shown only in pinned mode, because that is where it gets
    in the way. Absolutely positioned in the corner of the fixed player, same
    signature as .dialog-close (rotation on hover). The <button class="seo-video-close">
    lives inside .seo-video (components/home/SeoResources.tsx); its onClick calls the
@@ -238,7 +238,7 @@
         bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--footer-clearance, 0px));
     }
 }
-/* Short (9:16) player: the placeholder must keep the SAME ratio as the media, otherwise the
+/* Short (9:16) player: the placeholder must keep the same ratio as the media, otherwise the
    content below jumps by the height difference when the player pins (docs/seo-layout.md).
    Narrower in flow and when pinned, so a portrait video does not cover half the viewport. */
 .seo-video-slot--short {

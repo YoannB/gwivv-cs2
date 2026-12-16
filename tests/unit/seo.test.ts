@@ -9,10 +9,13 @@ const routing = vi.hoisted(() => ({
     defaultLocale: "en",
 }));
 
-type Href = string | { pathname: string; params: { slug: string } };
+type Href = string | { pathname: string; params: Record<string, string> };
 
 const getPathname = vi.hoisted(() => ({ locale, href }: { locale: string; href: Href }) => {
-    const path = typeof href === "string" ? href : href.pathname.replace("[slug]", href.params.slug);
+    const path =
+        typeof href === "string"
+            ? href
+            : Object.entries(href.params).reduce((p, [k, v]) => p.replace(`[${k}]`, v), href.pathname);
     if (locale === routing.defaultLocale) {
         return path;
     }
@@ -32,7 +35,15 @@ vi.mock("@/i18n/routing", () => ({
     getPathname,
 }));
 
-import { articleJsonLd, articleMetadata, articlePath, pageMetadata } from "@/lib/seo";
+import {
+    articleJsonLd,
+    articleMetadata,
+    articlePath,
+    listingPageMetadata,
+    listingPagePath,
+    newestEntryDate,
+    pageMetadata,
+} from "@/lib/seo";
 
 describe("pageMetadata — base metadata", () => {
     it("returns the given title and description", () => {
@@ -174,6 +185,32 @@ const BOTH: ArticleEntry = {
 };
 const FR_ONLY: ArticleEntry = { id: "demo", translations: { fr: article("fr", "bonjour") } };
 
+describe("newestEntryDate", () => {
+    const entry = (id: string, dates: Record<string, string>): ArticleEntry => ({
+        id,
+        translations: Object.fromEntries(Object.entries(dates).map(([locale, date]) => [locale, { date } as Article])),
+    });
+
+    it("is undefined without entries", () => {
+        expect(newestEntryDate([])).toBeUndefined();
+    });
+
+    it("is undefined when no entry has a translation", () => {
+        expect(newestEntryDate([entry("a", {})])).toBeUndefined();
+    });
+
+    it("picks the newest date across entries and translations", () => {
+        const entries = [entry("a", { en: "2026-01-05", fr: "2026-03-01" }), entry("b", { en: "2026-02-10" })];
+        expect(newestEntryDate(entries)).toBe("2026-03-01");
+    });
+
+    it("keeps the first of equal dates and ignores older ones", () => {
+        expect(
+            newestEntryDate([entry("a", { en: "2026-03-01" }), entry("b", { en: "2026-03-01", fr: "2025-12-31" })]),
+        ).toBe("2026-03-01");
+    });
+});
+
 describe("articlePath", () => {
     it("builds the localized path with the translated slug", () => {
         expect(articlePath("fr", "bonjour")).toBe("/fr/articles/bonjour");
@@ -265,5 +302,54 @@ describe("articleJsonLd", () => {
         expect(json).not.toContain("<");
         expect(JSON.parse(json).headline).toBe("</script><b>");
         expect(JSON.parse(json)).not.toHaveProperty("image");
+    });
+});
+
+describe("listingPagePath", () => {
+    it("page 1 (or no page route) is the listing itself", () => {
+        expect(listingPagePath("/articles" as never, "/articles/page/[n]" as never, "fr", 1)).toBe("/fr/articles");
+        expect(listingPagePath("/articles" as never, undefined, "en", 3)).toBe("/articles");
+    });
+
+    it("page N >= 2 is the page route with its number", () => {
+        expect(listingPagePath("/articles" as never, "/articles/page/[n]" as never, "fr", 2)).toBe(
+            "/fr/articles/page/2",
+        );
+    });
+});
+
+describe("listingPageMetadata", () => {
+    const meta = (href: string, locale = "fr") =>
+        listingPageMetadata({
+            title: "Articles - page 2",
+            listingTitle: "Articles",
+            description: "Intro (page 2 sur 3)",
+            href: href as never,
+            pageHref: `${href}/page/[n]` as never,
+            page: 2,
+            locale,
+        });
+
+    it("canonical = the page itself, hreflang = the same page in every locale", () => {
+        const { alternates, title, description } = meta("/legal");
+        expect(title).toBe("Articles - page 2");
+        expect(description).toBe("Intro (page 2 sur 3)");
+        expect(alternates?.canonical).toBe("https://example.com/fr/legal/page/2");
+        expect(alternates?.languages).toEqual({
+            en: "https://example.com/legal/page/2",
+            fr: "https://example.com/fr/legal/page/2",
+            "x-default": "https://example.com/legal/page/2",
+        });
+    });
+
+    it("shares the listing's own social image, described by the listing title", () => {
+        const { openGraph } = meta("/legal");
+        expect(JSON.stringify(openGraph?.images)).toContain("/og/fr/legal.png");
+        expect(JSON.stringify(openGraph?.images)).toContain('"alt":"Articles"');
+    });
+
+    it("a listing without its own image shares the home image", () => {
+        const { openGraph } = meta("/about", "en");
+        expect(JSON.stringify(openGraph?.images)).toContain('"alt":"Site"');
     });
 });

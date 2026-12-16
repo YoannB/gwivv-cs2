@@ -6,10 +6,10 @@ import { useEffect, useRef } from "react";
 import type { AppTabsProps } from "./types";
 
 // Two modes per tab, chosen by `href`:
-// - LINK tab (href): a real <a> with aria-current="page" inside a <nav>. The URL is the source
+// - Link tab (href): a real <a> with aria-current="page" inside a <nav>. The URL is the source
 //   of truth, so a direct URL, a reload and back/forward all land on the right tab. This is the
 //   accessible pattern for navigation (a role="tablist" would be wrong for page changes).
-// - PANEL tab (no href): a <button aria-pressed> calling onSelect (switch a view in place).
+// - Panel tab (no href): a <button aria-pressed> calling onSelect (switch a view in place).
 // Long labels are truncated (full text in title); the strip scrolls horizontally on small
 // screens and keeps the active tab in view.
 export function Tabs({ items, activeId, ariaLabel, onSelect, onClose, closeLabel, className }: AppTabsProps) {
@@ -17,7 +17,7 @@ export function Tabs({ items, activeId, ariaLabel, onSelect, onClose, closeLabel
     const allLinks = items.every((t) => t.href);
 
     // Bring the active tab into view: a non-destructive DOM sync (scroll position), no state.
-    // Scrolls the STRIP only (horizontal scrollLeft). Never scrollIntoView: it scrolls every
+    // Scrolls the strip only (horizontal scrollLeft). Never scrollIntoView: it scrolls every
     // scrollable ancestor, the window included, so a strip below the fold made the page jump
     // to it on load.
     useEffect(() => {

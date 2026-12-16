@@ -65,4 +65,11 @@ describe("EntryBadges / ArticleTeaser", () => {
         expect(html).toMatch(/class="entry-badge entry-badge--archive".*>Archive</);
         expect(html).not.toContain("entry-badge--new");
     });
+
+    it("carries no MUI/Emotion class: a card appended by load more needs no CSS from its page", () => {
+        const status = entryStatus({ date: "2026-11-16" }, { newForDays: 90 }, "2026-11-16");
+        const html = teaser(badgesFor(status, LABELS));
+        expect(html).toContain("entry-badge--new");
+        expect(html).not.toMatch(/\b(css-[a-z0-9]|Mui)/);
+    });
 });

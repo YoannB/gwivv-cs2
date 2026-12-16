@@ -1,4 +1,4 @@
-// SCHEDULED Netlify function (outside Next): daily purge of the "ai-quota" store.
+// Scheduled Netlify function (outside Next): daily purge of the "ai-quota" store.
 // Netlify Blobs has no TTL: without this purge, every day leaves ~1 key per active IP.
 // Deletes the day directories < today (quota time zone, UTC by default), in batches, within a time budget
 // below the execution limit of a scheduled function; the rest goes to the next run.

@@ -4,7 +4,7 @@ import { LOCALES } from "../../i18n/locales";
 import { DEFAULT_LOCALE } from "./support/locale-path";
 import { localized } from "./support/pathnames";
 
-// Teaser links of every collection listing point to the translation's OWN URL as the middleware
+// Teaser links of every collection listing point to the translation's own URL as the middleware
 // serves it (localePrefix "as-needed"): never `/<default>/…`, which answers 307. Site-agnostic:
 // runs for whatever default locale and collections the build declares.
 

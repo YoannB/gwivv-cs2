@@ -13,11 +13,11 @@ export function useTheme() {
     const prefersDark = useMediaQuery("(prefers-color-scheme: dark)");
     const hydrated = useHydrated();
 
-    // "system" resolution = value derived DURING render (no state, no effect).
+    // "system" resolution = value derived during render (no state, no effect).
     const effective: "light" | "dark" = mode === "system" ? (prefersDark ? "dark" : "light") : mode;
 
-    // DOM synchronization (external system): mutation only, NO setState → legitimate effect.
-    // NEVER from server snapshots: during the hydration render `mode` is the store's server
+    // DOM synchronization (external system): mutation only, no setState → legitimate effect.
+    // Never from server snapshots: during the hydration render `mode` is the store's server
     // default ("system") and `prefersDark` is false, so `effective` would be "light" whatever the
     // visitor chose or the OS says. The boot script (lib/boot-script.ts) already painted the right
     // value; React writes only once it reads the client snapshots, which resolve to that same value.

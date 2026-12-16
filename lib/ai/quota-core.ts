@@ -1,4 +1,4 @@
-// Server quota engine: RESERVE before the LLM call, REFUND after a failure or an
+// Server quota engine: reserve before the LLM call, refund after a failure or an
 // empty reply. Storage-agnostic: it only talks to an injected `CasStore` (compare-and-swap
 // by ETag), with injected clock/randomness/sleep => testable without network or mocks.
 // Adapters: Netlify Blobs (lib/ai/quota.ts) and memory (createMemoryStore, dev/tests).
@@ -60,7 +60,7 @@ export class QuotaTimeoutError extends Error {
     }
 }
 
-// Race between `work` and a deadline. Needed because @netlify/blobs retries SILENTLY
+// Race between `work` and a deadline. Needed because @netlify/blobs retries silently
 // (5 × 5 s on 429/5xx/network errors): unbounded, the Netlify function is killed at ~30 s
 // before the fail mode applies. `work` is not cancelled (Blobs exposes no
 // abort), but the HTTP response goes out in time.
@@ -72,8 +72,8 @@ export function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
     return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
 }
 
-// Reads the body ENTIRELY and returns a fresh Response, with no pending stream. Cancelling its
-// body (what @netlify/blobs does on a 404) can no longer hang, even if `res` is a
+// Reads the body entirely and returns a fresh Response, with no pending stream. Cancelling its
+// body (what @netlify/blobs does on a 404) cannot hang, even if `res` is a
 // body.tee() branch (fetch patched by Next) whose cancellation never resolves.
 // Bodiless statuses (204/205/304): a Response cannot carry one.
 export async function bufferResponse(res: Response): Promise<Response> {
@@ -123,7 +123,7 @@ async function refundIpQuietly(deps: CasDeps, key: string): Promise<void> {
 }
 
 /**
- * Atomic reservation per key: (1) IP burst + daily quota on ONE record,
+ * Atomic reservation per key: (1) IP burst + daily quota on one record,
  * (2) global cap. If (2) refuses or fails, (1) is refunded. A store error is
  * propagated: the caller applies the fail mode.
  */
@@ -174,7 +174,7 @@ export async function refund(deps: CasDeps, ticket: QuotaTicket): Promise<void> 
 }
 
 /**
- * In-memory store with the same CAS semantics as Blobs. DEV / TESTS ONLY: it is local
+ * In-memory store with the same CAS semantics as Blobs. Dev / tests only: it is local
  * to one serverless instance, so worthless as a production quota.
  */
 export function createMemoryStore(): ListableCasStore {

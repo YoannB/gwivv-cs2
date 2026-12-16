@@ -1,9 +1,8 @@
 import { DEFAULT_MAX_PROMPT_CHARS, parseAgent, renderPrompt } from "@/lib/ai/parse-agent";
 import { describe, expect, it } from "vitest";
 
-// Pure BASELINE (no fs/network/mock). NB: the `input` field no longer exists in the agent
-// contract (unified model: prompt always required, see docs/ai-capabilities.md) — the cases that
-// tested it were removed, not replaced by decorative ones.
+// Pure baseline (no fs/network/mock). The agent contract has no `input` field (unified model:
+// prompt always required, see docs/ai-capabilities.md).
 
 const FULL = `---
 id: hello
@@ -50,19 +49,30 @@ describe("parseAgent — nominal path", () => {
 });
 
 describe("parseAgent — defaults (?? DEFAULTS branch)", () => {
-    it("requires only id", () => {
-        expect(parseAgent("---\nid: x\n---\nbody")).toMatchObject({
+    it("requires only id; no model => undefined (the site default applies in run())", () => {
+        const a = parseAgent("---\nid: x\n---\nbody");
+        expect(a.model).toBeUndefined();
+        expect(a).toMatchObject({
             id: "x",
             name: "x",
-            model: "openrouter/free",
             temperature: 0.7,
             maxTokens: 300,
             timeoutMs: 25000,
             maxPromptChars: DEFAULT_MAX_PROMPT_CHARS,
         });
     });
-    it("ignores a line without ': '", () => {
-        expect(parseAgent("---\nid: x\ntemperature0.9\n---\nb").temperature).toBe(0.7);
+    it("an empty value counts as absent (YAML null => default)", () => {
+        expect(parseAgent("---\nid: x\nmaxTokens:\nmodel:\n---\nb")).toMatchObject({
+            maxTokens: 300,
+            model: undefined,
+        });
+    });
+    it("reads YAML numbers and a numeric id (coerced to text)", () => {
+        expect(parseAgent("---\nid: 42\ntemperature: 1\n---\nb")).toMatchObject({
+            id: "42",
+            name: "42",
+            temperature: 1,
+        });
     });
     it("coerces numerics written as strings", () => {
         const a = parseAgent("---\nid: x\ntemperature: 0.9\nmaxTokens: 512\ntimeoutMs: 30000\n---\nb");
@@ -94,20 +104,39 @@ describe("parseAgent — output contract (output / outputFields)", () => {
             fields: ["corrected", "notes"],
         });
     });
+    it("accepts outputFields written as a YAML list", () => {
+        expect(parseAgent("---\nid: x\noutput: json\noutputFields: [corrected, notes]\n---\nb").output.fields).toEqual([
+            "corrected",
+            "notes",
+        ]);
+    });
     it("rejects an unknown output kind (authoring error, never a silent default)", () => {
         expect(() => parseAgent("---\nid: x\noutput: xml\n---\nb")).toThrow(/"output"/);
     });
 });
 
+describe("parseAgent — YAML edge cases (docs/ai-capabilities.md → Agent contract)", () => {
+    it("a value holding ': ' must be quoted", () => {
+        expect(() => parseAgent("---\nid: x\nname: Step 1: read\n---\nb")).toThrow(/invalid YAML/);
+        expect(parseAgent('---\nid: x\nname: "Step 1: read"\n---\nb').name).toBe("Step 1: read");
+    });
+    it("' #' starts a comment", () => {
+        expect(parseAgent("---\nid: x # the id\n---\nb").id).toBe("x");
+    });
+    it("a line that is not 'key: value' is a YAML error", () => {
+        expect(() => parseAgent("---\nid: x\ntemperature0.9\n---\nb")).toThrow(/invalid YAML/);
+    });
+});
+
 describe("parseAgent — authoring errors (throw branches)", () => {
     it("rejects a missing closing '---'", () => {
-        expect(() => parseAgent("---\nid: x\nbody")).toThrow(/frontmatter/);
+        expect(() => parseAgent("---\nid: x\nbody")).toThrow(/front matter/);
     });
     it("rejects a missing opening '---'", () => {
-        expect(() => parseAgent("id: x\n---\nbody")).toThrow(/frontmatter/);
+        expect(() => parseAgent("id: x\n---\nbody")).toThrow(/front matter/);
     });
     it("rejects an empty string", () => {
-        expect(() => parseAgent("")).toThrow(/frontmatter/);
+        expect(() => parseAgent("")).toThrow(/front matter/);
     });
     it("rejects a missing id", () => {
         expect(() => parseAgent("---\nname: y\n---\nbody")).toThrow(/id field required/);
@@ -121,8 +150,14 @@ describe("parseAgent — authoring errors (throw branches)", () => {
     it("rejects timeoutMs Infinity", () => {
         expect(() => parseAgent("---\nid: x\ntimeoutMs: Infinity\n---\nb")).toThrow(/timeoutMs/);
     });
-    it("accepts empty maxTokens => 0 (Number('') is finite, does NOT throw)", () => {
-        expect(parseAgent("---\nid: x\nmaxTokens: \n---\nb").maxTokens).toBe(0);
+    it("rejects a boolean where a number is expected", () => {
+        expect(() => parseAgent("---\nid: x\ntemperature: true\n---\nb")).toThrow(/temperature/);
+    });
+    it("rejects a list where a single value is expected", () => {
+        expect(() => parseAgent("---\nid: x\nmodel: [a, b]\n---\nb")).toThrow(/"model" must be a single value/);
+    });
+    it("rejects a front matter that is not an object", () => {
+        expect(() => parseAgent("---\n- id\n---\nb")).toThrow(/must be an object/);
     });
 });
 

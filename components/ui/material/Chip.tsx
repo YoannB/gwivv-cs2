@@ -3,10 +3,10 @@ import MuiChip from "@mui/material/Chip";
 import { isValidElement } from "react";
 import type { AppChipProps } from "../types";
 
-// Adapter boundary (docs/ui-material.md): THIS is where the type gap between
+// Adapter boundary (docs/ui-material.md): this is where the type gap between
 // the neutral API (icon?: ReactNode) and MUI (icon expects ReactElement | undefined) is absorbed.
 // isValidElement is a type guard: it narrows ReactNode -> ReactElement when it is
-// one, otherwise undefined. The resulting type is exactly what MUI expects, WITHOUT an `as` cast.
+// one, otherwise undefined. The resulting type is exactly what MUI expects, without an `as` cast.
 // (string / number / null / array => no icon, sane behavior.)
 const COLOR_BG: Record<string, string> = {
     default: "color-mix(in oklab, var(--accent-1) 16%, transparent)",

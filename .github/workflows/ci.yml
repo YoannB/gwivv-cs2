@@ -3,6 +3,9 @@
 # or on a Draft PR, runs nothing; "Ready for review" starts the pipeline.
 # E2E scope: pull requests run the desktop `chromium` project only (fast gate); the nightly
 # schedule and a manual run (workflow_dispatch) run every project, mobile included.
+# Performance budget: the nightly / manual run ends with Lighthouse CI on the built app
+# (lighthouserc.json). Warn only, never fails the workflow; repository variable LIGHTHOUSE=off
+# turns it off. Reports: the `lighthouse-report` artifact and the run summary (docs/testing.md).
 # To make it mandatory in GitHub: Settings → Rules → Rulesets on main → Require status
 # checks → "verify" (the job only appears in the list after a first run).
 name: CI
@@ -36,18 +39,17 @@ jobs:
             NEXT_PUBLIC_AI_DAILY_LIMIT: "3"
             # The AI layer is on only when the build sees a key (only a boolean is inlined).
             # Fake value: no spec reaches the provider (browser specs mock /api/*, the
-            # server-contract specs stop at validation or talk to the FAKE OpenRouter that
+            # server-contract specs stop at validation or talk to the fake OpenRouter that
             # playwright.config.ts starts and wires with OPENROUTER_BASE_URL).
             OPENROUTER_API_KEY: "ci-placeholder-never-sent"
-            # A consent-requiring tracker must be configured for the cookie banner (and its
-            # E2E) to exist; ads mirror the local .env.local used to write the specs.
-            NEXT_PUBLIC_ADS_ENABLED: "true"
-            # FAKE Disqus shortname: turns the demo comments on so tests/e2e/comments.spec.ts
-            # runs. Every request to Disqus is intercepted and aborted by the specs.
+            # No NEXT_PUBLIC_ADVERTISING_* variable: CI builds the default layout (no ad rail, ~912px column).
+            # Fake Disqus shortname: turns the demo comments on so tests/e2e/comments.spec.ts
+            # runs, and is the consent-requiring tracker that makes the cookie banner (and its
+            # E2E) exist. Every request to Disqus is intercepted and aborted by the specs.
             NEXT_PUBLIC_DISQUS_SHORTNAME: "e2e-fake"
             # E2E runs `next start` (NODE_ENV=production) with no Netlify Blobs store: fail-open
-            # lets the server-contract specs reach validation. CI ONLY, never in a deployment.
-            # Consequence: the server quota is NOT enforced here (no `quota` field in replies);
+            # lets the server-contract specs reach validation. CI only, never in a deployment.
+            # Consequence: the server quota is not enforced here (no `quota` field in replies);
             # the refund is proven by the quota unit tests and by the E2E under `next dev`.
             AI_QUOTA_FAIL_MODE: "open"
         steps:
@@ -74,6 +76,7 @@ jobs:
               run: npm run test
 
             - name: Build
+              id: build
               run: npm run build
 
             # Browser binaries cached per Playwright version; the system libraries are
@@ -111,6 +114,43 @@ jobs:
             - name: Audit (informatif)
               run: npm audit --audit-level=high
               continue-on-error: true
+
+            # Performance budget (docs/testing.md → Performance budget): nightly / manual only,
+            # on the build above, even when an earlier step failed. Warn-level assertions,
+            # and continue-on-error keeps any Lighthouse crash from failing the workflow.
+            # Pinned via npx (not a devDependency): no cost on pull requests or Netlify builds.
+            - name: Lighthouse (performance budget, warn only)
+              id: lighthouse
+              if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.build.outcome == 'success' && vars.LIGHTHOUSE != 'off' }}
+              continue-on-error: true
+              timeout-minutes: 12
+              run: npx --yes @lhci/cli@0.17.0 autorun
+
+            - name: Lighthouse summary
+              if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' && hashFiles('.lighthouseci/reports/manifest.json') != '' }}
+              continue-on-error: true
+              run: |
+                  {
+                      echo "### Lighthouse (mobile, median run of 3 per URL)"
+                      echo ""
+                      echo "| URL | Performance | LCP (ms) | FCP (ms) | CLS |"
+                      echo "| --- | ---: | ---: | ---: | ---: |"
+                      jq -r '.[] | select(.isRepresentativeRun) | .jsonPath' .lighthouseci/reports/manifest.json |
+                          while read -r report; do
+                              jq -r '"| \(.requestedUrl) | \(.categories.performance.score * 100 | round) | \(.audits["largest-contentful-paint"].numericValue | round) | \(.audits["first-contentful-paint"].numericValue | round) | \(.audits["cumulative-layout-shift"].numericValue * 1000 | round / 1000) |"' "$report"
+                          done
+                  } >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Upload Lighthouse report
+              if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: lighthouse-report
+                  path: .lighthouseci/
+                  # A dot folder: upload-artifact skips hidden files unless told otherwise.
+                  include-hidden-files: true
+                  if-no-files-found: ignore
+                  retention-days: 7
 
             - name: Upload Playwright report
               if: ${{ failure() }}

@@ -1,5 +1,5 @@
 // Legal publisher values (LEGAL_* env, read in i18n/request.ts) injected into messages/<locale>.json
-// BEFORE next-intl. The legal/privacy pages read their sections with `t.raw`, so next-intl never
+// before next-intl. The legal/privacy pages read their sections with `t.raw`, so next-intl never
 // evaluates ICU there: a plain `{token}` is string-substituted with an ICU-escaped value (unchanged
 // behaviour), and only a string that carries an `{addressKind, select, …}` is formatted here with
 // intl-messageformat, the raw values passed as ICU arguments (so no escaping shows through).
@@ -21,7 +21,7 @@ export function parseAddressKind(raw: string): AddressKind {
     return raw === "city" ? "city" : "street";
 }
 
-/** Recursively fills the legal tokens of a raw messages tree. `vars` holds the RAW (unescaped) values. */
+/** Recursively fills the legal tokens of a raw messages tree. `vars` holds the raw (unescaped) values. */
 export function interpolateLegal(value: unknown, vars: Record<string, string>, locale: string): unknown {
     if (typeof value === "string") {
         if (value.includes(SELECT_MARKER)) {

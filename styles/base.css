@@ -1,4 +1,4 @@
-/* ===== Reset / base + STICKY FOOTER ===== */
+/* ===== Reset / base + sticky footer ===== */
 * {
     box-sizing: border-box;
 }
@@ -7,7 +7,7 @@ body {
     margin: 0;
     padding: 0;
 }
-/* clip (not hidden): cuts horizontal overflow WITHOUT creating a scroll
+/* clip (not hidden): cuts horizontal overflow without creating a scroll
    container, so the sticky header and the fixed video stay relative to the viewport. */
 html {
     overflow-x: clip;
@@ -38,30 +38,32 @@ body {
 main {
     flex: 1 0 auto;
 }
-/* Textured site background (dark theme): a fixed layer behind the content, not
-   background-attachment: fixed (ignored by iOS). 16:10 by default, 16:9 on wider screens. */
-body::before {
-    content: "";
+/* Fixed site background of the wide page mode (components/layout/SiteBackground.tsx, rendered only
+   when SITE_BACKGROUND is set; docs/seo-layout.md → Site background). A fixed layer behind the
+   content, not background-attachment: fixed (ignored by iOS Safari). The variants are custom
+   properties set inline: a url() is fetched only where a matching rule uses it, so one image per
+   screen shape is downloaded. No scrim: readability is the site's (band shades, cards). */
+.site-bg {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: url("/images/bg-desktop-16x10.webp") center / cover no-repeat;
+    background: var(--site-bg-default) center / cover no-repeat;
 }
 @media (min-aspect-ratio: 16/9) {
-    body::before {
-        background-image: url("/images/bg-desktop-16x9.webp");
+    .site-bg {
+        background-image: var(--site-bg-wide, var(--site-bg-default));
     }
 }
-/* Portrait screens (phones, tablets held upright): the portrait texture, whose quiet centre runs
-   the full height, instead of a landscape one cropped to a narrow strip. */
+/* Portrait screens: the portrait variant (when declared), at its own position. */
 @media (max-aspect-ratio: 3/4) {
-    body::before {
-        background-image: url("/images/bg-mobile-portrait.webp");
-        background-position: center bottom;
+    .site-bg {
+        background-image: var(--site-bg-portrait, var(--site-bg-default));
+        background-position: var(--site-bg-portrait-position, center);
     }
 }
-[data-theme="light"] body::before {
+/* Dark theme only unless SITE_BACKGROUND.light (display: none: the image is not downloaded). */
+[data-theme="light"] .site-bg--dark-only {
     display: none;
 }
 .site-header,

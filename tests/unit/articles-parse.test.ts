@@ -7,7 +7,6 @@ import {
     listArticles,
     parseArticleFile,
     resolveTranslation,
-    splitFrontMatter,
     type ArticleFile,
 } from "@/lib/articles/parse";
 import { describe, expect, it } from "vitest";
@@ -21,24 +20,6 @@ const file = (id: string, locale: string, o: Record<string, string> = {}): Artic
     id,
     locale,
     raw: md(header(o)),
-});
-
-describe("splitFrontMatter", () => {
-    it("splits the YAML front matter from the body (body trimmed)", () => {
-        expect(splitFrontMatter("---\na: 1\n---\n\n# Hi\n\n", "f")).toEqual({ data: { a: 1 }, body: "# Hi" });
-    });
-
-    it("tolerates the BOM and CRLF line endings", () => {
-        expect(splitFrontMatter("﻿---\r\na: x\r\n---\r\nBody", "f")).toEqual({ data: { a: "x" }, body: "Body" });
-    });
-
-    it("rejects a file without an opening ---", () => {
-        expect(() => splitFrontMatter("a: 1\n---\nBody", "x/en.md")).toThrow(/x\/en\.md.*YAML front matter missing/);
-    });
-
-    it("rejects an unclosed front matter", () => {
-        expect(() => splitFrontMatter("---\na: 1\nBody", "f")).toThrow(/not closed/);
-    });
 });
 
 describe("parseArticleFile — success", () => {

@@ -8,7 +8,7 @@ export interface AppSplashProps {
     bar: boolean;
 }
 
-// Pre-hydration splash, rendered by the ROOT layout (app/layout.tsx): plain server markup, so the
+// Pre-hydration splash, rendered by the root layout (app/layout.tsx): plain server markup, so the
 // logo is in the HTML before any script runs (Logo is SSR'd; its ids come from useId, unique next
 // to the header's logo). Hidden — never removed — by SplashLoader through `.is-leaving`
 // (styles/ui/loader.css). aria-hidden: a decorative, transient screen with no announcement.

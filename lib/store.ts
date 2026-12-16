@@ -1,4 +1,4 @@
-// External micro-store (factory, NOT a global singleton → no cross-request leak during SSR).
+// External micro-store (factory, not a global singleton → no cross-request leak during SSR).
 // Components access it via useSyncExternalStore (hooks/use-store.ts):
 // no synchronous state update in a useEffect (see docs/react-effects.md).
 import { COOKIE_CONSENT, COOKIE_THEME, getCookie } from "./cookies";
@@ -29,7 +29,7 @@ export interface AppState {
     // event handler, read by useElapsedSeconds to show the wait time without any effect state.
     aiPendingSince: number | null;
     toasts: ToastItem[];
-    // PURELY IN-MEMORY state (never persisted): survives SPA navigation (the provider
+    // Purely IN-MEMORY state (never persisted): survives SPA navigation (the provider
     // stays mounted) but resets to false on a full reload (new
     // document → new store via the factory). That is exactly the "kept during
     // navigation, back to normal after a reload" behavior wanted for the pinned video.
@@ -47,7 +47,7 @@ const SERVER_DEFAULT: AppState = {
     toasts: [],
     videoDismissed: false,
 };
-// SYNCHRONOUS read of the persisted data when the store is created (external system read
+// Synchronous read of the persisted data when the store is created (external system read
 // during render, not an effect, no setState) → no cascade, no mismatch.
 function hydrateClient(base: AppState): AppState {
     if (typeof window === "undefined") return base;
@@ -70,7 +70,7 @@ function hydrateClient(base: AppState): AppState {
     } catch {
         consent = null;
     }
-    // videoDismissed is NOT hydrated: it stays at its base value (false), because it must
+    // videoDismissed is not hydrated: it stays at its base value (false), because it must
     // reset on every document load (see the comment in AppState).
     return { ...base, usage, themeMode, consent };
 }

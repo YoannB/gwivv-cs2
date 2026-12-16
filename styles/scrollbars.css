@@ -6,7 +6,7 @@
 
    Two layers, never both on the same engine:
    1. The standard properties (Firefox, Chrome/Edge >= 121, Safari >= 18.2 for the width). Both
-      are set on EVERY element: `scrollbar-width` is not inherited, and `scrollbar-color` (which
+      are set on every element: `scrollbar-width` is not inherited, and `scrollbar-color` (which
       is) must not leak a hovered ancestor's colour down to the other panes it contains.
    2. The `::-webkit-scrollbar*` fallback, only where `scrollbar-color` is unsupported (Safari,
       older Chromium). Chrome >= 121 ignores `::-webkit-scrollbar` on any element whose

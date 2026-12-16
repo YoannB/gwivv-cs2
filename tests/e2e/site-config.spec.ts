@@ -5,7 +5,7 @@ import { acceptCookiesButton, cookieBanner } from "./support/home";
 // v0.3.0 site configuration: consent can be re-opened from the footer, and the security
 // headers keep same-origin framing. (The terminal/tabs demo left with the Axons home: their
 // behaviour stays covered by tests/unit/terminal.test.tsx.)
-// These specs assume a consent-requiring tracker is configured (CI sets NEXT_PUBLIC_ADS_ENABLED).
+// These specs assume a consent-requiring tracker is configured (CI sets a fake Disqus shortname).
 
 async function hydrated(page: Page) {
     await expect(page.locator("#app-splash")).toHaveClass(/is-leaving/);
@@ -13,8 +13,8 @@ async function hydrated(page: Page) {
 
 test.describe("Site configuration", () => {
     test("an unknown URL shows the localized 404, not the frozen splash", async ({ page }) => {
-        // Regression: without app/[locale]/[...rest] Next rendered its default 404 outside the
-        // [locale] layout (no SplashLoader), so the splash never left the screen.
+        // app/[locale]/[...rest] keeps the 404 inside the [locale] layout: Next's default 404 has
+        // no SplashLoader, so the splash would stay on screen.
         // Unprefixed path first: once a locale is visited, its cookie redirects "/dsqd" there.
         for (const [url, button] of [
             ["/dsqd", "Back to home"],
@@ -37,8 +37,8 @@ test.describe("Site configuration", () => {
     });
 
     test("home stays at the top of the page after hydration", async ({ page }) => {
-        // Regression: the showcase Tabs used scrollIntoView on mount, which scrolled the WINDOW
-        // down to the terminal demo. The strip must scroll itself only.
+        // The showcase Tabs scroll their own strip only: scrollIntoView on mount would scroll the
+        // window down to the terminal demo.
         await page.goto("/fr");
         await hydrated(page);
         await page.waitForTimeout(300);
@@ -68,8 +68,25 @@ test.describe("Site configuration", () => {
         await expect(page.locator(".ad-slot")).toHaveCount(0);
     });
 
+    test("the default layout reserves no ad space and keeps the ~912px column", async ({ page }) => {
+        // CI sets no NEXT_PUBLIC_ADVERTISING_LAYOUT and Axons ships PAGE_WIDTH "default": no rail
+        // grid, the content is a single .container as wide as the rails layout's center column,
+        // centered (docs/seo-layout.md → Container & rails discipline).
+        test.skip(!process.env.CI, "a local .env.local may turn the advertising layout on");
+        await page.setViewportSize({ width: 1600, height: 900 });
+        await page.goto("/");
+        await hydrated(page);
+        await expect(page.locator(".page-shell, .page-shell__rail")).toHaveCount(0);
+        const column = page.locator("main > .container.page-shell--default");
+        await expect(column).toHaveCount(1);
+        const box = await column.boundingBox();
+        expect(box).not.toBeNull();
+        expect(Math.abs(box!.width - 912)).toBeLessThanOrEqual(2);
+        expect(Math.abs(box!.x + box!.width / 2 - 800)).toBeLessThanOrEqual(10);
+    });
+
     test("the body keeps the --bg-0 token over MUI CssBaseline, in both themes", async ({ page }) => {
-        // Regression: CssBaseline injected body { background-color: transparent } after base.css.
+        // MUI CssBaseline injects body { background-color: transparent } after base.css.
         for (const mode of ["dark", "light"]) {
             // Stored as writeLS stores it (JSON): the boot script and hydrateClient decode it.
             await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [LS_THEME_MODE, JSON.stringify(mode)]);

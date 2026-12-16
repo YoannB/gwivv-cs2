@@ -1,49 +1,29 @@
 /* ===== Sage Range teaser (components/home/RangeTeaser.tsx) ===== */
-/* Full-bleed band closing the home page. No box: like the hero, the indoor-range picture is MASKED
-   to transparent on its top, bottom and left edges, so the textured page background (body::before)
-   shows through around it. A soft shade (itself masked) sits behind the copy for readability.
-   Colours follow the theme tokens: in light mode the shade is the light page colour and the text
-   dark, the same way the hero darkens (or lightens) its scene with --bg-0. */
+/* Full-bleed Band closing the home page (components/ui/Band.tsx; docs/seo-layout.md →
+   Image-to-background fade). The indoor-range picture is masked to transparent on its top, bottom
+   and left edges by the Band, so the textured page background shows through around it; only the
+   tuning lives here. The shade behind the copy keeps the site's radial wash of --bg-0 (theme
+   tokens: in light mode it is the light page colour and the text dark). Below 900px the Band
+   switches to its full-width radial shade (mobileShade="full").
+   --band-fade-side is 70% (doc: 60%): the linear side fade then lets through no more picture
+   behind the copy than the former stepped mask (35% at a quarter of the width), so the text
+   contrast does not drop. */
 .range-teaser {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    --band-fade-side: 70%;
+    --band-image-opacity: 0.9;
     /* Under the sticky header (64px) when reached from a #range link. */
     scroll-margin-top: 64px;
     color: var(--text-1);
 }
-.range-teaser::before,
-.range-teaser::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-}
-/* The picture: right-aligned, faded top and bottom (vertical layer) AND towards the copy on the
-   left (horizontal layer); the two mask layers are intersected. */
-.range-teaser::before {
-    background: url("/images/range-band.webp") right center / cover no-repeat;
-    opacity: 0.9;
-    -webkit-mask-image:
-        linear-gradient(180deg, transparent 0%, #000 25%, #000 75%, transparent 100%),
-        linear-gradient(90deg, transparent 0%, color-mix(in srgb, #000 35%, transparent) 25%, #000 60%);
-    mask-image:
-        linear-gradient(180deg, transparent 0%, #000 25%, #000 75%, transparent 100%),
-        linear-gradient(90deg, transparent 0%, color-mix(in srgb, #000 35%, transparent) 25%, #000 60%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-}
-/* Soft shade behind the copy: a radial wash of the page colour, faded vertically like the picture. */
-.range-teaser::after {
-    background: radial-gradient(
-        ellipse 70% 85% at 18% 50%,
-        color-mix(in oklab, var(--bg-0) 85%, transparent) 0%,
-        color-mix(in oklab, var(--bg-0) 55%, transparent) 50%,
-        transparent 100%
-    );
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
+@media (min-width: 901px) {
+    .range-teaser::after {
+        background: radial-gradient(
+            ellipse 70% 85% at 18% 50%,
+            color-mix(in oklab, var(--bg-0) 85%, transparent) 0%,
+            color-mix(in oklab, var(--bg-0) 55%, transparent) 50%,
+            transparent 100%
+        );
+    }
 }
 .range-teaser__inner {
     display: flex;
@@ -52,10 +32,8 @@
     justify-content: space-between;
     gap: 20px 40px;
     width: 100%;
-    max-width: min(1280px, 100%);
     min-height: 280px;
-    margin-inline: auto;
-    padding: 72px 20px;
+    padding: 72px 0;
 }
 .range-teaser__copy {
     min-width: 0;
@@ -140,19 +118,8 @@ a.range-teaser__cta:hover .range-teaser__crosshair {
 @media (max-width: 640px) {
     /* Stacked: the picture fills the band behind the copy, still faded top and bottom, and the
        shade covers the whole width so the text stays readable on top of it. */
-    .range-teaser::before {
-        background-position: center;
-        opacity: 0.6;
-        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
-        mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
-    }
-    .range-teaser::after {
-        background: radial-gradient(
-            ellipse 120% 70% at 50% 50%,
-            color-mix(in oklab, var(--bg-0) 80%, transparent) 0%,
-            color-mix(in oklab, var(--bg-0) 45%, transparent) 70%,
-            transparent 100%
-        );
+    .range-teaser {
+        --band-image-opacity: 0.6;
     }
     .range-teaser__inner {
         min-height: 0;

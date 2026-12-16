@@ -233,3 +233,7 @@
         display: none;
     }
 }
+/* Without JavaScript the burger cannot open the menu: not offered (the footer nav is plain links). */
+html:not(.js) .menu-toggle {
+    display: none;
+}

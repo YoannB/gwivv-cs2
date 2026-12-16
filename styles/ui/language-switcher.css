@@ -59,3 +59,7 @@
 .lang__opt.is-active {
     color: var(--accent-2);
 }
+/* Without JavaScript the menu cannot open: not offered (the footer and the URLs stay usable). */
+html:not(.js) .lang {
+    display: none;
+}

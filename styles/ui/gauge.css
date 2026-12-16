@@ -1,4 +1,4 @@
-/* ===== Gauge (+ "button" HOVER without box geometry) ===== */
+/* ===== Gauge (+ "button" hover without box geometry) ===== */
 .gauge {
     position: relative;
     display: grid;

@@ -7,12 +7,12 @@ import type { AppInputProps } from "../types";
 const noop = () => {};
 
 /**
- * Interface parity: FIXED external label (the .fld > label pattern of
+ * Interface parity: fixed external label (the .fld > label pattern of
  * ComponentShowcase), inner label neutralized (`label=" "`). The decorative
  * ring and the MUI asterisk are handled in the material CSS (index.css):
- * the MUI outline is hidden on focus (no more double border) and the MUI
+ * the MUI outline is hidden on focus (no double border) and the MUI
  * asterisk is hidden in .mui-field. `required` is still passed to the facade
- * (native attribute + aria-required on the input); the VISUAL asterisk is carried
+ * (native attribute + aria-required on the input); the visual asterisk is carried
  * by the external label, in red, aria-hidden (the semantics are already on
  * the input). `onChange` is optional on the wrapper, always provided to the facade.
  */

@@ -1,6 +1,6 @@
 // Pure similarity score derived from a word diff, plus configurable score bands.
 // Generic: "how much did the rewrite change?" for any before/after text tool. What a band
-// MEANS (labels, legal verdicts such as an AI-disclosure rule) belongs to the app, in
+// means (labels, legal verdicts such as an AI-disclosure rule) belongs to the app, in
 // messages/ and in its own code; this module only measures and buckets.
 import { isWhitespace, type DiffOp } from "./diff";
 

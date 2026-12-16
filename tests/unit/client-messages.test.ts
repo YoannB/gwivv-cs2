@@ -50,7 +50,7 @@ describe("pickMessages", () => {
     });
 });
 
-// GUARD: every `useTranslations` call in the app's source reads a
+// Guard: every `useTranslations` call in the app's source reads a
 // namespace that the client provider receives. A literal namespace is checked directly; a call
 // without one (`useTranslations()`, a variable) must declare what it reads in a
 // `// client-messages: a, b` comment in its file. Server Components use getTranslations.

@@ -1,18 +1,37 @@
 "use client";
 
+import {
+    embedSrc,
+    playerCommand,
+    shouldMountPlayer,
+    VIDEO_PLAY_THRESHOLD,
+    VIDEO_WARM_MARGIN,
+    YT_ORIGIN,
+} from "@/lib/video-embed";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { preconnect } from "react-dom";
 
-const ORIGIN = "https://www.youtube-nocookie.com";
+/** Play (visible) or pause the player through the iframe API; ignored until the player is ready. */
+function postCommand(iframe: HTMLIFrameElement | null, visible: boolean) {
+    iframe?.contentWindow?.postMessage(playerCommand(visible), YT_ORIGIN);
+}
 
-// everMounted: becomes true on the first intersection and NEVER goes back to false
-// => once mounted, the iframe is never unmounted again (so no more reset to 0).
+// Loading (docs/seo-layout.md → Detach-on-scroll video player, lib/video-embed.ts):
+// - pageLoaded: the window `load` event fired and the browser had an idle moment. Only then is the
+//   YouTube origin preconnected and may the player load ahead: it never takes bandwidth from the
+//   page's own first paint (LCP).
+// - near: the player is within about one screen of the viewport (VIDEO_WARM_MARGIN): it loads
+//   ahead, paused (autoplay=0), so it is ready when reached instead of starting only then.
+// - visible: at least 40% on screen; drives play/pause through the iframe API (postMessage),
+//   without unmounting the iframe. On screen before the page loaded: mounted at once, playing.
 //
-// visible: drives play/pause through the iframe API (postMessage), without unmounting the iframe.
+// mounted: null until the first mount, then sticky (the iframe is never unmounted again, so no
+// reset to 0). It records the autoplay decided at that moment: the src never changes afterwards.
 //
-// The poster is shown ONLY as long as the iframe has never been mounted.
+// The poster is shown only as long as the iframe has never been mounted.
 //
-// NOTE: the figcaption is rendered by the parent (SeoResources), in the flow,
+// Note: the figcaption is rendered by the parent (SeoResources), in the flow,
 // so that the video block placeholder matches the video to the pixel
 // (constant block height => no jump of the content below the block when
 // switching flow <-> fixed). The `caption` prop is only used for the iframe's
@@ -28,8 +47,15 @@ export function VideoEmbed({
 }) {
     const wrapRef = useRef<HTMLElement>(null);
     const iframeRef = useRef<HTMLIFrameElement>(null);
-    const [everMounted, setEverMounted] = useState(false);
+    const [pageLoaded, setPageLoaded] = useState(false);
+    const [near, setNear] = useState(false);
     const [visible, setVisible] = useState(false);
+    const [mounted, setMounted] = useState<{ autoplay: boolean } | null>(null);
+
+    // State adjustment during render (sticky first mount), not a setState in an effect.
+    if (mounted === null && shouldMountPlayer({ pageLoaded, near, visible })) {
+        setMounted({ autoplay: visible });
+    }
 
     const maxresPoster = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
     const fallbackPoster = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
@@ -56,43 +82,61 @@ export function VideoEmbed({
 
     const posterSrc = posterState.videoId === videoId ? posterState.src : maxresPoster;
 
+    // Page loaded + an idle moment (never during the first paint): preconnect, then allow loading ahead.
     useEffect(() => {
-        const el = wrapRef.current;
-        if (!el) return;
-
-        const io = new IntersectionObserver(
-            ([entry]) => {
-                setVisible(entry.isIntersecting);
-                if (entry.isIntersecting) setEverMounted(true);
-            },
-            { threshold: 0.4 },
-        );
-
-        io.observe(el);
-
-        return () => io.disconnect();
+        let idle = 0;
+        let timer = 0;
+        const done = () => {
+            preconnect(YT_ORIGIN);
+            setPageLoaded(true);
+        };
+        const ready = () => {
+            if (typeof window.requestIdleCallback === "function") {
+                idle = window.requestIdleCallback(done, { timeout: 2000 });
+            } else {
+                timer = window.setTimeout(done, 200);
+            }
+        };
+        if (document.readyState === "complete") ready();
+        else window.addEventListener("load", ready, { once: true });
+        return () => {
+            window.removeEventListener("load", ready);
+            if (idle) window.cancelIdleCallback(idle);
+            window.clearTimeout(timer);
+        };
     }, []);
 
     useEffect(() => {
-        if (!everMounted) return;
+        const el = wrapRef.current;
+        if (!el) return;
+        const play = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+            threshold: VIDEO_PLAY_THRESHOLD,
+        });
+        const warm = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
+            rootMargin: VIDEO_WARM_MARGIN,
+        });
+        play.observe(el);
+        warm.observe(el);
+        return () => {
+            play.disconnect();
+            warm.disconnect();
+        };
+    }, []);
 
-        const cmd = visible ? "playVideo" : "pauseVideo";
-
-        iframeRef.current?.contentWindow?.postMessage(
-            JSON.stringify({ event: "command", func: cmd, args: "" }),
-            ORIGIN,
-        );
-    }, [visible, everMounted]);
-
-    const src = `${ORIGIN}/embed/${videoId}?enablejsapi=1&autoplay=1&mute=1&loop=1&playlist=${videoId}&playsinline=1&rel=0&controls=1`;
+    useEffect(() => {
+        if (mounted === null) return;
+        postCommand(iframeRef.current, visible);
+    }, [visible, mounted]);
 
     return (
         <figure ref={wrapRef} className={`video-embed ${short ? "is-short" : "is-normal"}`}>
             <div className="video-embed__frame">
-                {everMounted ? (
+                {mounted ? (
                     <iframe
                         ref={iframeRef}
-                        src={src}
+                        src={embedSrc(videoId, mounted.autoplay)}
+                        // A command sent before the player loaded is lost: repeat the current one.
+                        onLoad={(e) => postCommand(e.currentTarget, visible)}
                         title={caption ?? videoId}
                         allow="autoplay; encrypted-media; picture-in-picture"
                         allowFullScreen

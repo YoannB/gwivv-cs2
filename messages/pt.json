@@ -671,6 +671,17 @@
         "archive": "Arquivo",
         "archiveNotice": "Conteúdo de arquivo: publicado há algum tempo e mantido como estava, pode estar desatualizado."
     },
+    "pagination": {
+        "nav": "Paginação",
+        "newer": "Mais recentes",
+        "more": "Carregar mais",
+        "loading": "A carregar...",
+        "status": "Página {page} de {total}",
+        "pageTitle": "{title} - página {page}",
+        "pageDescription": "{intro} (página {page} de {total})",
+        "added": "{count, plural, one {# elemento adicionado} other {# elementos adicionados}}, página {page} de {total}.",
+        "end": "Fim da lista."
+    },
     "comments": {
         "title": "Comentários",
         "notice": "Os comentários são fornecidos pelo Disqus, um serviço de terceiros. Mostrá-los carrega o Disqus, que pode depositar os seus próprios cookies e tratar os seus dados segundo a sua política de privacidade.",

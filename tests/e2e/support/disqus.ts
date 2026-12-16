@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 const DISQUS_HOST = /(^|\.)disqus(cdn)?\.com$/;
 
 /**
- * Intercepts and ABORTS every request to Disqus (disqus.com, *.disqus.com, *.disquscdn.com): specs
+ * Intercepts and aborts every request to Disqus (disqus.com, *.disqus.com, *.disquscdn.com): specs
  * never reach the real service (the CI shortname is fake). Returns the live list of the URLs that
  * were attempted, so a spec can assert that nothing (or something) tried to load.
  */

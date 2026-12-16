@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import type { AppDiffLegendProps, AppDiffViewProps } from "./types";
 
 // The ops come from lib/text/diff (pure). Rendering is plain React text nodes inside
-// <ins>/<del>/<mark>: NEVER innerHTML, so a model reply can never inject markup.
+// <ins>/<del>/<mark>: never innerHTML, so a model reply can never inject markup.
 // Fixed height from `rows` (same line box as the Textarea) so a Textarea and a DiffView
 // with the same `rows` line up side by side; overflow scrolls.
 export function DiffView({

@@ -1,10 +1,10 @@
-// PURE output contract of an agent (docs/ai-capabilities.md → Output contract) and request
+// Pure output contract of an agent (docs/ai-capabilities.md → Output contract) and request
 // budget. No fs, no network, no `server-only`: importable and 100%-unit-tested.
 //
-// Why on the server: the quota counts a call when the reply is USABLE. If only the browser
+// Why on the server: the quota counts a call when the reply is usable. If only the browser
 // judged the reply (onSuccess returning false), the server would keep the credit of a reply the
 // app threw away, and the two counters would drift apart (1/3 shown, 3/3 enforced). An agent that
-// declares `output: json` gets its reply extracted and checked HERE; a reply that breaks the
+// declares `output: json` gets its reply extracted and checked here; a reply that breaks the
 // contract becomes AiError("unusable") in `run`, so the route refunds the credit.
 
 export type OutputKind = "text" | "json";
@@ -12,7 +12,7 @@ export type OutputKind = "text" | "json";
 export interface OutputContract {
     /** "text" (default): any non-empty reply is usable. "json": one JSON object is required. */
     kind: OutputKind;
-    /** With "json": fields that MUST be non-empty strings. */
+    /** With "json": fields that must be non-empty strings. */
     fields: string[];
 }
 
@@ -69,7 +69,7 @@ function closingBrace(text: string, start: number): number {
 const FENCE = /```[\w-]*[^\S\n]*\n?([\s\S]*?)```/g;
 
 /**
- * Tolerant extraction of ONE JSON object from a model reply: the whole text, else a fenced
+ * Tolerant extraction of one JSON object from a model reply: the whole text, else a fenced
  * block (```json … ``` or ``` … ```), else the first balanced `{…}` that parses. Free models
  * often wrap JSON in a fence or a sentence. Arrays and scalars are not objects: null.
  */
@@ -93,9 +93,9 @@ export function extractJsonObject(text: string): Record<string, unknown> | null 
 export type OutputCheck = { ok: true; text: string } | { ok: false; reason: string };
 
 /**
- * Applies the contract to the (already trimmed) reply. An EMPTY reply passes through unchanged
+ * Applies the contract to the (already trimmed) reply. An empty reply passes through unchanged
  * whatever the contract: it keeps its own path (refund + `empty` toast). A usable JSON reply
- * is returned as CANONICAL JSON (`JSON.stringify`), so the client's `JSON.parse` cannot fail.
+ * is returned as canonical JSON (`JSON.stringify`), so the client's `JSON.parse` cannot fail.
  */
 export function checkOutput(contract: OutputContract, text: string): OutputCheck {
     if (contract.kind === "text" || !text.trim()) return { ok: true, text };
@@ -108,7 +108,7 @@ export function checkOutput(contract: OutputContract, text: string): OutputCheck
     return { ok: true, text: JSON.stringify(value) };
 }
 
-// REQUEST BUDGET. On Netlify the browser leaving does NOT abort the handler (`request.signal`
+// Request budget. On Netlify the browser leaving does not abort the handler (`request.signal`
 // never fires there, see docs/ai-capabilities.md), so a success sent after the browser gave up
 // (30 s, lib/api.ts) keeps a credit the browser never counted. The handler therefore answers
 // within REQUEST_BUDGET_MS of its own start, leaving the rest for cold start and network.

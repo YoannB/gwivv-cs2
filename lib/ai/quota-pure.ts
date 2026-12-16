@@ -1,4 +1,4 @@
-// PURE logic of the server AI quota (no network, no fs, no implicit clock:
+// Pure logic of the server AI quota (no network, no fs, no implicit clock:
 // `now`/`rand` are injected). The IO (Netlify Blobs / memory) lives in lib/ai/quota.ts.
 // No "server-only" here: this module is also imported by the scheduled purge function
 // (netlify/functions/ai-quota-purge.ts), outside the Next bundler.
@@ -11,7 +11,7 @@ export type QuotaDenyReason = "burst" | "daily" | "global";
 export interface QuotaConfig {
     /** Useful calls / quota day / IP. Same source as the client (NEXT_PUBLIC_AI_DAILY_LIMIT). */
     dailyLimit: number;
-    /** TOTAL calls / quota day, all IPs combined (the wallet). */
+    /** Total calls / quota day, all IPs combined (the wallet). */
     globalCap: number;
     /** Burst: accepted reservations / minute / IP. */
     perMinute: number;
@@ -55,7 +55,7 @@ export function secondsUntilQuotaMidnight(now: number, tz?: string): number {
     return secondsUntilMidnightIn(now, tz);
 }
 
-// Keys prefixed by the DAY: Netlify Blobs has NO TTL, so the purge deletes the
+// Keys prefixed by the day: Netlify Blobs has no TTL, so the purge deletes the
 // "directories" of past days (see staleDays). At most 1 key / active IP / day + 1 global.
 export function ipKey(day: string, ipHash: string): string {
     return `${day}/ip/${ipHash}`;
@@ -140,7 +140,7 @@ export function parseCount(raw: unknown): number {
 
 export type Decision<T> = { ok: true; next: T } | { ok: false; reason: QuotaDenyReason };
 
-/** Burst AND daily quota of an IP, decided on ONE single record (a single CAS). */
+/** Burst and daily quota of an IP, decided on one single record (a single CAS). */
 export function decideIp(state: IpState, minute: number, cfg: QuotaConfig): Decision<IpState> {
     const burst = state.win === minute ? state.burst : 0;
     if (burst >= cfg.perMinute) return { ok: false, reason: "burst" };
@@ -155,9 +155,9 @@ export function decideGlobal(n: number, cfg: QuotaConfig): Decision<number> {
     return { ok: true, next: n + 1 };
 }
 
-// Refund (error / empty reply): only a USEFUL call counts, so both the
-// daily credit AND the burst slot are given back. The burst remains an anti-flood brake: calls
-// IN PROGRESS keep their slot, which bounds the parallelism of one IP.
+// Refund (error / empty reply): only a useful call counts, so both the
+// daily credit and the burst slot are given back. The burst remains an anti-flood brake: calls
+// in progress keep their slot, which bounds the parallelism of one IP.
 export function refundIpState(state: IpState): IpState {
     return {
         ...state,

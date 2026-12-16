@@ -19,8 +19,8 @@ const SIZE = { sm: "small", md: "medium", lg: "large" } as const;
 // Anything else (https:, http:, mailto:) is external and stays a plain <a>.
 const isInternal = (href: AppHref) => typeof href !== "string" || href.startsWith("/");
 
-// LINK MODE (href): MUI ButtonBase renders `LinkComponent` instead of <button> as soon as an
-// href is present, with the SAME root classes => identical halo/gradient/hover/disabled
+// Link mode (href): MUI ButtonBase renders `LinkComponent` instead of <button> as soon as an
+// href is present, with the same root classes => identical halo/gradient/hover/disabled
 // styling, and no <button> nested in an <a> (invalid HTML: interactive inside interactive).
 // Internal hrefs use next-intl's Link (localized URL, client navigation, prefetch).
 // A disabled/loading link drops its href: ButtonBase then falls back to a real disabled
@@ -48,11 +48,11 @@ const VISUALLY_HIDDEN = {
     border: 0,
 } as const;
 
-// Swallows the click of a BUSY button (pointer, Enter, Space): onClick is not called and a
+// Swallows the click of a busy button (pointer, Enter, Space): onClick is not called and a
 // submit button does not submit.
 const ignoreClick = (event: MouseEvent) => event.preventDefault();
 
-// The "(new tab)" hint needs next-intl, so ONLY an active external link reads the messages
+// The "(new tab)" hint needs next-intl, so only an active external link reads the messages
 // (common.newTab): every other Button renders without an intl provider (stories, tests).
 export function Button(props: AppButtonProps) {
     const { href, external, disabled, loading } = props;
@@ -65,9 +65,9 @@ function ExternalButton(props: AppButtonProps) {
     return <BaseButton {...props} newTab={t("newTab")} />;
 }
 
-// NO transform on :hover: moving the box changes the pointer hit area and
+// No transform on :hover: moving the box changes the pointer hit area and
 // creates an endless oscillation (hover -> translate -> mouse out -> un-hover -> ...).
-// Hover strengthens the shadow + lightens, and STOPS the halo animation (otherwise the animation
+// Hover strengthens the shadow + lightens, and stops the halo animation (otherwise the animation
 // drives box-shadow and would override the static hover shadow). The btnShift/
 // btnHalo/btnSheen keyframes live in material/index.css (sx cannot define @keyframes).
 function BaseButton({
@@ -91,7 +91,7 @@ function BaseButton({
     const isPrimary = variant === "primary";
     const link = linkProps(href, disabled || loading, newTab !== undefined);
     // Busy: loading's look (the Mui-disabled class carries MUI's disabled styles and ours below)
-    // and spinner, but NO native `disabled`, so the button keeps the focus. Ignored when the
+    // and spinner, but no native `disabled`, so the button keeps the focus. Ignored when the
     // button is already disabled/loading (those stay unchanged).
     const isBusy = Boolean(busy) && !disabled && !loading;
     return (
@@ -120,7 +120,7 @@ function BaseButton({
                 textTransform: "none",
                 fontWeight: 700,
                 // Label on the gradient: a token (styles/tokens.css), overridable per theme by a site.
-                // Ghost/outlined labels: the violet TEXT token (AA on the surfaces, both themes); the
+                // Ghost/outlined labels: the violet text token (AA on the surfaces, both themes); the
                 // disabled rule below still wins (higher specificity).
                 color: isPrimary ? "var(--btn-fg)" : "var(--accent-1-text)",
                 backgroundImage: isPrimary
@@ -139,13 +139,13 @@ function BaseButton({
                           filter: "brightness(1.06)",
                       }
                     : { boxShadow: "0 8px 22px rgba(0,0,0,.28)" },
-                // DISABLED STATE, VARIANTS WITHOUT A PAINTED BACKGROUND (outlined = secondary, text = ghost):
+                // Disabled state, variants without a painted background (outlined = secondary, text = ghost):
                 // MUI applies opacity .38 to the primary color (#7c5cff), which on a light background
                 // (light --bg-0 #dfe5f0, or a white surface in an app) drops to ~1.5:1 => ghost
-                // button (see the Disabled/Light story). The contained (primary) variant is EXCLUDED from this
+                // button (see the Disabled/Light story). The contained (primary) variant is excluded from this
                 // selector: MUI already paints a grey background there that ensures contrast; leaving it
                 // as is avoids degrading its rendering. Specificity 0,3,0 > 0,2,0 of MUI's
-                // disabled styles => wins WITHOUT !important. var() resolved at runtime (not a channel
+                // disabled styles => wins without !important. var() resolved at runtime (not a channel
                 // derived by MUI) => identical server/client => no hydration mismatch,
                 // and follows both themes (readable grey on light as on dark).
                 "&.MuiButton-outlined.Mui-disabled, &.MuiButton-text.Mui-disabled": {

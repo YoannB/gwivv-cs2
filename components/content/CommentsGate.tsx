@@ -14,7 +14,7 @@ export interface CommentsGateProps {
     readonly onAlways: () => void;
 }
 
-// The placeholder shown INSTEAD of a third-party comment thread until the visitor chooses to load
+// The placeholder shown instead of a third-party comment thread until the visitor chooses to load
 // it (CNIL: nothing from the provider is requested before that choice). Server-compatible markup,
 // no state: the caller (EntryComments) owns the decision.
 export function CommentsGate({

@@ -5,6 +5,7 @@ import type { AppLocale } from "@/i18n/locales";
 import type { ListedArticle } from "@/lib/articles/parse";
 import { collectionToday } from "@/lib/articles/source";
 import { entryStatus } from "@/lib/articles/status";
+import { FEED_ITEMS_ATTR } from "@/lib/feed-fragment";
 import type { EntryHref } from "@/lib/seo";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -18,15 +19,19 @@ export async function ArticleFeed({
     collection = "articles",
     namespace,
     itemHref,
+    feedItems,
 }: {
     items: ListedArticle[];
     locale: string;
     headingLevel?: "h2" | "h3";
     // Collection id (default: the articles): its messages namespace, entry route and badge rules.
     collection?: string;
-    // Overrides of the collection's namespace and entry route (historical props).
+    // Overrides of the collection's namespace and entry route (default: the collection's own).
     namespace?: string;
     itemHref?: EntryHref;
+    // Marks the card container of a paginated listing: FeedPager reads the cards of the next page
+    // from it (lib/feed-fragment.ts).
+    feedItems?: boolean;
 }) {
     const config = getCollection(collection);
     const rules = collectionRules(config);
@@ -36,7 +41,7 @@ export async function ArticleFeed({
     const labels = { new: ts("new"), archive: ts("archive") };
     const today = await collectionToday(locale);
     return (
-        <div className="article-feed">
+        <div className="article-feed" {...(feedItems ? { [FEED_ITEMS_ATTR]: "" } : {})}>
             {items.map(({ article, isFallback }) => {
                 const meta = LOCALES.find((l) => l.code === article.locale);
                 const dateLabel = t("publishedOn", {

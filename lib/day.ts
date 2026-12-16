@@ -1,5 +1,5 @@
-// PURE calendar-day helpers shared by the client counter (lib/usage.ts) and the server quota
-// (lib/ai/quota-pure.ts, also imported by the scheduled purge function): both sides MUST cut
+// Pure calendar-day helpers shared by the client counter (lib/usage.ts) and the server quota
+// (lib/ai/quota-pure.ts, also imported by the scheduled purge function): both sides must cut
 // the "day" at the same instant, otherwise the badge and the server disagree around midnight.
 // No implicit clock: `now` is injected. No Node or browser API beyond Intl.
 

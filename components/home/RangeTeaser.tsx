@@ -1,3 +1,4 @@
+import { Band } from "@/components/ui";
 import { RANGE_ENABLED } from "@/constants/site";
 import { Link } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
@@ -16,7 +17,17 @@ export async function RangeTeaser({ locale }: { locale: string }) {
         </>
     );
     return (
-        <section id="range" className="range-teaser" aria-labelledby="range-title">
+        <Band
+            image="/images/range-band.webp"
+            position="right center"
+            mobilePosition="center"
+            fade={["top", "bottom", "left"]}
+            shade="left"
+            mobileShade="full"
+            id="range"
+            ariaLabelledby="range-title"
+            className="range-teaser"
+        >
             <div className="range-teaser__inner">
                 <div className="range-teaser__copy">
                     <h2 id="range-title" className="range-teaser__title">
@@ -36,7 +47,7 @@ export async function RangeTeaser({ locale }: { locale: string }) {
                     </button>
                 )}
             </div>
-        </section>
+        </Band>
     );
 }
 

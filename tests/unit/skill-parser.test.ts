@@ -37,7 +37,7 @@ describe("parseSkill — metadata (recommended shape)", () => {
             description: "Draft or review labels of one locale.",
             inputs: ["locale", "namespace"],
             outputs: ["messages patch"],
-            model: "openrouter/free",
+            model: undefined,
             temperature: 0.3,
             maxTokens: 2000,
             timeoutMs: 25000,
@@ -137,58 +137,73 @@ describe("parseSkill — legacy fallback", () => {
 });
 
 describe("parseSkill — list parsing boundaries", () => {
-    it("treats an unclosed bracket as a plain scalar list", () => {
-        expect(parseSkill("---\nname: n\ndescription: d\ninputs: [a\n---\nb").inputs).toEqual(["[a"]);
+    it("filters empty and null elements from an inline list", () => {
+        expect(parseSkill("---\nname: n\ndescription: d\ninputs: [a, '', ~, b]\n---\nb").inputs).toEqual(["a", "b"]);
     });
 
-    it("filters empty elements from an inline list", () => {
-        expect(parseSkill("---\nname: n\ndescription: d\ninputs: [a, , b]\n---\nb").inputs).toEqual(["a", "b"]);
+    it("coerces numeric items to text", () => {
+        expect(parseSkill("---\nname: n\ndescription: d\ninputs: [1, b]\n---\nb").inputs).toEqual(["1", "b"]);
     });
 
     it("treats a plain scalar as a one-item list", () => {
         expect(parseSkill("---\nname: n\ndescription: d\ninputs: a\n---\nb").inputs).toEqual(["a"]);
     });
 
-    it("reuses the existing array when an empty key is duplicated", () => {
-        expect(parseSkill("---\nname: n\ndescription: d\ninputs:\ninputs:\n  - a\n---\nb").inputs).toEqual(["a"]);
-    });
-
-    it("lets a scalar win over a duplicated block list", () => {
-        expect(parseSkill("---\nname: n\ndescription: d\ninputs:\n  - ignored\ninputs: [kept]\n---\nb").inputs).toEqual(
-            ["kept"],
-        );
-    });
-
-    it("ignores an orphan dash outside a list", () => {
-        const skill = parseSkill("---\nname: n\ndescription: d\n- orphan\n---\nb");
-
-        expect(skill.inputs).toEqual([]);
-        expect(skill.outputs).toEqual([]);
+    it("treats an empty key as an empty list that still wins over the legacy field", () => {
+        expect(
+            parseSkill("---\nname: n\ndescription: d\ninputs: [legacy]\nmetadata:\n  inputs:\n---\nb").inputs,
+        ).toEqual([]);
     });
 
     it("ignores empty items in a block list", () => {
-        expect(parseSkill("---\nname: n\ndescription: d\ninputs:\n  - a\n  - \n  - b\n---\nb").inputs).toEqual([
+        expect(parseSkill("---\nname: n\ndescription: d\ninputs:\n  - a\n  -\n  - b\n---\nb").inputs).toEqual([
             "a",
             "b",
         ]);
     });
 
-    it("ignores indented keys outside metadata", () => {
-        expect(parseSkill("---\nname: n\ndescription: d\n  inputs: [ignored]\n---\nb").inputs).toEqual([]);
+    it("ignores a metadata list or an empty metadata (only top-level fields apply)", () => {
+        expect(parseSkill("---\nname: n\ndescription: d\nmetadata: [x]\ninputs: [a]\n---\nb").inputs).toEqual(["a"]);
+        expect(parseSkill("---\nname: n\ndescription: d\nmetadata:\ninputs: [a]\n---\nb").inputs).toEqual(["a"]);
+    });
+});
+
+describe("parseSkill — YAML edge cases (docs/ai-capabilities.md → Skill contract)", () => {
+    it("an unclosed inline list is a YAML error", () => {
+        expect(() => parseSkill("---\nname: n\ndescription: d\ninputs: [a\n---\nb")).toThrow(/invalid YAML/);
     });
 
-    it("ignores garbage lines", () => {
-        expect(parseSkill("---\nname: n\ndescription: d\ngarbage\n---\nb").temperature).toBe(0.3);
+    it("a duplicated key is a YAML error", () => {
+        expect(() => parseSkill("---\nname: n\ndescription: d\ninputs: [a]\ninputs: [b]\n---\nb")).toThrow(
+            /invalid YAML/,
+        );
+    });
+
+    it("a description holding ': ' must be quoted", () => {
+        expect(() => parseSkill("---\nname: n\ndescription: Step 1: read\n---\nb")).toThrow(/invalid YAML/);
+        expect(parseSkill("---\nname: n\ndescription: 'Step 1: read'\n---\nb").description).toBe("Step 1: read");
+    });
+
+    it("a tab used for indentation is a YAML error", () => {
+        expect(() => parseSkill("---\nname: n\ndescription: d\nmetadata:\n\tinputs: [a]\n---\nb")).toThrow(
+            /invalid YAML/,
+        );
+    });
+
+    it("rejects an object where a single value is expected", () => {
+        expect(() => parseSkill("---\nname: n\ndescription: d\nmodel:\n  id: x\n---\nb")).toThrow(
+            /"model" must be a single value/,
+        );
     });
 });
 
 describe("parseSkill — authoring errors", () => {
     it("rejects missing frontmatter head", () => {
-        expect(() => parseSkill("name: n")).toThrow(/frontmatter/);
+        expect(() => parseSkill("name: n")).toThrow(/front matter/);
     });
 
     it("rejects missing frontmatter tail", () => {
-        expect(() => parseSkill("---\nname: n\ndescription: d")).toThrow(/frontmatter/);
+        expect(() => parseSkill("---\nname: n\ndescription: d")).toThrow(/front matter/);
     });
 
     it("rejects missing name", () => {

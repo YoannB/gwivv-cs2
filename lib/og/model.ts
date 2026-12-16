@@ -1,4 +1,4 @@
-// PURE module (no next-intl, no fs, no process.env): the social image (Open Graph / Twitter card)
+// Pure module (no next-intl, no fs, no process.env): the social image (Open Graph / Twitter card)
 // of every page — its URL scheme, the text fitting rules and the props of the image component
 // (components/og/OgImage.tsx). The IO side (fonts, logo, cover, messages) is lib/og/render.tsx; the route is
 // app/og/[locale]/[...path]/route.tsx. Guide: docs/seo-layout.md → Social images.
@@ -8,7 +8,7 @@ export const OG_CONTENT_TYPE = "image/png";
 
 /**
  * Image of a page = `/og/<locale><logical path>.png`, the home being `/og/<locale>/index.png`.
- * The LOGICAL path is the route key ("/legal", "/articles/<slug>"), never the localized one, so
+ * The logical path is the route key ("/legal", "/articles/<slug>"), never the localized one, so
  * the URL is stable across translations of a pathname. The ".png" dot keeps the route out of the
  * locale middleware (its matcher skips every path containing a dot).
  */
@@ -39,7 +39,7 @@ export function parseOgSegments(segments: readonly string[]): string | undefined
 
 /**
  * The entry a logical path points to, given the collections' entry routes ("/articles/[slug]"):
- * `{ itemHref, slug }` when the path is that route with ONE non-empty slug segment.
+ * `{ itemHref, slug }` when the path is that route with one non-empty slug segment.
  */
 export function matchEntry<H extends string>(
     itemHrefs: readonly H[],
@@ -96,7 +96,7 @@ export const dataUri = (mime: string, bytes: Uint8Array): string =>
     `data:${mime};base64,${Buffer.from(bytes).toString("base64")}`;
 
 /**
- * Pages that HAVE their own image: logical href → messages namespace holding `title` and
+ * Pages that have their own image: logical href → messages namespace holding `title` and
  * `description` (else `intro`, the convention of StaticPage pages): the app's pages + the enabled
  * collection listings (constants/site.ts `OG_PAGES`); a key declared twice throws (build failure).
  */

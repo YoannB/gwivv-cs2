@@ -4,7 +4,7 @@ import type { KeyboardEvent } from "react";
 import type { AppChoiceChipsProps } from "../types";
 
 // Single-choice chip group (examples, presets, modes). Accessibility: a radiogroup with a
-// roving tabindex (WAI-ARIA radio pattern): Tab lands on the selected chip, arrows move AND
+// roving tabindex (WAI-ARIA radio pattern): Tab lands on the selected chip, arrows move and
 // select, Space/Enter select (MUI's clickable Chip handles those two keys).
 const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 

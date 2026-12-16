@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import "server-only";
 import { composeRun, type ComposedRun } from "./compose";
-import { AiError } from "./errors";
+import { SERVER_ENV } from "@/lib/env-server";
+import { AiError, providerStatus } from "./errors";
 import { checkOutput, modelTimeoutMs, TEXT_OUTPUT, type OutputContract } from "./output";
 import { parseAgent, type AgentDef } from "./parse-agent";
 import { resolveModel } from "./provider";
@@ -25,7 +26,7 @@ function loadAgent(id: string): AgentDef {
     return def;
 }
 
-// DEFENSIVE CLEANUP ("User Safety: safe"): prefix injected by the provider behind
+// Defensive cleanup ("User Safety: safe"): prefix injected by the provider behind
 // the openrouter/free alias, absent from our files. Regex anchored at the start, applied once.
 const SAFETY_PREFIX = /^\s*User\s+Safety\s*:\s*[A-Za-z]+\s*[:.-]?\s*/i;
 
@@ -41,7 +42,7 @@ function stripSafetyPrefix(text: string, logTag: string): string {
 
 // Short reasoning, not returned. "Reasoning" models (common behind
 // openrouter/free) count their hidden tokens against maxOutputTokens: unbounded, they can
-// consume everything and end with finishReason=length and an EMPTY text (observed in production).
+// consume everything and end with finishReason=length and an empty text (observed in production).
 // Models without reasoning ignore the option.
 const REASONING = { reasoning: { effort: "low", exclude: true } } as const;
 
@@ -50,8 +51,8 @@ export interface RunPromptInput extends ComposedRun {
     logTag: string;
 }
 
-// NETWORK core only: timeout+signal, generateText(messages), safety strip, truncation
-// guard ('length' only), network error normalization. Does NEITHER fs NOR
+// Network core only: timeout+signal, generateText(messages), safety strip, truncation
+// guard ('length' only), network error normalization. Does neither fs nor
 // composition (that is run/composeRun) => capability errors never land here.
 export async function runPrompt({
     model,
@@ -114,8 +115,9 @@ export async function runPrompt({
         if (err.name === "TimeoutError" || /timeout/i.test(err.message ?? ""))
             throw new AiError("timeout", undefined, 504);
 
-        // Provider 429 (common on openrouter/free): transient, NOT our daily quota.
-        if (/quota|429|rate/i.test(err.message ?? "")) throw new AiError("busy", undefined, 429);
+        // Provider 429 (common on openrouter/free): transient, not our daily quota. Read from the
+        // structured HTTP status (providerStatus), never from words of the message.
+        if (providerStatus(e) === 429) throw new AiError("busy", undefined, 429);
 
         console.error(`[ai:${logTag}] OpenRouter failure`, err);
         throw new AiError("provider", undefined, 502);
@@ -123,9 +125,9 @@ export async function runPrompt({
 }
 
 export interface RunInput {
-    prompt: string; // user message, ALWAYS required (composeRun enforces it)
-    agentId?: string; // optional profile (system + execution params)
-    skillId?: string; // optional method (procedure + resources)
+    prompt: string; // user message, always required (composeRun enforces it)
+    agentId: string; // Required declared agent (an empty id is refused): no free prompt without one
+    skillId?: string; // optional method (procedure + resources), only with an agent
     inputs?: Record<string, string>; // substitution vars for the system prompt (locale injected by the route)
     includeResources?: string[]; // subset of skill relPaths to send (all of them otherwise)
     request: Request;
@@ -134,20 +136,26 @@ export interface RunInput {
     deadlineAt?: number;
 }
 
-// SINGLE orchestrator: load (fs) -> validate -> compose (pure) -> network. Any
+export const AGENT_REQUIRED = "agentId is required: declare an agent in capabilities/agents/.";
+
+// Single orchestrator: load (fs) -> validate -> compose (pure) -> network. Any
 // load/validation/composition error (malformed/missing capability, empty prompt) = invalid
-// request (400), mapped HERE before the network; runPrompt only sees model failures.
+// request (400), mapped here before the network; runPrompt only sees model failures.
 //
-// Then the OUTPUT CONTRACT (lib/ai/output.ts): an agent declaring `output: json` gets its reply
+// Then the output contract (lib/ai/output.ts): an agent declaring `output: json` gets its reply
 // extracted and checked; a reply that breaks it throws AiError("unusable", 502), so the route
-// refunds the credit (only a usable reply counts). No agent (or `output: text`) = unchanged.
+// refunds the credit (only a usable reply counts). `output: text` (the default) = any non-empty reply.
 export async function run(input: RunInput): Promise<{ text: string }> {
     let composed: ComposedRun;
     let contract: OutputContract = TEXT_OUTPUT;
 
     try {
-        const agent = input.agentId ? loadAgent(input.agentId) : undefined;
-        if (agent) contract = agent.output;
+        // A declared agent is required: without one, /api/run would be an open relay to the model
+        // with a free prompt and the default settings. The agent fixes the model, maxTokens,
+        // maxPromptChars and the system prompt, so the site bounds what each call can cost.
+        if (!input.agentId) throw new Error(AGENT_REQUIRED);
+        const agent = loadAgent(input.agentId);
+        contract = agent.output;
         const skill = input.skillId ? loadSkill(input.skillId) : undefined;
         const rawInputs = input.inputs ?? {};
         const inputs = skill ? validateSkillInputs(skill, rawInputs) : rawInputs;
@@ -158,6 +166,7 @@ export async function run(input: RunInput): Promise<{ text: string }> {
             skill,
             inputs,
             includeResources: input.includeResources,
+            defaultModel: SERVER_ENV.openrouterModel,
         });
     } catch (e) {
         throw new AiError("invalid", e instanceof Error ? e.message : undefined, 400);

@@ -21,8 +21,8 @@ export function CookieBanner() {
     const t = useTranslations("cookie");
     if (!CONSENT_REQUIRED || !bannerOpen) return null;
     return (
-        // A named REGION, not a dialog: the banner is non-blocking (no backdrop, no focus trap, the
-        // page stays usable), so role="dialog" announced a modal that was not one.
+        // A named region, not a dialog: the banner is non-blocking (no backdrop, no focus trap, the
+        // page stays usable), so role="dialog" would announce a modal that is not one.
         <aside className="cookie-banner" data-cookie-banner role="region" aria-label={t("label")}>
             <div className="cookie-banner__ico" aria-hidden="true">
                 🍪

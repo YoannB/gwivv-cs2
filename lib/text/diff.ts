@@ -58,7 +58,7 @@ export function skeletonOf(token: string): string {
 
 /**
  * Word-level LCS, then delete+insert fused into replace, then whitespace normalization.
- * Alignment equality = identical raw token OR two words with the same skeleton: this keeps
+ * Alignment equality = identical raw token or two words with the same skeleton: this keeps
  * an inserted comma next to a corrected word from shifting the alignment and fabricating
  * fake rewrites. Same skeleton but different raw text (accent/case fixed) => a `replace`,
  * so the fix stays visible instead of hiding behind an `equal`.

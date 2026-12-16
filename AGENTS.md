@@ -18,10 +18,10 @@ Route Handler; Vitest + Playwright + Storybook 10; Node 24; Netlify (OpenNext ad
 One plain Next.js app, one source per concern: identity/config in `constants/site.ts`, copy in
 `messages/<locale>.json` (`docs/architecture.md` → Site identity).
 
-**This file is the ONLY always-loaded instruction. Do NOT preload `docs/*`.** Before
-editing, open the ONE doc matching your task from the index below; cross-refs are
+**This file is the only always-loaded instruction. Do not preload `docs/*`.** Before
+editing, open the one doc matching your task from the index below; cross-refs are
 `file → heading name` (no section numbers). Model-facing files (`AGENTS.md`, `docs/**`,
-`capabilities/**`) are written in ENGLISH and must never be localized.
+`capabilities/**`) are written in English and must never be localized.
 
 ## Index — load on demand
 
@@ -32,12 +32,12 @@ editing, open the ONE doc matching your task from the index below; cross-refs ar
 | global (non-MUI) CSS: which `styles/**` file owns a selector, the `app/globals.css` import manifest & cascade order | `docs/styles.md` |
 | anything under `components/ui/material/`, MUI theme build, light mode, disabled-button contrast, Button external/busy, chips, toasts, global-vs-MUI CSS, MUI-control animations        | `docs/ui-material.md`     |
 | AI: on/off switch, agents, skills, `/api/run`, `lib/ai`, prompt language, deploy/tracing, rate limit, quota day/time zone                                        | `docs/ai-capabilities.md` |
-| `messages/*.json`, served locales (`NEXT_PUBLIC_LOCALES`), localized URLs, `timeZone`, locale navigation, client messages (`CLIENT_MESSAGES`)                                                         | `docs/i18n.md`            |
-| Markdown articles & collections: `content/<collection>/`, front matter, listing/latest block, New/Archive badges, SEO (hreflang, JSON-LD, sitemap), slug-aware language switch, declaring a collection, comments (Disqus, consent, CSP) | `docs/articles.md`        |
+| `messages/*.json`, served locales (`NEXT_PUBLIC_LOCALES`), localized URLs, `timeZone`, locale navigation, client messages (`CLIENT_MESSAGES`), legal `LEGAL_*` variables                                                         | `docs/i18n.md`            |
+| Markdown articles & collections: `content/<collection>/`, front matter, listing/latest block, listing pagination (`/page/N`, load more), New/Archive badges, SEO (hreflang, JSON-LD, sitemap), slug-aware language switch, declaring a collection, comments (Disqus, consent, CSP) | `docs/articles.md`        |
 | text diff/similarity (`lib/text/`), DiffView, EditorPair, ChoiceChips, AiNotice, dirty-input guard, elapsed wait                                                 | `docs/text-tools.md`      |
-| visual/layout/animation: hero roulette, icon draw, pre-hydration splash (`SPLASH`, splash logo), video detach/dismiss, containers/rails, mobile overflow, header squeeze, ads/consent/dev-reset, Tabs/Terminal, 404 empty state, social images (og:image, Twitter card, `components/og/OgImage.tsx`, `/og/*.png`), accessibility (skip link, landmarks, axe spec, manual checklist) | `docs/seo-layout.md` |
+| visual/layout/animation: hero roulette, icon draw, pre-hydration splash (`SPLASH`, splash logo, no-JS, `maxMs`), replacing the logo (keep it animated or ask), no `loading.tsx` (real 404s), video detach/dismiss/loading, containers/rails, background image (`SITE_BACKGROUND`), full-bleed band (`Band`), fade, mobile overflow, header squeeze, ads/consent/dev-reset, Tabs/Terminal, 404 empty state, social images (og:image, Twitter card, `components/og/OgImage.tsx`, `/og/*.png`), accessibility (skip link, landmarks, axe spec, manual checklist), design references (mockups) | `docs/seo-layout.md` |
 | the Sage Range game: `games/sage-range/` (engine, scoring, replay, leaderboard, names filter, canvas, UI), `/range`, `/api/range/scores`, its self-containment rule | `docs/sage-range.md` |
-| tests (Vitest/Playwright), 100%-branch discipline, the closing-`---` gotcha, npm audit                                                                           | `docs/testing.md`         |
+| tests (Vitest/Playwright), coverage thresholds, 100%-branch discipline, the closing-`---` gotcha, CI, npm audit, Lighthouse performance budget (`lighthouserc.json`)                     | `docs/testing.md`         |
 | Storybook stories, component visual states, `.storybook/` config                                                                                                 | `docs/storybook.md`       |
 
 ## Never do (un-enforced, catastrophic — the rest lives in the docs)
@@ -68,5 +68,5 @@ before claiming success; never hand-format against it.
 Plus `npm audit` (report severity / package / fix / impact; never claim "zero
 vulnerabilities" from direct-dependency versions alone). Keep `package-lock.json`
 committed; CI/Netlify use `npm ci`. Verify the OpenRouter model id at deploy time. A
-command that starts without an obvious error is NOT a passing test — see the _Verification
+command that starts without an obvious error is not a passing test — see the _Verification
 philosophy_ heading in `docs/testing.md`.

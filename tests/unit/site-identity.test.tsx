@@ -42,7 +42,7 @@ describe("Logo", () => {
 
     it("gives every rendered logo its own SVG ids, and every url(#…) points into its own logo", () => {
         // Splash + header (+ a loader) render the logo at once: a literal id in the drawing would
-        // be duplicated, and url(#id) would resolve to the FIRST one (hidden splash => broken paint).
+        // be duplicated, and url(#id) would resolve to the first one (hidden splash => broken paint).
         const html = renderToStaticMarkup(
             <>
                 <Logo />

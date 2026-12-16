@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 const read = (file: string) => readFileSync(path.resolve(import.meta.dirname, "../..", file), "utf8");
 const tokens = read("styles/tokens.css");
 
-/** The declarations of the FIRST block opened by `selector` (tokens.css has no nesting). */
+/** The declarations of the first block opened by `selector` (tokens.css has no nesting). */
 function block(selector: string): string {
     const start = tokens.indexOf(`${selector} {`);
     expect(start, `${selector} block`).toBeGreaterThanOrEqual(0);

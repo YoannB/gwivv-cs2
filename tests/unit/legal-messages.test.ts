@@ -33,7 +33,7 @@ function addressSentences(locale: Locale, address: string, addressKind: string):
     });
 }
 
-// Today's phrasing (before LEGAL_EDITOR_ADDRESS_KIND existed): the default MUST keep it.
+// Today's phrasing (before LEGAL_EDITOR_ADDRESS_KIND existed): the default must keep it.
 const STREET: Record<Locale, string> = {
     fr: "dont le siège est situé 2 rue X, 44000 Nantes",
     en: "with registered office at 2 rue X, 44000 Nantes",

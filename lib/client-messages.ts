@@ -1,4 +1,4 @@
-// PURE module: the subset of the message catalogue serialized to the CLIENT provider
+// Pure module: the subset of the message catalogue serialized to the client provider
 // (NextIntlClientProvider). Every prop a Server Component passes to a Client Component lands in
 // the page's RSC payload, so the full catalogue (legal pages, metadata…) would ship in every HTML
 // page although only Client Components need it. See docs/i18n.md → Client messages.

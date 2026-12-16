@@ -23,7 +23,7 @@ export const Disabled: Story = {
     args: { variant: "secondary", disabled: true, children: "Secondary" },
 };
 
-// LINK MODE: `href` renders a real <a> styled as the button (never <a><button>). An internal
+// Link mode: `href` renders a real <a> styled as the button (never <a><button>). An internal
 // pathname goes through next-intl's Link, which reads the locale => provider in isolation.
 const withLocale: NonNullable<Story["decorators"]> = [
     (Story) => (

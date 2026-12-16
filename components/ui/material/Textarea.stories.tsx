@@ -6,7 +6,7 @@ import type { AppTextareaProps } from "../types";
 
 const noop = () => {};
 
-/** Same parity pattern as Input: FIXED external label (it carries the
+/** Same parity pattern as Input: fixed external label (it carries the
  *  asterisk), inner label neutralized; single focus ring and MUI asterisk
  *  hidden via material/index.css. */
 type LabeledTextareaProps = Omit<AppTextareaProps, "label" | "onChange"> & {

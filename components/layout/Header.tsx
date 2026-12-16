@@ -1,5 +1,5 @@
 "use client";
-import { LanguageSwitcher, LimitBadge, Logo, ThemeToggle } from "@/components/ui";
+import { LanguageSwitcher, LimitBadge, Logo, NavPending, ThemeToggle } from "@/components/ui";
 import {
     BRAND_ACCENT_FROM,
     GITHUB_LINK_ENABLED,
@@ -71,6 +71,7 @@ export function Header() {
                         {SITE_NAME.slice(0, BRAND_ACCENT_FROM)}
                         <b>{SITE_NAME.slice(BRAND_ACCENT_FROM)}</b>
                     </span>
+                    <NavPending />
                 </Link>
 
                 {tagline ? (
@@ -106,6 +107,7 @@ export function Header() {
                                 onClick={close}
                             >
                                 {t(n.key.split(".")[1])}
+                                <NavPending />
                             </Link>
                         ))}
                     </nav>

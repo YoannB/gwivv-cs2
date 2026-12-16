@@ -5,24 +5,24 @@ import { AdSlot, Icon, Section } from "@/components/ui";
 import { AD_SIZES, HERO_VIDEO_ID, SEO_RESOURCES } from "@/constants/site";
 import { useDetachOnScroll } from "@/hooks/use-detach-on-scroll";
 import { useFooterClearance } from "@/hooks/use-footer-clearance";
-import { useAppState, useStore } from "@/hooks/use-store";
+import { useVideoDismissed, useStore } from "@/hooks/use-store";
 import { cn } from "@/lib/cn";
 import { useTranslations } from "next-intl";
 
 // Video block geometry (see use-detach-on-scroll):
-//  - .seo-sentinel: absolute, AT THE TOP of the block = top of the video => immediate trigger,
+//  - .seo-sentinel: absolute, at the top of the block = top of the video => immediate trigger,
 //    independent of the fixed state (no oscillation).
 //  - .seo-video-slot: carries the is-pinned class; contains the placeholder (flow height,
 //     visible only when pinned) + the video (flow, then fixed). Constant slot height.
-//  - .seo-video-caption: rendered HERE (outside VideoEmbed), in the flow, so that placeholder == video
+//  - .seo-video-caption: rendered here (outside VideoEmbed), in the flow, so that placeholder == video
 //    to the pixel => no jump of the content below the block when switching.
-// CLOSING (close button): `videoDismissed` (in-memory store state, reset on reload) masks the
+// Closing (close button): `videoDismissed` (in-memory store state, reset on reload) masks the
 // hook result (`pinned = mode==='fixed' && !videoDismissed`). Once closed, the
-// player NEVER gets is-pinned => it stays in the flow (its original place) and is never
+// player never gets is-pinned => it stays in the flow (its original place) and is never
 // re-pinned on scroll. This masking changes no geometry => no
 // oscillation; placeholder and video share the same 16/9 height => no jump when
-// closing. The use-detach-on-scroll hook is therefore UNCHANGED.
-// EMPTY STATE: no hero video (HERO_VIDEO_ID "") => no player block at all (no black frame, no
+// closing. The use-detach-on-scroll hook is therefore unchanged.
+// Empty state: no hero video (HERO_VIDEO_ID "") => no player block at all (no black frame, no
 // poster request); no SEO_RESOURCES => no cards grid; both empty => the section is not rendered.
 // The detach-on-scroll hooks live in SeoVideo, rendered only when there is a video.
 export function SeoResources() {
@@ -59,7 +59,7 @@ function SeoVideo({ videoId }: { videoId: string }) {
     const tc = useTranslations("common"); // existing 'close' key => no messages edit needed
     const { sentinelRef, mode } = useDetachOnScroll();
     const store = useStore();
-    const { videoDismissed } = useAppState();
+    const videoDismissed = useVideoDismissed();
     const pinned = mode === "fixed" && !videoDismissed;
     // The pinned player rises above the footer instead of covering its links (bottom-right).
     useFooterClearance(pinned);

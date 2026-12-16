@@ -28,7 +28,7 @@ export function useCookieConsent() {
         // "Always show comments" (from the comments placeholder): grants that purpose only and keeps
         // every other choice as it was (refused when none was made yet).
         allowComments: () => decide(consent?.analytics ?? false, consent?.ads ?? false, true),
-        // The banner shows when no choice exists yet OR the visitor re-opened it.
+        // The banner shows when no choice exists yet or the visitor re-opened it.
         bannerOpen: !consent || promptOpen,
         // Re-opens the banner: the stored choice stays in effect until a new one is made, so
         // nothing is loaded or withdrawn by simply opening it (the class only hides the banner).

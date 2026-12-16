@@ -671,6 +671,17 @@
         "archive": "Archiv",
         "archiveNotice": "Archivinhalt: vor längerer Zeit veröffentlicht und unverändert erhalten, er kann veraltet sein."
     },
+    "pagination": {
+        "nav": "Seitennavigation",
+        "newer": "Neuere",
+        "more": "Mehr laden",
+        "loading": "Wird geladen...",
+        "status": "Seite {page} von {total}",
+        "pageTitle": "{title} - Seite {page}",
+        "pageDescription": "{intro} (Seite {page} von {total})",
+        "added": "{count, plural, one {# Eintrag hinzugefügt} other {# Einträge hinzugefügt}}, Seite {page} von {total}.",
+        "end": "Ende der Liste."
+    },
     "comments": {
         "title": "Kommentare",
         "notice": "Die Kommentare werden von Disqus bereitgestellt, einem Drittanbieterdienst. Beim Anzeigen wird Disqus geladen, das eigene Cookies setzen und deine Daten gemäß seiner Datenschutzerklärung verarbeiten kann.",
