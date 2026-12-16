@@ -148,16 +148,48 @@
         --band-image-opacity: 0.75;
         min-height: 0;
     }
+    /* The eyebrow and the brand word sit in the plain sky at the top left of the illustration,
+       not over the character's dark outfit and bright orange (WCAG contrast); the rest of the copy
+       follows under it. The copy box steps aside (display: contents) so its children join this
+       grid; the third row absorbs the rest of the illustration's height. */
     .hero__inner {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
         padding-top: 16px;
     }
+    .hero__copy {
+        display: contents;
+    }
     .hero__figure {
-        order: -1;
+        grid-row: 1 / 4;
+        grid-column: 1;
         margin: 0 -20px -18% 0;
     }
+    .hero__eyebrow,
     .hero__title {
-        font-size: clamp(2.6rem, 14vw, 4.2rem);
+        position: relative;
+        z-index: 1;
+        grid-column: 1;
+        justify-self: start;
+    }
+    .hero__eyebrow {
+        grid-row: 1;
+        max-width: 11em;
+        margin-top: 8px;
+    }
+    .hero__title {
+        grid-row: 2;
+        font-size: clamp(2.2rem, 10vw, 3.4rem);
+    }
+    .hero__motto,
+    .hero__intro,
+    .hero__social {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+    }
+    .hero__motto {
+        justify-self: start;
     }
 }
 
