@@ -68,20 +68,20 @@ test.describe("Site configuration", () => {
         await expect(page.locator(".ad-slot")).toHaveCount(0);
     });
 
-    test("the default layout reserves no ad space and keeps the ~912px column", async ({ page }) => {
-        // CI sets no NEXT_PUBLIC_ADVERTISING_LAYOUT and Axons ships PAGE_WIDTH "default": no rail
-        // grid, the content is a single .container as wide as the rails layout's center column,
-        // centered (docs/seo-layout.md → Container & rails discipline).
+    test("the no-ads layout reserves no ad space and keeps the 1280px wide column", async ({ page }) => {
+        // CI sets no NEXT_PUBLIC_ADVERTISING_LAYOUT and the site sets PAGE_WIDTH "wide": no rail
+        // grid, the content is a single centered .container of 1280px (docs/seo-layout.md →
+        // Container & rails discipline). Site adaptation of the Axons "default" (~912px) check.
         test.skip(!process.env.CI, "a local .env.local may turn the advertising layout on");
         await page.setViewportSize({ width: 1600, height: 900 });
         await page.goto("/");
         await hydrated(page);
         await expect(page.locator(".page-shell, .page-shell__rail")).toHaveCount(0);
-        const column = page.locator("main > .container.page-shell--default");
+        const column = page.locator("main > .container.page-shell--wide");
         await expect(column).toHaveCount(1);
         const box = await column.boundingBox();
         expect(box).not.toBeNull();
-        expect(Math.abs(box!.width - 912)).toBeLessThanOrEqual(2);
+        expect(Math.abs(box!.width - 1280)).toBeLessThanOrEqual(2);
         expect(Math.abs(box!.x + box!.width / 2 - 800)).toBeLessThanOrEqual(10);
     });
 

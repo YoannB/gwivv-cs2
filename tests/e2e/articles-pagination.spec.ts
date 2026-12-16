@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ARTICLES_ENABLED } from "../../constants/site";
 import { blockDisqus } from "./support/disqus";
+import { hasEntries } from "./support/entries";
 import { acceptCookiesButton, cookieBanner, languageButton, languageOption } from "./support/home";
 import { lp } from "./support/locale-path";
 import { localized, pagePath } from "./support/pathnames";
@@ -27,6 +28,8 @@ const more = (page: Page) => page.getByRole("link", { name: "Charger la suite" }
 
 test.describe("Articles pagination", () => {
     test.skip(!ARTICLES_ENABLED, "articles section disabled (ARTICLES_ENABLED = false)");
+    // Site: the pagination needs entries in content/articles/ (empty for now).
+    test.skip(!hasEntries("articles"), "no entry in content/articles/");
     test.beforeEach(async ({ page }) => {
         await blockDisqus(page);
     });

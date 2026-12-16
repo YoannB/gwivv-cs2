@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ARTICLES_ENABLED } from "../../constants/site";
+import { hasEntries } from "./support/entries";
 import { lp } from "./support/locale-path";
 import { localized, pagePath } from "./support/pathnames";
 
@@ -36,6 +37,8 @@ test.describe("HTTP status", () => {
         });
 
         test("a valid listing page and article answer 200", async ({ request }) => {
+            // Site: page 2 and the Axons demo article need entries in content/articles/.
+            test.skip(!hasEntries("articles"), "no entry in content/articles/");
             expect((await request.get(pagePath("fr", "/articles/page/[n]", 2))).status()).toBe(200);
             expect((await request.get("/fr/articles/visite-de-l-architecture")).status()).toBe(200);
         });

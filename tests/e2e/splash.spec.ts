@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ARTICLES_ENABLED, SPLASH } from "../../constants/site";
+import { ARTICLES_ENABLED, HEADER_NAV, SPLASH } from "../../constants/site";
 import { acceptCookiesButton, cookieBanner, header } from "./support/home";
 import { lp } from "./support/locale-path";
 
@@ -74,7 +74,10 @@ test.describe("Pre-hydration splash", () => {
 // No loading.tsx under [locale] (it would turn every 404 into a 200): during a client navigation
 // the current page stays on screen and one thin bar shows under the header (NavPending).
 test.describe("Client navigation feedback", () => {
-    test.skip(!ARTICLES_ENABLED, "uses the header Articles link");
+    test.skip(
+        !ARTICLES_ENABLED || !(HEADER_NAV as readonly { href: string }[]).some((n) => n.href === "/articles"),
+        "uses the header Articles link (not in the site header)",
+    );
 
     test("a slow navigation shows the bar under the header, the page stays, then the bar leaves", async ({
         page,
