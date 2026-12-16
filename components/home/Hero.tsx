@@ -2,7 +2,6 @@ import { Band, BrandIcon } from "@/components/ui";
 import { BRAND_ACCENT_FROM, SITE_NAME, SOCIAL_LINKS } from "@/constants/site";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
-import { preload } from "react-dom";
 
 const HERO_SCENE = "/images/hero-scene.webp";
 
@@ -13,10 +12,6 @@ const HERO_SCENE = "/images/hero-scene.webp";
 export async function Hero({ locale }: { locale: string }) {
     const t = await getTranslations({ locale, namespace: "hero" });
     const tc = await getTranslations({ locale, namespace: "common" });
-    // The scene is the page's Largest Contentful Paint (PageSpeed, mobile and desktop), but a CSS
-    // background is only found once the stylesheet applies: a high-priority preload in <head> starts
-    // it with the document instead.
-    preload(HERO_SCENE, { as: "image", fetchPriority: "high" });
     return (
         <Band
             image={HERO_SCENE}
@@ -28,6 +23,12 @@ export async function Hero({ locale }: { locale: string }) {
             ariaLabelledby="hero-title"
             className="hero"
         >
+            {/* The scene is the page's Largest Contentful Paint (PageSpeed, mobile and desktop), but a
+                CSS background is only found once the stylesheet applies: this preload, which React
+                hoists into <head>, starts it with the document. A rendered element, not
+                ReactDOM.preload(): from this async Server Component that call only reached the RSC
+                payload, applied after hydration. */}
+            <link rel="preload" as="image" href={HERO_SCENE} fetchPriority="high" />
             <div className="hero__inner">
                 <div className="hero__copy">
                     <p className="hero__eyebrow">{t("eyebrow")}</p>
