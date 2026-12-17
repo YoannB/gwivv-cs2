@@ -1,5 +1,6 @@
-// End-of-session figures: the final score (with its precision bonus), the three numbers players
-// compare first (reaction time, time to damage, head precision), then accuracy, decisions and errors.
+// End-of-session figures: the final score (with its precision bonus), the numbers players
+// compare first (time to damage, head precision), then accuracy, decisions and errors; plus the
+// shot-based reaction time, kept internal for the server's isHuman floor (never shown).
 import { POINTS, TICK_MS, type Difficulty } from "./config";
 import type { GameState } from "./engine";
 
@@ -24,7 +25,10 @@ export interface Summary {
     readonly accuracy: number;
     /** Share of hits that landed on the head, 0..1. */
     readonly headshotRate: number;
-    /** Open → first aimed shot, ms; null without any. */
+    /**
+     * Open → first shot near the target, ms; null without any. Internal only (the server's isHuman
+     * floor): it stops at a shot, not at the first move of the aim, so it is not shown as a reaction time.
+     */
     readonly reactionMs: number | null;
     /** Open → first damage, ms; null without any. */
     readonly timeToDamageMs: number | null;
@@ -38,8 +42,8 @@ export interface Summary {
     readonly wasted: number;
     /** Wrong decisions: decoys hit, early shots, valid targets let go. */
     readonly errors: number;
-    /** identified / errors (errors counted as at least 1), like a K/D. */
-    readonly decisionRatio: number;
+    /** Share of correct decisions, identified / (identified + errors), 0..1 (the grade's decision quality). */
+    readonly decisionRate: number;
     readonly bestStreak: number;
     readonly grade: Grade;
 }
@@ -62,6 +66,7 @@ export function summarize(state: GameState): Summary {
     const identified = s.kills + s.rejected;
     const errors = s.decoyHits + s.early + s.escaped;
     const timeToDamageMs = mean(s.ttdTicks, s.ttdCount);
+    const decisionRate = ratio(identified, identified + errors);
     return {
         difficulty: state.config.id,
         score: state.score + bonus,
@@ -81,9 +86,9 @@ export function summarize(state: GameState): Summary {
         escaped: s.escaped,
         wasted: s.wasted,
         errors,
-        decisionRatio: identified / Math.max(1, errors),
+        decisionRate,
         bestStreak: state.bestStreak,
-        grade: gradeFor(ratio(identified, identified + errors), accuracy, headshotRate, timeToDamageMs),
+        grade: gradeFor(decisionRate, accuracy, headshotRate, timeToDamageMs),
     };
 }
 

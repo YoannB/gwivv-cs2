@@ -95,7 +95,7 @@
     },
     "range": {
         "metaTitle": "Sage Range - Training für Entscheidung und Präzision",
-        "metaDescription": "Ein eigener Schießstand im Browser: das richtige Ziel erkennen, warten, dann treffen. Reaktionszeit, Time to Damage und Kopfpräzision gegen die 10 Besten der Rangliste.",
+        "metaDescription": "Ein eigener Schießstand im Browser: das richtige Ziel erkennen, warten, dann treffen. Time to Damage und Kopfpräzision gegen die 10 Besten der Rangliste.",
         "game": {
             "title": "Sage Range",
             "motto": "Geduld ist eine Waffe.",
@@ -159,12 +159,11 @@
             "newBest": "Neuer persönlicher Rekord",
             "trainingUnranked": "Training: Diese Sitzung zählt weder als Bestwert noch für die Bestenliste noch zum Freischalten einer Stufe.",
             "grade": "Note",
-            "statReaction": "Reaktionszeit",
             "statTimeToDamage": "Time to Damage",
             "statHeadshot": "Kopfpräzision",
             "statAccuracy": "Präzision",
             "statKills": "Ausgeschaltete Ziele",
-            "statDecisionRatio": "Entscheidungsquote",
+            "statDecisionRate": "Entscheidungsquote",
             "statIdentified": "Richtige Entscheidungen",
             "statErrors": "Fehler",
             "statDecoys": "Getroffene Köder",

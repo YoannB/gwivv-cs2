@@ -95,7 +95,7 @@
     },
     "range": {
         "metaTitle": "Sage Range - treino de decisão e precisão",
-        "metaDescription": "Um estande de tiro original no navegador: identifique o alvo certo, espere e acerte. Tempo de reação, time to damage e precisão na cabeça, contra os 10 melhores do ranking.",
+        "metaDescription": "Um estande de tiro original no navegador: identifique o alvo certo, espere e acerte. Time to damage e precisão na cabeça, contra os 10 melhores do ranking.",
         "game": {
             "title": "Sage Range",
             "motto": "A paciência é uma arma.",
@@ -159,12 +159,11 @@
             "newBest": "Novo recorde pessoal",
             "trainingUnranked": "Treino: esta sessão não conta como recorde, nem para o ranking, nem para desbloquear um nível.",
             "grade": "Nota",
-            "statReaction": "Tempo de reação",
             "statTimeToDamage": "Time to damage",
             "statHeadshot": "Precisão na cabeça",
             "statAccuracy": "Precisão",
             "statKills": "Alvos derrubados",
-            "statDecisionRatio": "Razão de decisão",
+            "statDecisionRate": "Acerto nas decisões",
             "statIdentified": "Decisões certas",
             "statErrors": "Erros",
             "statDecoys": "Chamarizes atingidos",

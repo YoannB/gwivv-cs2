@@ -322,14 +322,13 @@ export function ResultsScreen({
             </div>
 
             <div className="sr-stats sr-stats--key">
-                <Stat label={labels.statReaction} value={ms(summary.reactionMs)} strong />
                 <Stat label={labels.statTimeToDamage} value={ms(summary.timeToDamageMs)} strong />
                 <Stat label={labels.statHeadshot} value={formatPercent(summary.headshotRate, locale)} strong />
             </div>
             <div className="sr-stats">
                 <Stat label={labels.statAccuracy} value={formatPercent(summary.accuracy, locale)} />
                 <Stat label={labels.statKills} value={formatNumber(summary.kills, locale)} />
-                <Stat label={labels.statDecisionRatio} value={formatNumber(summary.decisionRatio, locale, 2)} />
+                <Stat label={labels.statDecisionRate} value={formatPercent(summary.decisionRate, locale)} />
                 <Stat label={labels.statIdentified} value={formatNumber(summary.identified, locale)} />
                 <Stat label={labels.statErrors} value={formatNumber(summary.errors, locale)} />
                 <Stat label={labels.statBestStreak} value={`×${summary.bestStreak}`} />
