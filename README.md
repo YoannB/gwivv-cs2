@@ -55,7 +55,8 @@ plus `npm audit`. CI (`.github/workflows/ci.yml`) runs the same sequence on pull
 ## Deployment on Netlify
 
 1. Connect the repository to Netlify (Next.js is detected; do not pin the adapter without a reason).
-2. Configure the environment variables (see `.env.example`).
+2. Configure the environment variables (see `.env.example`). `GOOGLE_SITE_VERIFICATION` takes the Google Search
+   Console token (the `content` of the HTML tag, not a secret); redeploy after setting it.
 3. Check the deploy preview of every pull request before merging.
 
 Locale routing runs through a root `middleware.ts`: the Netlify adapter does not support the

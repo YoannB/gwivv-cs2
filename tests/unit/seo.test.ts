@@ -43,6 +43,7 @@ import {
     listingPagePath,
     newestEntryDate,
     pageMetadata,
+    siteVerificationMetadata,
 } from "@/lib/seo";
 
 describe("pageMetadata — base metadata", () => {
@@ -351,5 +352,15 @@ describe("listingPageMetadata", () => {
     it("a listing without its own image shares the home image", () => {
         const { openGraph } = meta("/about", "en");
         expect(JSON.stringify(openGraph?.images)).toContain('"alt":"Site"');
+    });
+});
+
+describe("siteVerificationMetadata", () => {
+    it("a token => verification.google", () => {
+        expect(siteVerificationMetadata("abc123")).toEqual({ verification: { google: "abc123" } });
+    });
+    it("no token => no verification key", () => {
+        expect(siteVerificationMetadata("")).toEqual({});
+        expect(siteVerificationMetadata("")).not.toHaveProperty("verification");
     });
 });

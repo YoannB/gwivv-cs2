@@ -332,6 +332,35 @@ a dynamic route it reads the page's own `<link rel="alternate" hreflang>` at cli
 (`lib/locale-switch.ts`, pure) and falls back to the parent route (the listing) when the target
 locale has no translation.
 
+## Search Console verification
+
+`GOOGLE_SITE_VERIFICATION` (optional, server-only, not a secret) holds a Google Search Console
+token: the `content` value of `<meta name="google-site-verification" content="…">`.
+`constants/site.ts` trims it (`parseSiteVerification`, `lib/flags.ts`); when it is not empty, the
+root layout metadata (`app/layout.tsx`) adds `verification: { google }`
+(`siteVerificationMetadata`, `lib/seo.ts`), so the tag is in the `<head>` of every page. Empty or
+missing: no tag. It is read with the build, so a change needs a redeploy. No code change per site.
+
+Setup, once per site (e.g. axons-preview):
+
+1. In Google Search Console, add a property of type **URL prefix** with the exact
+   `NEXT_PUBLIC_SITE_URL` (e.g. `https://axons-preview.netlify.app/`).
+2. Choose the **HTML tag** verification method and copy only the `content` value of the tag
+   shown (not the whole tag).
+3. In Netlify > Site configuration > Environment variables, set `GOOGLE_SITE_VERIFICATION` to that
+   value (scopes: Builds and Functions).
+4. Redeploy (Deploys > Trigger deploy), then check the tag in the page source of the home.
+5. Back in Search Console, click **Verify**, then submit `sitemap.xml` (Sitemaps > `sitemap.xml`).
+
+Keep the variable set after verification: Google checks the tag again from time to time.
+
+### Derived-site upgrade
+
+After merging the release, a derived site needs no code change: set `GOOGLE_SITE_VERIFICATION` in
+its Netlify environment (only the `content` value of the Search Console HTML tag), redeploy, then
+click Verify in Search Console and submit `sitemap.xml`. A site that had hard-coded the meta tag
+(or a `verification` entry in its root metadata) removes it to avoid a duplicate tag.
+
 ## Runtime & deploy
 
 Routes under `[locale]` render on demand (the root layout resolves the locale per request), so

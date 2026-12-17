@@ -20,6 +20,7 @@ import {
     isAdsEnabled,
     isAiEnabled,
     isConsentRequired,
+    parseSiteVerification,
     validatePageWidth,
     validateSiteBackground,
     type PageWidth,
@@ -81,6 +82,10 @@ export const SITE_BACKGROUND: SiteBackground | null = validateSiteBackground(
     PAGE_WIDTH,
 );
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
+// Google Search Console verification token (server-only, not a secret): the `content` value of the
+// <meta name="google-site-verification"> tag. Empty => no tag (docs/articles.md → Search Console
+// verification). Only the root layout metadata reads it.
+export const GOOGLE_SITE_VERIFICATION: string = parseSiteVerification(process.env.GOOGLE_SITE_VERIFICATION);
 
 // Site chrome switches. A one-page tool can drop the header nav (the footer and the HTML sitemap
 // still list every page) and the GitHub links.

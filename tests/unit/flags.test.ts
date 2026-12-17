@@ -4,6 +4,7 @@ import {
     isAiEnabled,
     isConsentRequired,
     isSiteBackgroundOn,
+    parseSiteVerification,
     validateBackgroundPosition,
     validateImagePath,
     validatePageWidth,
@@ -137,5 +138,15 @@ describe("isSiteBackgroundOn", () => {
         expect(isSiteBackgroundOn(true, "wide", bg)).toBe(false);
         expect(isSiteBackgroundOn(false, "default", bg)).toBe(false);
         expect(isSiteBackgroundOn(false, "wide", null)).toBe(false);
+    });
+});
+
+describe("parseSiteVerification", () => {
+    it.each([[undefined], [""], ["   "], ["\t\n"]])("missing or blank => no token (%j)", (value) => {
+        expect(parseSiteVerification(value)).toBe("");
+    });
+    it("a token is trimmed", () => {
+        expect(parseSiteVerification("  abc-DEF_123  ")).toBe("abc-DEF_123");
+        expect(parseSiteVerification("abc-DEF_123")).toBe("abc-DEF_123");
     });
 });
