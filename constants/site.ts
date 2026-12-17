@@ -285,6 +285,7 @@ const localClip = (id: string, title: string, date: string): Clip => ({
 });
 /** Latest clips, newest first: the home shows the first three. */
 export const CLIPS: readonly Clip[] = [
+    localClip("4310f87f-7d85-4ff5-92f0-b9f815b840a7", "3K on Dust2", "2026-12-17"),
     localClip("b489f742-7d8c-4629-b5b0-6bd85c74ef5c", "3K on Dust2", "2026-12-06"),
     localClip("5df2767c-de9e-4b32-a7c4-b20eefd67491", "4K on Cbble", "2026-11-27"),
 ];
