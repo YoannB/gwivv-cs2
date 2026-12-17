@@ -51,6 +51,13 @@ export function newestEntryDate(entries: readonly ArticleEntry[]): string | unde
     return newest;
 }
 
+// Root layout verification metadata (app/layout.tsx): a non-empty Google Search Console token
+// (GOOGLE_SITE_VERIFICATION, constants/site.ts) emits <meta name="google-site-verification"> on
+// every page; an empty one adds nothing (docs/articles.md → Search Console verification).
+export function siteVerificationMetadata(google: string): Pick<Metadata, "verification"> {
+    return google === "" ? {} : { verification: { google } };
+}
+
 // Localized path of an article translation (the default collection).
 export function articlePath(locale: string, slug: string): string {
     return entryPath("/articles/[slug]", locale, slug);

@@ -1,8 +1,16 @@
 import { AppSplash } from "@/components/ui/AppSplash";
 import { InlineScript } from "@/components/ui/InlineScript";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL, SPLASH } from "@/constants/site";
+import {
+    DEFAULT_DESCRIPTION,
+    DEFAULT_TITLE,
+    GOOGLE_SITE_VERIFICATION,
+    SITE_NAME,
+    SITE_URL,
+    SPLASH,
+} from "@/constants/site";
 import { LOCALES } from "@/i18n/locales";
 import { buildBootScript } from "@/lib/boot-script";
+import { siteVerificationMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
 import { Barlow_Condensed, Permanent_Marker } from "next/font/google";
 import type { ReactNode } from "react";
@@ -20,6 +28,8 @@ export const metadata = {
     },
     description: DEFAULT_DESCRIPTION,
     openGraph: { siteName: SITE_NAME, type: "website", url: SITE_URL },
+    // <meta name="google-site-verification"> on every page when GOOGLE_SITE_VERIFICATION is set.
+    ...siteVerificationMetadata(GOOGLE_SITE_VERIFICATION),
 };
 
 // Anti-flash boot: sets js + data-theme + has-consent + lang before hydration and arms the splash

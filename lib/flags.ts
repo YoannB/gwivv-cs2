@@ -103,3 +103,11 @@ export function isSiteBackgroundOn(
 ): background is SiteBackground {
     return !advertisingLayout && pageWidth === "wide" && background !== null;
 }
+
+/**
+ * Google Search Console verification token (`GOOGLE_SITE_VERIFICATION`, the `content` value of
+ * `<meta name="google-site-verification">`): trimmed, "" when missing or blank (no tag emitted).
+ */
+export function parseSiteVerification(value: string | undefined): string {
+    return (value ?? "").trim();
+}
