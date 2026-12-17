@@ -63,7 +63,7 @@ describe("summarize", () => {
             headshotRate: 0,
             reactionMs: null,
             timeToDamageMs: null,
-            decisionRatio: 0,
+            decisionRate: 0,
             grade: "D",
         });
     });
@@ -99,7 +99,7 @@ describe("summarize", () => {
             timeToDamageMs: Math.round(18 * TICK_MS),
             identified: 8,
             errors: 2,
-            decisionRatio: 4,
+            decisionRate: 0.8,
             bestStreak: 4,
         });
     });

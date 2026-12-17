@@ -76,12 +76,12 @@ export interface SageRangeLabels {
     /** Results of a training session: never a best, never sent. */
     trainingUnranked: string;
     grade: string;
-    statReaction: string;
     statTimeToDamage: string;
     statHeadshot: string;
     statAccuracy: string;
     statKills: string;
-    statDecisionRatio: string;
+    /** Share of correct decisions, as a percentage. */
+    statDecisionRate: string;
     statIdentified: string;
     statErrors: string;
     statDecoys: string;

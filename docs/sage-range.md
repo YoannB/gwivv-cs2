@@ -18,7 +18,7 @@ a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's 
 | `core/config.ts`             | Rules: arena, ticks, points, the three difficulties, `RULES_VERSION`, `BOARD_SEASON`                                                                                                |
 | `core/rng.ts`                | Seeded generator (mulberry32, integer maths)                                                                                                                                        |
 | `core/engine.ts`             | Deterministic simulation: `createGame`, `stepGame` (one 1/60 s tick), hit zones, spawning                                                                                           |
-| `core/summary.ts`            | End figures: score + precision bonus, reaction time, time to damage, head precision, grade                                                                                          |
+| `core/summary.ts`            | End figures: score + precision bonus, time to damage, head precision, correct-decision share, grade; the shot-based reaction time stays internal                                    |
 | `core/submission.ts`         | Leaderboard payload (seed + accepted shot log), validation, `replay`, `verify`                                                                                                      |
 | `core/leaderboard.ts`        | Boards per difficulty: parse, rank, insert (one line per player, keyed by profile URL)                                                                                              |
 | `core/names.ts`              | Display-name cleaning (any script, bounded) and the multilingual insult filter                                                                                                      |
@@ -248,6 +248,14 @@ i.e. finished with grade `UNLOCK_GRADE` (C) or better (`recordClear`; grades in 
 `gradeAtLeast`). The gate is a grade, not a score: the grade reads decisions, accuracy, head precision
 and time to damage, never the point values, so a scoring change does not move it. Only an eligible COMPETITIVE session clears (not a test-hook session, not one the server would refuse,
 `isHuman`; `recordSession`): a training session never opens a level.
+
+The results screen (own and shared sessions) shows time to damage, head precision, accuracy, kills,
+correct decisions as a share of all decisions (`decisionRate`, the grade's decision quality) and the
+error counts. It does NOT show `reactionMs`: that figure stops at the first shot near the target, not
+at the first move of the aim, so on still targets it equals the time to damage and its name would
+promise a measure the game does not take. It stays computed for the server's `isHuman` floor
+(`MIN_HUMAN_REACTION_MS`). A real reaction time (aim movement onset) would need a new session code
+and a `RULES_VERSION` bump.
 
 Grades (`gradeFor` in `core/summary.ts`) come from a weighted performance: 35% decision quality, 25%
 accuracy, 20% head precision, 20% speed (time to damage, full at 250 ms, none at 700 ms). S from 0.90,

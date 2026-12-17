@@ -95,7 +95,7 @@
     },
     "range": {
         "metaTitle": "Sage Range - decision and precision trainer",
-        "metaDescription": "An original in-browser range: spot the right target, hold, then strike. Reaction time, time to damage and head precision, against the 10 best on the leaderboard.",
+        "metaDescription": "An original in-browser range: spot the right target, hold, then strike. Time to damage and head precision, against the 10 best on the leaderboard.",
         "game": {
             "title": "Sage Range",
             "motto": "Patience is a weapon.",
@@ -159,12 +159,11 @@
             "newBest": "New personal best",
             "trainingUnranked": "Training: this session counts neither as a best, nor for the leaderboard, nor to unlock a level.",
             "grade": "Grade",
-            "statReaction": "Reaction time",
             "statTimeToDamage": "Time to damage",
             "statHeadshot": "Head precision",
             "statAccuracy": "Accuracy",
             "statKills": "Targets down",
-            "statDecisionRatio": "Decision ratio",
+            "statDecisionRate": "Decision accuracy",
             "statIdentified": "Right decisions",
             "statErrors": "Errors",
             "statDecoys": "Decoys hit",
