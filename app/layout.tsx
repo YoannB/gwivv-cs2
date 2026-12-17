@@ -29,7 +29,7 @@ export const metadata = {
 const bootScript = buildBootScript(LOCALES, SPLASH);
 
 // Display fonts, self-hosted at build time (no request to Google at runtime): a condensed face for
-// headings and statistics, a brush face for the GWIVV word and the signature (styles/tokens.css).
+// headings and statistics, a brush face for the Gwivv word and the signature (styles/tokens.css).
 const displayFont = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-condensed" });
 const brushFont = Permanent_Marker({ subsets: ["latin"], weight: "400", variable: "--font-marker" });
 

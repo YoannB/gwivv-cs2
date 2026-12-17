@@ -1,8 +1,8 @@
-# GWIVV
+# Gwivv
 
 > **Status:** work in progress.
 
-Personal site of **GWIVV**, Counter-Strike 2 player: player profile, statistics, highlights,
+Personal site of **Gwivv**, Counter-Strike 2 player: player profile, statistics, highlights,
 loadout, and **Sage Range**, a browser aim-and-decision mini-game. Signature: _« La patience est une arme. »_
 
 The product specification lives in `specs/`, the mockups in `mockups/`.
