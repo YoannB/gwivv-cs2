@@ -22,8 +22,8 @@
         "eyebrow": "Jogador de Counter-Strike 2",
         "motto": "A paciência é uma arma.",
         "intro": "Apaixonado por Counter-Strike 2, sempre em busca da precisão e do momento certo.",
-        "socialLabel": "GWIVV nas plataformas de jogos e vídeo",
-        "illustrationAlt": "Ilustração de GWIVV com equipamento tático, segurando um fuzil",
+        "socialLabel": "Gwivv nas plataformas de jogos e vídeo",
+        "illustrationAlt": "Ilustração de Gwivv com equipamento tático, segurando um fuzil",
         "scrollCue": "Percorra para baixo",
         "limitSuffix": "Limitado: {count} chamadas de IA / dia"
     },
@@ -410,7 +410,7 @@
                 {
                     "heading": "Sobre este site",
                     "body": [
-                        "GWIVV CS2 é um site pessoal e sem fins comerciais dedicado a um jogador de Counter-Strike 2. Serve também como demonstração do boilerplate Axons (https://github.com/YoannB/axons). Não contém publicidade, patrocínio nem conteúdo pago.",
+                        "Gwivv CS2 é um site pessoal e sem fins comerciais dedicado a um jogador de Counter-Strike 2. Serve também como demonstração do boilerplate Axons (https://github.com/YoannB/axons). Não contém publicidade, patrocínio nem conteúdo pago.",
                         "Counter-Strike e Counter-Strike 2 são marcas da Valve Corporation. Este site não é afiliado à Valve, Steam, FACEIT, Leetify, Allstar, Twitch ou YouTube, nem aprovado por elas; os seus nomes apenas identificam as ligações para os perfis públicos do jogador.",
                         "A ilustração do cabeçalho é uma fan art. As personagens que possa evocar pertencem aos respetivos titulares de direitos e não é reivindicado qualquer direito sobre elas. Um titular de direitos que se oponha a esta utilização pode contactar o editor (contactos acima): o elemento será retirado rapidamente."
                     ]
@@ -661,8 +661,8 @@
     },
     "meta": {
         "home": {
-            "title": "GWIVV CS2 - Jogador de Counter-Strike 2",
-            "description": "GWIVV, jogador de Counter-Strike 2: perfil, estatísticas, highlights, loadout e o minijogo Sage Range."
+            "title": "Gwivv CS2 - Jogador de Counter-Strike 2",
+            "description": "Gwivv, jogador de Counter-Strike 2: perfil, estatísticas, highlights, loadout e o minijogo Sage Range."
         }
     },
     "entryStatus": {

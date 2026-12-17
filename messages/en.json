@@ -22,8 +22,8 @@
         "eyebrow": "Counter-Strike 2 player",
         "motto": "Patience is a weapon.",
         "intro": "Counter-Strike 2 enthusiast, always chasing precision and the right timing.",
-        "socialLabel": "GWIVV on gaming and video platforms",
-        "illustrationAlt": "Illustration of GWIVV in tactical gear, holding a rifle",
+        "socialLabel": "Gwivv on gaming and video platforms",
+        "illustrationAlt": "Illustration of Gwivv in tactical gear, holding a rifle",
         "scrollCue": "Scroll down",
         "limitSuffix": "Limited: {count} AI calls / day"
     },
@@ -410,7 +410,7 @@
                 {
                     "heading": "About this site",
                     "body": [
-                        "GWIVV CS2 is a personal, non-commercial website about a Counter-Strike 2 player. It also serves as a demonstration of the Axons boilerplate (https://github.com/YoannB/axons). It carries no advertising, sponsorship or paid content.",
+                        "Gwivv CS2 is a personal, non-commercial website about a Counter-Strike 2 player. It also serves as a demonstration of the Axons boilerplate (https://github.com/YoannB/axons). It carries no advertising, sponsorship or paid content.",
                         "Counter-Strike and Counter-Strike 2 are trademarks of Valve Corporation. This site is not affiliated with or endorsed by Valve, Steam, FACEIT, Leetify, Allstar, Twitch or YouTube; their names only label links to the player's public profiles.",
                         "The hero illustration is fan art. The characters it may evoke belong to their respective rights holders, and no ownership is claimed over them. A rights holder who objects to this use can contact the publisher (details above): the element will be removed promptly."
                     ]
@@ -661,8 +661,8 @@
     },
     "meta": {
         "home": {
-            "title": "GWIVV CS2 - Counter-Strike 2 player",
-            "description": "GWIVV, Counter-Strike 2 player: profile, statistics, highlights, loadout and the Sage Range mini-game."
+            "title": "Gwivv CS2 - Counter-Strike 2 player",
+            "description": "Gwivv, Counter-Strike 2 player: profile, statistics, highlights, loadout and the Sage Range mini-game."
         }
     },
     "entryStatus": {
