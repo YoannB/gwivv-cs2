@@ -105,6 +105,21 @@
             "ruleDecoy": "Grey target with the crossed mark: a decoy. Shooting it costs dearly; letting it go scores.",
             "ruleWait": "A full ring means ready, not open: the target opens a moment later, at an unpredictable instant. A shot before that is a penalty, and some decoys only reveal themselves when they open.",
             "ruleHead": "Speed and head hits multiply your points; a streak of right decisions multiplies them again.",
+            "scoreHelpTitle": "How does the score work?",
+            "scoreHelp": [
+                "Each hostile you take down is worth {kill} points, plus {head} if the shot that takes it down hits the head.",
+                "Speed adds up to {speed} points: the full bonus if the target falls within {speedFloorMs} ms of its opening, then less and less, quickly at first, down to 0 when its window closes (its length depends on the level, below).",
+                "Each right decision in a row raises a multiplier by {streakStep}%, up to +{streakMax}% after {streakCap} in a row, and it multiplies every kill.",
+                "A decoy left alone adds {rejected} points, multiplied too, but only within a streak started by a kill.",
+                "Shooting a decoy costs {decoy} points and shooting before the target opens costs {early}, and both reset the streak; a hostile that escapes costs no points but resets it too, and a shot that hits nothing costs {wasted}.",
+                "At the end, accuracy and head precision each add up to {precision} points if you took down at least one target. Your grade does not depend on points: it reads your decisions, accuracy, head precision and time to damage."
+            ],
+            "scoreHelpLevelsTitle": "What changes per level (the points stay the same):",
+            "scoreHelpLevel": {
+                "recruit": "{level}: still targets without armour, {bodyHits} hit anywhere takes a hostile down; window of {window} ms; {decoyPercent}% of targets are decoys, all recognisable from the start.",
+                "regular": "{level}: some targets move and wear a vest, so {bodyHits} hits on the body or {headHits} on the head; window of {window} ms; {decoyPercent}% decoys, {mimicPercent}% of which look hostile until they open.",
+                "elite": "{level}: every target moves and wears a vest and a helmet, so {bodyHits} hits on the body and {headHits} on the head; window of {window} ms, up to {maxOpen} targets open at once; {decoyPercent}% decoys, {mimicPercent}% of which look hostile until they open."
+            },
             "modeTitle": "Mode",
             "mode": {
                 "competitive": "Competitive",
@@ -175,6 +190,7 @@
             "ms": "{value} ms",
             "replay": "Replay",
             "returnToProfile": "Return to profile",
+            "feedback": "Feedback?",
             "nextLevel": "Go to {level}",
             "stepDown": "Back to {level}",
             "topLevelGoal": "Top level reached: beat your best.",
@@ -230,6 +246,29 @@
             "crosshairSize": "Size",
             "sound": "Sound effects",
             "settingsReset": "Reset settings"
+        },
+        "feedback": {
+            "title": "Feedback on Sage Range",
+            "intro": "Tell us how the game feels. It is anonymous: no account, no name, no e-mail.",
+            "feelLabel": "The aim sensitivity felt",
+            "feel": {
+                "slow": "Too slow",
+                "right": "Right",
+                "fast": "Too fast"
+            },
+            "sensitivityLabel": "Your CS2 sensitivity",
+            "levelLabel": "Level played",
+            "messageLabel": "Your message (optional)",
+            "messageHint": "A bug, an idea, what you liked. Please leave out any personal data.",
+            "honeypot": "Leave this field empty",
+            "anonymous": "Sent anonymously through our host, Netlify, which records the IP address and browser of each submission.",
+            "privacyLink": "Privacy policy",
+            "send": "Send",
+            "cancel": "Cancel",
+            "sentTitle": "Thank you!",
+            "sentText": "Your feedback has been sent. It helps tune the game.",
+            "close": "Close",
+            "error": "Your feedback could not be sent. Please try again later."
         }
     },
     "showcase": {
@@ -448,11 +487,11 @@
                     "heading": "Data collected",
                     "body": [
                         {
-                            "text": "This site does not knowingly collect any identifying personal data on the server, apart from what you freely submit to get an AI answer and the Sage Range leaderboard data described below.",
+                            "text": "This site does not knowingly collect any identifying personal data on the server, apart from what you freely submit to get an AI answer and the Sage Range leaderboard data and the optional feedback described below.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "This site does not knowingly collect any identifying personal data on the server, apart from the Sage Range leaderboard data described below.",
+                            "text": "This site does not knowingly collect any identifying personal data on the server, apart from the Sage Range leaderboard data and the optional feedback described below.",
                             "when": ["!ai"]
                         },
                         {
@@ -469,6 +508,7 @@
                         },
                         "Sage Range leaderboard (the mini-game on the /range page): if you choose to send a score, you enter the link of your Steam profile. The server then asks Steam (Valve) for that profile's public name, its avatar and its Steam identifier (SteamID64). This information is stored with the host (Netlify Blobs) together with the score and a few session statistics (accuracy, headshot share, reaction time, date), then published on the leaderboard, visible to everyone, with a link to your Steam profile. The resolved profile is also kept on the server, only while your entry is on the leaderboard, so that your later submissions do not depend on Steam; it is deleted when your entry leaves the leaderboard.",
                         "The IP address of a score submission is only used to limit the number of requests, in memory, and is not stored.",
+                        "Sage Range feedback (optional): the form opened by the \"Feedback?\" link sends your answers anonymously: how the sensitivity felt, the CS2 sensitivity and the level shown in the form, your message if you write one, and the page language. It asks for no name and no e-mail. The form is handled by the host (Netlify Forms), which also records the IP address and the browser (user agent) of each submission, to protect the form against spam and abuse. Please do not write personal data in the message.",
                         "Leaderboard avatars are loaded directly from Steam's image servers (steamstatic.com): when you view the leaderboard, your browser sends them your IP address and the usual technical details of a web request.",
                         "The game keeps in your browser (localStorage) your best scores and the code of those sessions, your settings (sensitivity, crosshair) and the last Steam profile link you entered. This data is only sent to the server when you send a score.",
                         {
@@ -485,6 +525,7 @@
                             "list": [
                                 "the functioning of the site (contract performance / legitimate interest)",
                                 "the public Sage Range leaderboard, when you choose to send a score to it (performance of the requested service)",
+                                "improving the Sage Range from the feedback you choose to send (legitimate interest)",
                                 {
                                     "text": "audience measurement (consent)",
                                     "when": ["gtm"]
@@ -523,6 +564,7 @@
                         },
                         "Game data stored locally (best scores, settings, profile link) is kept as long as your browser keeps it and until you delete it.",
                         "A Sage Range leaderboard entry stays published as long as the current season's leaderboard is shown; with each new season or rules change, a new empty leaderboard replaces it. You can ask at any time for your entry to be deleted at {contactEmail}; the profile kept on the server is then deleted with it.",
+                        "Feedback sent through the Sage Range form, with the IP address and browser recorded by Netlify, is deleted at the latest 12 months after it is received. You can ask for its earlier deletion at {contactEmail}: since it holds no name, give the date of the submission and its content so it can be found.",
                         "Host technical logs are kept for the period strictly necessary to operate and secure the service."
                     ]
                 },
@@ -542,6 +584,7 @@
                             "when": ["comments"]
                         },
                         "For the Sage Range leaderboard, Steam (Valve Corporation, United States) receives the request to read the profile whose link you give, and its image servers receive the IP address of visitors who display the avatars.",
+                        "Sage Range feedback is stored by the host, Netlify (Netlify, Inc., United States), through its Netlify Forms service.",
                         "If any transfer outside the European Union occurs, it is framed by appropriate safeguards (European Commission standard contractual clauses or an adequacy decision)."
                     ]
                 },

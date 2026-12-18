@@ -11,7 +11,8 @@ picture is the generic `public/images/range-band.webp`, passed in by the host, b
 own modules: ESLint (`app/sage-range-boundary` in `eslint.config.mjs`) rejects `@/…`, `next*`,
 `next-intl*`, `@mui/*` and relative imports out of the folder. Whatever is site-specific comes in
 through props (`ui/types.ts` → `SageRangeProps`): translated labels, the locale, a storage adapter,
-a leaderboard adapter, the backdrop URL and a `renderReturnLink` for the host's own link.
+a leaderboard adapter, the backdrop URL, a `renderReturnLink` for the host's own link and an optional
+`renderFeedbackLink` (see Host side: feedback).
 
 | Path                         | Role                                                                                                                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,7 +58,12 @@ speed bonus, times the streak multiplier; the end bonus rewards accuracy and hea
 speed bonus (`speedBonus` in `core/engine.ts`) is quadratic in the time from the opening to the kill:
 `POINTS.speed` up to `SPEED_FLOOR_TICKS` (150 ms; faster earns no more, so inhuman reactions are
 never rewarded and `isHuman` stays the floor), then `POINTS.speed × (left / room)²` down to 0 at the
-end of the window, so it drops fastest while the kill is fast (see Balance below). Mimic decoys (Regular, Elite) look hostile until they open:
+end of the window, so it drops fastest while the kill is fast (see Balance below). The full scoring maths, with
+every constant, is in `README.md` → How the Sage Range score works; the start screen shows a short
+version under the rules (`ScoreHelp` in `ui/screens.tsx`, closed `<details>`): its sentences
+(`scoreHelp` labels) hold `{placeholders}` filled from `SCORE_FACTS` (`core/config.ts`), so the numbers a
+player reads always come from the rules. A scoring change updates the README and, if a sentence no longer
+holds, the `scoreHelp` copy in every locale. Mimic decoys (Regular, Elite) look hostile until they open:
 patience is the skill. Values live in `core/config.ts`; changing them changes scores, so bump
 `RULES_VERSION` (it also starts new boards and forgets the saved personal bests).
 
@@ -126,11 +132,30 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
   is on no board (evicted players, unranked submissions, every profile once a new season starts and
   someone submits). Best effort: a prune failure is logged, never fails the submission. The link is not proof of ownership: a demo board,
   moderated by hand. Avatars load from `*.steamstatic.com` (`img-src` in `lib/security-headers.ts`).
+- Feedback (host side): `renderFeedbackLink({ className, children, context })` is called on the
+  start screen and on the player's OWN results (never on a shared session) with
+  `context` = `{ screen, difficulty, sensitivity }` (selected or played level, the CS2 sensitivity of
+  the settings; `SageRangeFeedbackContext`). The game only renders what the host returns, with its
+  `feedback` label as children; it knows nothing of the transport. Here, `RangeClient.tsx` returns
+  `FeedbackLink` (`FeedbackForm.tsx`): a discreet button opening a dialog (neutral `components/ui`
+  API) prefilled from the context: felt sensitivity (too slow, right, too fast), CS2 sensitivity and
+  level (editable), an optional message (`FEEDBACK_MESSAGE_MAX` 1000 chars) and a honeypot. No name, no
+  e-mail. It posts to Netlify Forms: `lib/range-feedback.ts` builds the urlencoded body (`form-name`,
+  `bot-field`, then `FEEDBACK_FIELDS`) and POSTs it to `/__forms.html`; `public/__forms.html` is the
+  static twin Netlify detects at deploy (same name, same field names: change both together). Never put
+  `data-netlify`/`netlify` attributes in React code (the OpenNext adapter fails the build). The middleware
+  skips paths with a dot, so `/__forms.html` is not localized; the CSP needs nothing (`connect-src 'self'`).
+  Submissions appear in Netlify > Forms once "Form detection" is on; the privacy page states what
+  Netlify records (IP address, user agent) and the 12-month retention. Form copy: `range.feedback` in
+  `messages/<locale>.json`, read by `page.tsx` and passed as props (not in `CLIENT_MESSAGES`).
 - Touch-only devices (`(hover: none) and (pointer: coarse)`) get an explanatory screen; the switch
   is CSS-only (no hydration mismatch).
 - Tests: `tests/e2e/range.spec.ts` uses the test hook `window.__SAGE_RANGE_TEST__` (seed, short
   session, no countdown); hooked runs never offer the leaderboard. It plays the pause flow in
-  training and checks that Esc abandons a competitive run.
+  training and checks that Esc abandons a competitive run. `tests/e2e/range-feedback.spec.ts` opens
+  the feedback form from the start screen and from the results (`/__forms.html` mocked with
+  `page.route`) and the score help; `tests/unit/range-feedback.test.ts` covers the prefill and the body,
+  `tests/unit/range-feedback-link.test.tsx` the `renderFeedbackLink` prop and the score help.
 
 ## Movement, sensitivity, crosshair
 

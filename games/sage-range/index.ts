@@ -2,6 +2,7 @@
 // self-contained (no import from the host site) so it can move to its own project unchanged.
 export { SageRange } from "./ui/SageRange";
 export type {
+    SageRangeFeedbackContext,
     SageRangeLabels,
     SageRangeLeaderboard,
     SageRangeProps,

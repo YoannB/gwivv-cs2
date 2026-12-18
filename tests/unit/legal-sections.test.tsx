@@ -114,9 +114,9 @@ describe.each(Object.keys(LOCALES) as (keyof typeof LOCALES)[])("legal copy — 
         expect(off.length).toBe(on.length - 2);
         const purposes = (flags: LegalFlags) =>
             visibleLegalSections(raw(locale, "privacy"), flags)[2].body.find(Array.isArray) as string[];
-        // Always listed: the site itself and the Sage Range leaderboard.
-        expect(purposes(ALL_ON)).toHaveLength(6);
-        expect(purposes(ALL_OFF)).toHaveLength(2);
+        // Always listed: the site itself, the Sage Range leaderboard and its optional feedback.
+        expect(purposes(ALL_ON)).toHaveLength(7);
+        expect(purposes(ALL_OFF)).toHaveLength(3);
     });
 
     it("comments off: no page mentions Disqus", () => {

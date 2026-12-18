@@ -33,6 +33,12 @@ primary hex stays a palette value (MUI does not read `var()` for those). Do not 
 `var()` into a MUI palette channel (it cannot derive one and re-triggers the
 `palette.*Channel` warning).
 
+## Where stories live
+
+`.storybook/main.ts` collects `components/**/*.stories.*` and `app/**/*.stories.*`. The second glob is
+for the few host components that live next to their page rather than in `components/` (the Sage Range
+feedback form, `app/[locale]/range/FeedbackForm.stories.tsx`); a story file is never imported by the app.
+
 ## Story assets
 
 Stories never point at site content (`public/articles/**`, demo content that a site replaces):

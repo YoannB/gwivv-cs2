@@ -39,7 +39,7 @@ import { summarize, type Summary } from "../core/summary";
 import { PlayField } from "./PlayField";
 import { SettingsPanel } from "./SettingsPanel";
 import { InvalidRun, MobileNotice, ResultsScreen, StartScreen } from "./screens";
-import type { SageRangeProps, SageRangeStorage, SageRangeTestHook } from "./types";
+import type { SageRangeFeedbackContext, SageRangeProps, SageRangeStorage, SageRangeTestHook } from "./types";
 
 type Screen =
     | { kind: "idle" }
@@ -120,7 +120,15 @@ function goTo(hash: string, replace = false) {
     window.dispatchEvent(new Event(LOCATION_EVENT));
 }
 
-export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, renderReturnLink }: SageRangeProps) {
+export function SageRange({
+    labels,
+    locale,
+    storage,
+    leaderboard,
+    backdropSrc,
+    renderReturnLink,
+    renderFeedbackLink,
+}: SageRangeProps) {
     const [store] = useState(() => createSavedStore(storage));
     const saved = useSyncExternalStore(store.subscribe, store.get, serverSaved);
     const hash = useSyncExternalStore(subscribeLocation, readHash, serverHash);
@@ -306,6 +314,17 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
 
     const returnLink = renderReturnLink({ className: "sr-btn sr-btn--ghost", children: labels.returnToProfile });
     const common = { labels, locale, saved, boards, leaderboard, onBoards: setBoards, returnLink };
+    // The host's feedback link knows where it is and what the player plays with (level, CS2 sensitivity).
+    const feedbackLink = (screen: SageRangeFeedbackContext["screen"], level: Difficulty) =>
+        renderFeedbackLink?.({
+            className: "sr-feedback__link",
+            children: labels.feedback,
+            context: {
+                screen,
+                difficulty: level,
+                sensitivity: (saved?.settings ?? DEFAULT_SETTINGS).cs2Sensitivity,
+            },
+        });
     const onIdentity = (identity: string) => store.set({ ...store.get(), identity });
 
     const onSettings = (update: (current: Settings) => Settings) => {
@@ -384,6 +403,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
             <ResultsScreen
                 {...common}
                 summary={own.summary}
+                feedbackLink={feedbackLink("results", own.summary.difficulty)}
                 onIdentity={onIdentity}
                 mode={{
                     kind: "own",
@@ -441,6 +461,7 @@ export function SageRange({ labels, locale, storage, leaderboard, backdropSrc, r
                 onShowRun={(run) => goTo(`#r=${run}`)}
                 onBestSubmitted={(level, run) => store.set(markSubmitted(store.get(), level, run))}
                 onSettings={onSettings}
+                feedbackLink={feedbackLink("start", difficulty)}
             />
         );
     }

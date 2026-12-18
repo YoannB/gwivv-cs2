@@ -1,7 +1,17 @@
 // @vitest-environment node
 // rng, config guards, summary and formatting helpers.
 import { describe, expect, it } from "vitest";
-import { BOARD_ID, POINTS, TICK_MS, isDifficulty } from "./config";
+import {
+    BOARD_ID,
+    DIFFICULTY_CONFIGS,
+    LEVEL_SCORE_FACTS,
+    POINTS,
+    SCORE_FACTS,
+    SPEED_FLOOR_TICKS,
+    TARGET_HP,
+    TICK_MS,
+    isDifficulty,
+} from "./config";
 import { createGame } from "./engine";
 import { fill, formatClock, formatNumber, formatPercent, utcDay } from "./format";
 import { chance, createRng, nextFloat, nextInt } from "./rng";
@@ -24,6 +34,34 @@ import {
     type SavedData,
 } from "./saved";
 import { GRADES, gradeAtLeast, gradeFor, summarize } from "./summary";
+
+describe("SCORE_FACTS (the numbers of the start screen's score help)", () => {
+    it("come from the rules, penalties as positive amounts", () => {
+        expect(SCORE_FACTS.speedFloorMs).toBe(Math.round(SPEED_FLOOR_TICKS * TICK_MS));
+        expect(SCORE_FACTS.streakMax).toBe(POINTS.streakCap * POINTS.streakStep);
+        expect(SCORE_FACTS.decoy).toBe(-POINTS.decoy);
+        expect(SCORE_FACTS.early).toBe(-POINTS.early);
+        expect(SCORE_FACTS.wasted).toBe(-POINTS.wasted);
+        for (const value of Object.values(SCORE_FACTS)) expect(value).toBeGreaterThan(0);
+    });
+});
+
+describe("LEVEL_SCORE_FACTS (the per-level lines of the score help)", () => {
+    it("reads armour, window, decoys and openings from each level", () => {
+        expect(LEVEL_SCORE_FACTS.recruit).toEqual({
+            bodyHits: 1,
+            headHits: 1,
+            windowMs: Math.round(DIFFICULTY_CONFIGS.recruit.openTicks * TICK_MS),
+            decoyPercent: DIFFICULTY_CONFIGS.recruit.decoyPercent,
+            mimicPercent: DIFFICULTY_CONFIGS.recruit.mimicPercent,
+            maxOpen: DIFFICULTY_CONFIGS.recruit.maxOpen,
+        });
+        // A vest makes body hits take every hit point one by one; no helmet keeps the head at one hit.
+        expect(LEVEL_SCORE_FACTS.regular).toMatchObject({ bodyHits: TARGET_HP, headHits: 1 });
+        expect(LEVEL_SCORE_FACTS.elite).toMatchObject({ bodyHits: TARGET_HP, headHits: TARGET_HP });
+        expect(LEVEL_SCORE_FACTS.regular.windowMs).toBe(950);
+    });
+});
 
 describe("rng", () => {
     it("replays the same sequence for a seed and stays in range", () => {

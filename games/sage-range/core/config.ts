@@ -66,6 +66,25 @@ export const POINTS = {
  */
 export const SPEED_FLOOR_TICKS = 9;
 
+/**
+ * The scoring values a player reads in "how does the score work" (start screen), all derived from
+ * the rules above so the explanation never drifts from them. Penalties are given as positive amounts.
+ */
+export const SCORE_FACTS = {
+    kill: POINTS.kill,
+    head: POINTS.headshot,
+    speed: POINTS.speed,
+    speedFloorMs: Math.round(SPEED_FLOOR_TICKS * TICK_MS),
+    streakStep: POINTS.streakStep,
+    streakCap: POINTS.streakCap,
+    streakMax: POINTS.streakCap * POINTS.streakStep,
+    rejected: POINTS.rejected,
+    decoy: -POINTS.decoy,
+    early: -POINTS.early,
+    wasted: -POINTS.wasted,
+    precision: POINTS.precisionBonus,
+} as const;
+
 export type Difficulty = "recruit" | "regular" | "elite";
 export const DIFFICULTIES: readonly Difficulty[] = ["recruit", "regular", "elite"];
 
@@ -163,3 +182,35 @@ export const DIFFICULTY_CONFIGS: Readonly<Record<Difficulty, DifficultyConfig>> 
 export function isDifficulty(value: unknown): value is Difficulty {
     return typeof value === "string" && (DIFFICULTIES as readonly string[]).includes(value);
 }
+
+/**
+ * What differs per level in the score help (the points do not): hits a hostile takes on the body and
+ * on the head (armour), the open window in ms (the speed bonus reaches 0 at its end), the share of
+ * decoys, the share of those that look hostile until they open, and how many targets open at once.
+ */
+export interface LevelScoreFacts {
+    readonly bodyHits: number;
+    readonly headHits: number;
+    readonly windowMs: number;
+    readonly decoyPercent: number;
+    readonly mimicPercent: number;
+    readonly maxOpen: number;
+}
+
+/** Hits to take down a hostile on a zone: armour takes one hit point per hit, bare skin all of them. */
+const hitsFor = (armored: boolean) => (armored ? TARGET_HP : 1);
+
+export const LEVEL_SCORE_FACTS: Readonly<Record<Difficulty, LevelScoreFacts>> = Object.fromEntries(
+    DIFFICULTIES.map((d) => {
+        const cfg = DIFFICULTY_CONFIGS[d];
+        const facts: LevelScoreFacts = {
+            bodyHits: hitsFor(cfg.armor.vest),
+            headHits: hitsFor(cfg.armor.helmet),
+            windowMs: Math.round(cfg.openTicks * TICK_MS),
+            decoyPercent: cfg.decoyPercent,
+            mimicPercent: cfg.mimicPercent,
+            maxOpen: cfg.maxOpen,
+        };
+        return [d, facts];
+    }),
+) as Record<Difficulty, LevelScoreFacts>;

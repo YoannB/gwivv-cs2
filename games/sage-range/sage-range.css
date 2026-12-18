@@ -147,6 +147,62 @@ html:has(.sr[data-phase="play"]) {
     display: block;
     margin: 0 auto;
 }
+/* "How does the score work?": a native disclosure under the rules, closed by default. */
+.sr-score-help {
+    margin-top: 16px;
+    border: 1px solid var(--sr-line);
+    border-radius: 10px;
+    padding: 10px 16px;
+}
+.sr-score-help summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--sr-amber);
+}
+.sr-score-help summary:focus-visible {
+    outline: 2px solid var(--sr-orange-bright);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+.sr-score-help__levels {
+    margin: 12px 0 0;
+    font-weight: 600;
+}
+.sr-score-help ul {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 4px;
+    padding-left: 1.2em;
+    line-height: 1.5;
+}
+/* The host's feedback link: discreet, under the side panels and the results. */
+.sr-feedback {
+    margin: 0;
+    text-align: center;
+    font-size: 0.92rem;
+}
+.sr-results .sr-feedback {
+    margin-top: 16px;
+}
+.sr-feedback__link {
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--sr-grey);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.sr-feedback__link:hover,
+.sr-feedback__link:focus-visible {
+    color: var(--sr-text);
+}
+.sr-feedback__link:focus-visible {
+    outline: 2px solid var(--sr-orange-bright);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
 .sr-difficulty__options,
 .sr-mode__options {
     display: inline-flex;

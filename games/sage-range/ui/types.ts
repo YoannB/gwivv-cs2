@@ -17,6 +17,17 @@ export interface SageRangeLabels {
     ruleDecoy: string;
     ruleWait: string;
     ruleHead: string;
+    /** Collapsible block under the rules: how the score is counted. */
+    scoreHelpTitle: string;
+    /** Its sentences; `{kill}`, `{head}`, `{speed}`... are filled from the rules (`SCORE_FACTS`). */
+    scoreHelp: readonly string[];
+    /** Heading of the per-level lines of the score help. */
+    scoreHelpLevelsTitle: string;
+    /**
+     * One line per level: `{level}` (its name), `{bodyHits}`, `{headHits}`, `{window}` (ms),
+     * `{decoyPercent}`, `{mimicPercent}`, `{maxOpen}`, filled from `LEVEL_SCORE_FACTS`.
+     */
+    scoreHelpLevel: Record<Difficulty, string>;
     modeTitle: string;
     mode: Record<Mode, string>;
     modeHint: Record<Mode, string>;
@@ -93,6 +104,8 @@ export interface SageRangeLabels {
     ms: string;
     replay: string;
     returnToProfile: string;
+    /** The host's feedback link (start screen and own results), when it provides one. */
+    feedback: string;
     /** Hidden hint appended to the name of a link that opens a new tab, e.g. "(new tab)". */
     newTab: string;
     /** Results: open the level above (selected on the start screen); `{level}`. */
@@ -169,6 +182,24 @@ export interface SageRangeProps {
     backdropSrc?: string;
     /** Renders the host's link back to its profile page. */
     renderReturnLink: (props: { className: string; children: ReactNode }) => ReactNode;
+    /**
+     * Optional: renders the host's feedback link (a link or a button opening its own form) on the
+     * start screen and on the player's own results, with what the player is playing.
+     */
+    renderFeedbackLink?: (props: {
+        className: string;
+        children: ReactNode;
+        context: SageRangeFeedbackContext;
+    }) => ReactNode;
+}
+
+/** What the game tells the host's feedback link: where it is shown and what the player plays with. */
+export interface SageRangeFeedbackContext {
+    screen: "start" | "results";
+    /** The selected level (start screen) or the level just played (results). */
+    difficulty: Difficulty;
+    /** The CS2 sensitivity of the player's settings. */
+    sensitivity: number;
 }
 
 /** Test hook: end-to-end tests shorten the session and fix the seed. Never set in production. */

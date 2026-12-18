@@ -7,3 +7,37 @@
     --sr-font-text: var(--font-sans);
     --sr-scroll-offset: 64px;
 }
+
+/* The anonymous feedback form (app/[locale]/range/FeedbackForm.tsx). Its dialog is a portal on the
+   body, outside .range-page, so it uses the site's tokens, not the game's. */
+.range-feedback {
+    display: grid;
+    gap: 18px;
+}
+.range-feedback p {
+    margin: 0;
+}
+.range-feedback__group {
+    display: grid;
+    gap: 8px;
+}
+.range-feedback__label {
+    font-weight: 600;
+}
+.range-feedback__note {
+    font-size: 0.9rem;
+    color: var(--text-2);
+}
+.range-feedback__privacy {
+    color: var(--accent-1-text);
+    text-decoration: underline;
+}
+.range-feedback__error {
+    color: var(--danger);
+}
+.range-feedback__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}

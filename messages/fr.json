@@ -105,6 +105,21 @@
             "ruleDecoy": "Cible grise barrée : un leurre. Tirer dessus coûte cher ; la laisser passer rapporte.",
             "ruleWait": "Un anneau plein signifie prête, pas ouverte : la cible s'ouvre un instant plus tard, à un moment imprévisible. Tirer avant est pénalisé, et certains leurres ne se révèlent qu'à l'ouverture.",
             "ruleHead": "La vitesse et les tirs à la tête multiplient vos points ; une série de bonnes décisions les multiplie encore.",
+            "scoreHelpTitle": "Comment marche le score ?",
+            "scoreHelp": [
+                "Chaque hostile abattu rapporte {kill} points, plus {head} si le tir qui l'abat touche la tête.",
+                "La vitesse ajoute jusqu'à {speed} points : le bonus complet si la cible tombe dans les {speedFloorMs} ms après son ouverture, puis de moins en moins, vite au début, jusqu'à 0 quand sa fenêtre se ferme (sa durée dépend du niveau, ci-dessous).",
+                "Chaque bonne décision d'affilée augmente un multiplicateur de {streakStep} %, jusqu'à +{streakMax} % après {streakCap} d'affilée, et il multiplie chaque élimination.",
+                "Un leurre laissé passer rapporte {rejected} points, multipliés aussi, mais seulement pendant une série lancée par une élimination.",
+                "Tirer sur un leurre coûte {decoy} points et tirer avant l'ouverture coûte {early}, et les deux remettent la série à zéro ; un hostile qui s'échappe ne coûte pas de points mais remet aussi la série à zéro, et un tir dans le vide coûte {wasted}.",
+                "À la fin, la précision et la précision à la tête ajoutent chacune jusqu'à {precision} points si vous avez abattu au moins une cible. Votre note ne dépend pas des points : elle lit vos décisions, votre précision, vos tirs à la tête et votre temps jusqu'aux dégâts."
+            ],
+            "scoreHelpLevelsTitle": "Ce qui change selon le niveau (les points restent les mêmes) :",
+            "scoreHelpLevel": {
+                "recruit": "{level} : cibles immobiles sans protection, {bodyHits} tir n'importe où abat un hostile ; fenêtre de {window} ms ; {decoyPercent} % de leurres, tous reconnaissables dès le départ.",
+                "regular": "{level} : certaines cibles bougent et portent un gilet, donc {bodyHits} tirs au corps ou {headHits} à la tête ; fenêtre de {window} ms ; {decoyPercent} % de leurres, dont {mimicPercent} % ont l'air hostiles jusqu'à leur ouverture.",
+                "elite": "{level} : toutes les cibles bougent et portent gilet et casque, donc {bodyHits} tirs au corps et {headHits} à la tête ; fenêtre de {window} ms, jusqu'à {maxOpen} cibles ouvertes à la fois ; {decoyPercent} % de leurres, dont {mimicPercent} % ont l'air hostiles jusqu'à leur ouverture."
+            },
             "modeTitle": "Mode",
             "mode": {
                 "competitive": "Compétitif",
@@ -175,6 +190,7 @@
             "ms": "{value} ms",
             "replay": "Rejouer",
             "returnToProfile": "Retour au profil",
+            "feedback": "Un avis ?",
             "nextLevel": "Passer en {level}",
             "stepDown": "Revenir en {level}",
             "topLevelGoal": "Niveau maximum atteint : battez votre record.",
@@ -230,6 +246,29 @@
             "crosshairSize": "Taille",
             "sound": "Effets sonores",
             "settingsReset": "Réinitialiser"
+        },
+        "feedback": {
+            "title": "Votre avis sur Sage Range",
+            "intro": "Dites-nous ce que vous pensez du jeu. C'est anonyme : pas de compte, pas de nom, pas d'e-mail.",
+            "feelLabel": "La sensibilité de visée vous a paru",
+            "feel": {
+                "slow": "Trop lente",
+                "right": "Juste",
+                "fast": "Trop rapide"
+            },
+            "sensitivityLabel": "Votre sensibilité CS2",
+            "levelLabel": "Niveau joué",
+            "messageLabel": "Votre message (facultatif)",
+            "messageHint": "Un bug, une idée, ce qui vous a plu. Merci de n'y mettre aucune donnée personnelle.",
+            "honeypot": "Laissez ce champ vide",
+            "anonymous": "Envoyé anonymement via notre hébergeur, Netlify, qui enregistre l'adresse IP et le navigateur de chaque envoi.",
+            "privacyLink": "Politique de confidentialité",
+            "send": "Envoyer",
+            "cancel": "Annuler",
+            "sentTitle": "Merci !",
+            "sentText": "Votre avis a bien été envoyé. Il aide à régler le jeu.",
+            "close": "Fermer",
+            "error": "Votre avis n'a pas pu être envoyé. Réessayez plus tard."
         }
     },
     "showcase": {
@@ -448,11 +487,11 @@
                     "heading": "Données collectées",
                     "body": [
                         {
-                            "text": "Ce site ne collecte volontairement aucune donnée personnelle identifiante côté serveur, hormis les éléments que vous transmettez librement pour obtenir une réponse IA et ceux du classement de Sage Range décrits ci-dessous.",
+                            "text": "Ce site ne collecte volontairement aucune donnée personnelle identifiante côté serveur, hormis les éléments que vous transmettez librement pour obtenir une réponse IA et ceux du classement de Sage Range et de l'avis facultatif décrits ci-dessous.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "Ce site ne collecte volontairement aucune donnée personnelle identifiante côté serveur, hormis celles du classement de Sage Range décrites ci-dessous.",
+                            "text": "Ce site ne collecte volontairement aucune donnée personnelle identifiante côté serveur, hormis celles du classement de Sage Range et de l'avis facultatif décrites ci-dessous.",
                             "when": ["!ai"]
                         },
                         {
@@ -469,6 +508,7 @@
                         },
                         "Classement de Sage Range (le mini-jeu de la page /range) : si vous choisissez d'y envoyer un score, vous indiquez le lien de votre profil Steam. Le serveur demande alors à Steam (Valve) le nom public de ce profil, son avatar et son identifiant Steam (SteamID64). Ces informations sont enregistrées chez l'hébergeur (Netlify Blobs) avec le score et quelques statistiques de la session (précision, part de tirs à la tête, temps de réaction, date), puis publiées sur le classement, visible par tous, avec un lien vers votre profil Steam. Le profil ainsi obtenu est aussi gardé côté serveur, uniquement tant que votre entrée figure au classement, pour traiter vos envois suivants sans dépendre de Steam ; il est supprimé lorsque votre entrée quitte le classement.",
                         "L'adresse IP d'un envoi de score sert uniquement à limiter le nombre de requêtes, en mémoire, et n'est pas enregistrée.",
+                        "Avis sur Sage Range (facultatif) : le formulaire ouvert par le lien \"Un avis ?\" envoie vos réponses de façon anonyme : le ressenti de la sensibilité, la sensibilité CS2 et le niveau indiqués dans le formulaire, votre message si vous en écrivez un, et la langue de la page. Il ne demande ni nom ni e-mail. Le formulaire est traité par l'hébergeur (Netlify Forms), qui enregistre aussi l'adresse IP et le navigateur (user agent) de chaque envoi, afin de protéger le formulaire contre le spam et les abus. Merci de ne pas écrire de données personnelles dans le message.",
                         "Les avatars du classement sont chargés directement depuis les serveurs d'images de Steam (steamstatic.com) : en affichant le classement, votre navigateur leur transmet votre adresse IP et les informations techniques habituelles d'une requête web.",
                         "Le jeu conserve dans votre navigateur (localStorage) vos meilleurs scores et le code de ces sessions, vos réglages (sensibilité, viseur) et le dernier lien de profil Steam saisi. Ces données ne sont transmises au serveur que lorsque vous envoyez un score.",
                         {
@@ -485,6 +525,7 @@
                             "list": [
                                 "le fonctionnement du site (exécution du contrat / intérêt légitime)",
                                 "le classement public de Sage Range, lorsque vous choisissez d'y envoyer un score (exécution du service demandé)",
+                                "l'amélioration de Sage Range à partir des avis que vous choisissez d'envoyer (intérêt légitime)",
                                 {
                                     "text": "la mesure d'audience (consentement)",
                                     "when": ["gtm"]
@@ -523,6 +564,7 @@
                         },
                         "Les données du jeu stockées localement (meilleurs scores, réglages, lien de profil) sont conservées tant que votre navigateur les conserve et jusqu'à suppression par vos soins.",
                         "Une entrée du classement de Sage Range reste publiée tant que le classement de la saison en cours est affiché ; à chaque nouvelle saison ou changement de règles, un nouveau classement vide le remplace. Vous pouvez demander à tout moment la suppression de votre entrée à l'adresse {contactEmail} ; le profil gardé côté serveur est alors supprimé avec elle.",
+                        "Un avis envoyé par le formulaire de Sage Range, avec l'adresse IP et le navigateur enregistrés par Netlify, est supprimé au plus tard 12 mois après sa réception. Vous pouvez demander sa suppression plus tôt à l'adresse {contactEmail} : comme il ne contient aucun nom, indiquez la date de l'envoi et son contenu pour qu'il puisse être retrouvé.",
                         "Les journaux techniques de l'hébergeur sont conservés pour la durée strictement nécessaire au fonctionnement et à la sécurité du service."
                     ]
                 },
@@ -542,6 +584,7 @@
                             "when": ["comments"]
                         },
                         "Pour le classement de Sage Range, Steam (Valve Corporation, États-Unis) reçoit la demande de lecture du profil dont vous donnez le lien, et ses serveurs d'images reçoivent l'adresse IP des visiteurs qui affichent les avatars.",
+                        "Les avis sur Sage Range sont conservés par l'hébergeur, Netlify (Netlify, Inc., États-Unis), via son service Netlify Forms.",
                         "Si un transfert hors Union européenne intervient, il est encadré par des garanties appropriées (clauses contractuelles types de la Commission européenne ou décision d'adéquation)."
                     ]
                 },
