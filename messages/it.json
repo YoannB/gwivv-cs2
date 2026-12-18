@@ -107,13 +107,19 @@
             "ruleHead": "Velocità e colpi alla testa moltiplicano i tuoi punti; una serie di decisioni giuste li moltiplica ancora.",
             "scoreHelpTitle": "Come funziona il punteggio?",
             "scoreHelp": [
-                "Ogni ostile abbattuto vale {kill} punti, più {head} quando l'ultimo colpo prende la testa.",
-                "La velocità aggiunge fino a {speed} punti: il bonus pieno se l'abbattimento arriva entro {speedFloorMs} ms dall'apertura, poi sempre meno, in fretta all'inizio, fino a 0 quando il bersaglio si chiude.",
+                "Ogni ostile abbattuto vale {kill} punti, più {head} se il colpo che lo abbatte prende la testa.",
+                "La velocità aggiunge fino a {speed} punti: il bonus pieno se il bersaglio cade entro {speedFloorMs} ms dalla sua apertura, poi sempre meno, in fretta all'inizio, fino a 0 quando la sua finestra si chiude (la durata dipende dal livello, qui sotto).",
                 "Ogni decisione giusta di fila alza un moltiplicatore del {streakStep}%, fino a +{streakMax}% dopo {streakCap} di fila, e moltiplica ogni abbattimento.",
                 "Un'esca lasciata passare vale {rejected} punti, anch'essi moltiplicati, ma solo dentro una serie iniziata da un abbattimento.",
                 "Sparare a un'esca costa {decoy} punti e sparare prima dell'apertura costa {early}, ed entrambi azzerano la serie; un ostile che scappa non costa punti ma azzera anche la serie, e un colpo a vuoto costa {wasted}.",
                 "Alla fine, la precisione e la precisione alla testa aggiungono ciascuna fino a {precision} punti se hai abbattuto almeno un bersaglio. Il tuo voto non dipende dai punti: legge le tue decisioni, la precisione, i colpi alla testa e il tempo al danno."
             ],
+            "scoreHelpLevelsTitle": "Cosa cambia secondo il livello (i punti restano gli stessi):",
+            "scoreHelpLevel": {
+                "recruit": "{level}: bersagli fermi senza protezione, {bodyHits} colpo ovunque abbatte un ostile; finestra di {window} ms; {decoyPercent}% di esche, tutte riconoscibili fin dall'inizio.",
+                "regular": "{level}: alcuni bersagli si muovono e portano un giubbotto, quindi {bodyHits} colpi al corpo o {headHits} alla testa; finestra di {window} ms; {decoyPercent}% di esche, di cui il {mimicPercent}% sembra ostile fino all'apertura.",
+                "elite": "{level}: tutti i bersagli si muovono e portano giubbotto ed elmetto, quindi {bodyHits} colpi al corpo e {headHits} alla testa; finestra di {window} ms, fino a {maxOpen} bersagli aperti insieme; {decoyPercent}% di esche, di cui il {mimicPercent}% sembra ostile fino all'apertura."
+            },
             "modeTitle": "Modalità",
             "mode": {
                 "competitive": "Competitiva",
@@ -262,7 +268,7 @@
             "sentTitle": "Grazie!",
             "sentText": "Il tuo parere è stato inviato. Aiuta a regolare il gioco.",
             "close": "Chiudi",
-            "error": "Non è stato possibile inviare il tuo parere. Controlla la connessione e riprova."
+            "error": "Non è stato possibile inviare il tuo parere. Riprova più tardi."
         }
     },
     "showcase": {

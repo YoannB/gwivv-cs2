@@ -21,6 +21,13 @@ export interface SageRangeLabels {
     scoreHelpTitle: string;
     /** Its sentences; `{kill}`, `{head}`, `{speed}`... are filled from the rules (`SCORE_FACTS`). */
     scoreHelp: readonly string[];
+    /** Heading of the per-level lines of the score help. */
+    scoreHelpLevelsTitle: string;
+    /**
+     * One line per level: `{level}` (its name), `{bodyHits}`, `{headHits}`, `{window}` (ms),
+     * `{decoyPercent}`, `{mimicPercent}`, `{maxOpen}`, filled from `LEVEL_SCORE_FACTS`.
+     */
+    scoreHelpLevel: Record<Difficulty, string>;
     modeTitle: string;
     mode: Record<Mode, string>;
     modeHint: Record<Mode, string>;

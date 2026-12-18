@@ -3,7 +3,7 @@
 // shows the link on the start screen and on the player's own results only, and fills the score help
 // from the rules (SCORE_FACTS), closed by default.
 import { SageRange, type SageRangeFeedbackContext, type SageRangeLabels } from "@/games/sage-range";
-import { SCORE_FACTS } from "@/games/sage-range/core/config";
+import { LEVEL_SCORE_FACTS, SCORE_FACTS } from "@/games/sage-range/core/config";
 import { replay } from "@/games/sage-range/core/submission";
 import { summarize } from "@/games/sage-range/core/summary";
 import { ResultsScreen, type ResultsMode } from "@/games/sage-range/ui/screens";
@@ -107,7 +107,21 @@ describe("score help", () => {
         for (const value of [SCORE_FACTS.kill, SCORE_FACTS.speed, SCORE_FACTS.speedFloorMs, SCORE_FACTS.decoy]) {
             expect(text).toContain(String(value));
         }
-        expect(help.querySelectorAll("li")).toHaveLength(labels.scoreHelp.length);
+        expect(help.querySelectorAll("ul:first-of-type > li")).toHaveLength(labels.scoreHelp.length);
+    });
+
+    it("adds one line per level, filled from that level's rules", () => {
+        const el = render(<SageRange labels={labels} locale="en" renderReturnLink={renderReturnLink} />);
+        const lines = el.querySelectorAll<HTMLLIElement>("[data-testid='sr-score-help-levels'] li");
+        expect([...lines].map((li) => li.dataset.level)).toEqual(["recruit", "regular", "elite"]);
+        for (const li of lines) {
+            const level = li.dataset.level as keyof typeof LEVEL_SCORE_FACTS;
+            expect(li.textContent).not.toMatch(/\{\w+\}/);
+            expect(li.textContent).toContain(labels.difficulty[level]);
+            expect(li.textContent).toContain(
+                `${new Intl.NumberFormat("en").format(LEVEL_SCORE_FACTS[level].windowMs)} ms`,
+            );
+        }
     });
 });
 

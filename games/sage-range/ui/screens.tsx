@@ -1,7 +1,7 @@
 "use client";
 // The start screen, the results screen and the small-touch-screen notice.
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { SCORE_FACTS, type Difficulty } from "../core/config";
+import { DIFFICULTIES, LEVEL_SCORE_FACTS, SCORE_FACTS, type Difficulty } from "../core/config";
 import type { GameState } from "../core/engine";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import { qualifies, type Boards } from "../core/leaderboard";
@@ -199,7 +199,11 @@ export function StartScreen({
     );
 }
 
-/** "How does the score work?": closed by default, every value filled from the rules (SCORE_FACTS). */
+/**
+ * "How does the score work?": closed by default. The general sentences hold on every level (same
+ * points everywhere); one line per level says what changes (armour, window, decoys). Every value is
+ * filled from the rules (SCORE_FACTS, LEVEL_SCORE_FACTS).
+ */
 function ScoreHelp({ labels, locale }: { labels: SageRangeLabels; locale: string }) {
     const facts = Object.fromEntries(
         Object.entries(SCORE_FACTS).map(([key, value]) => [key, formatNumber(value, locale)]),
@@ -211,6 +215,25 @@ function ScoreHelp({ labels, locale }: { labels: SageRangeLabels; locale: string
                 {labels.scoreHelp.map((sentence) => (
                     <li key={sentence}>{fill(sentence, facts)}</li>
                 ))}
+            </ul>
+            <p className="sr-score-help__levels">{labels.scoreHelpLevelsTitle}</p>
+            <ul data-testid="sr-score-help-levels">
+                {DIFFICULTIES.map((level) => {
+                    const f = LEVEL_SCORE_FACTS[level];
+                    return (
+                        <li key={level} data-level={level}>
+                            {fill(labels.scoreHelpLevel[level], {
+                                level: labels.difficulty[level],
+                                bodyHits: formatNumber(f.bodyHits, locale),
+                                headHits: formatNumber(f.headHits, locale),
+                                window: formatNumber(f.windowMs, locale),
+                                decoyPercent: formatNumber(f.decoyPercent, locale),
+                                mimicPercent: formatNumber(f.mimicPercent, locale),
+                                maxOpen: formatNumber(f.maxOpen, locale),
+                            })}
+                        </li>
+                    );
+                })}
             </ul>
         </details>
     );

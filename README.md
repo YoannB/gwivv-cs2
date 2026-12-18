@@ -98,18 +98,26 @@ The streak grows by 1 with every kill and with every decoy left alone inside a s
 to 0 on a decoy shot, an early shot or a hostile that escapes. Example on Recruit: a head kill at
 250 ms scores `floor((100 + 50 + 245) * 100 / 100)` = 395 with no streak, and 790 at a streak of 10.
 
-### Armour per level
+### What differs per level
 
-Armour decides how many hits a hostile takes (`armor` in `DIFFICULTY_CONFIGS`): an unprotected zone
-takes both hit points at once, a protected zone takes one per hit.
+The point values (`POINTS`), the streak multiplier, the penalties and the end bonus are the same on
+every level. What changes is how a hostile falls, how long it stays open and how hard decisions are
+(`DIFFICULTY_CONFIGS`; the start screen reads the same values through `LEVEL_SCORE_FACTS`):
 
-| Level   | `armor`         | Hits to take a hostile down  |
-| ------- | --------------- | ---------------------------- |
-| Recruit | none            | 1 anywhere                   |
-| Regular | vest            | 2 on the body, 1 on the head |
-| Elite   | vest and helmet | 2 anywhere                   |
+| Level   | `armor`         | Hits to take a hostile down  | Open window (`openTicks`) | Movement (`maxSpeed`) | Decoys (`decoyPercent`) | Look hostile until they open (`mimicPercent`, share of decoys) | Open at once (`maxOpen`) |
+| ------- | --------------- | ---------------------------- | ------------------------- | --------------------- | ----------------------- | -------------------------------------------------------------- | ------------------------ |
+| Recruit | none            | 1 anywhere                   | 72 ticks, 1200 ms         | still                 | 25%                     | 0%                                                             | 1                        |
+| Regular | vest            | 2 on the body, 1 on the head | 57 ticks, 950 ms          | some move (0 to 110)  | 35%                     | 15%                                                            | 1                        |
+| Elite   | vest and helmet | 2 anywhere                   | 60 ticks, 1000 ms         | all move (40 to 130)  | 45%                     | 35%                                                            | 2                        |
 
-The head bonus depends on the zone of the final shot only.
+Armour takes one hit point (`TARGET_HP` = 2) per hit; an unprotected zone takes both at once. So:
+
+- the head bonus goes to the zone of the shot that takes the hostile down. On Recruit that is the
+  only shot; on Regular a body hit followed by a head hit still earns it; on Elite a head kill needs
+  two head hits, or a body hit then a head hit;
+- the speed bonus counts up to that killing shot, so on the armoured levels the second hit sets it,
+  and it reaches 0 at the end of that level's window (1200, 950 or 1000 ms);
+- head precision (end bonus, grade) counts every damaging hit, not only killing ones.
 
 ### Decoys, penalties and missed shots
 

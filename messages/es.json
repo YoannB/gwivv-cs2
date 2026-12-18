@@ -107,13 +107,19 @@
             "ruleHead": "La rapidez y los disparos a la cabeza multiplican tus puntos; una racha de buenas decisiones los multiplica aún más.",
             "scoreHelpTitle": "¿Cómo funciona la puntuación?",
             "scoreHelp": [
-                "Cada hostil que derribas vale {kill} puntos, más {head} si el último impacto da en la cabeza.",
-                "La rapidez suma hasta {speed} puntos: el bono completo si la eliminación llega en los {speedFloorMs} ms siguientes a la apertura, y después cada vez menos, rápido al principio, hasta 0 cuando el blanco se cierra.",
+                "Cada hostil que derribas vale {kill} puntos, más {head} si el disparo que lo derriba da en la cabeza.",
+                "La rapidez suma hasta {speed} puntos: el bono completo si el blanco cae en los {speedFloorMs} ms siguientes a su apertura, y después cada vez menos, rápido al principio, hasta 0 cuando se cierra su ventana (su duración depende del nivel, abajo).",
                 "Cada decisión correcta seguida sube un multiplicador un {streakStep} %, hasta +{streakMax} % tras {streakCap} seguidas, y multiplica cada eliminación.",
                 "Un señuelo que dejas pasar suma {rejected} puntos, también multiplicados, pero solo dentro de una racha iniciada por una eliminación.",
                 "Disparar a un señuelo cuesta {decoy} puntos y disparar antes de la apertura cuesta {early}, y ambos reinician la racha; un hostil que escapa no cuesta puntos pero también la reinicia, y un disparo que no da en nada cuesta {wasted}.",
                 "Al final, la precisión y la precisión a la cabeza suman cada una hasta {precision} puntos si has derribado al menos un blanco. Tu nota no depende de los puntos: lee tus decisiones, tu precisión, tus disparos a la cabeza y tu tiempo hasta el daño."
             ],
+            "scoreHelpLevelsTitle": "Lo que cambia según el nivel (los puntos son los mismos):",
+            "scoreHelpLevel": {
+                "recruit": "{level}: blancos inmóviles sin protección, {bodyHits} impacto en cualquier parte derriba a un hostil; ventana de {window} ms; {decoyPercent} % de señuelos, todos reconocibles desde el principio.",
+                "regular": "{level}: algunos blancos se mueven y llevan chaleco, así que {bodyHits} impactos en el cuerpo o {headHits} en la cabeza; ventana de {window} ms; {decoyPercent} % de señuelos, de los que un {mimicPercent} % parecen hostiles hasta que se abren.",
+                "elite": "{level}: todos los blancos se mueven y llevan chaleco y casco, así que {bodyHits} impactos en el cuerpo y {headHits} en la cabeza; ventana de {window} ms, hasta {maxOpen} blancos abiertos a la vez; {decoyPercent} % de señuelos, de los que un {mimicPercent} % parecen hostiles hasta que se abren."
+            },
             "modeTitle": "Modo",
             "mode": {
                 "competitive": "Competitivo",
@@ -262,7 +268,7 @@
             "sentTitle": "¡Gracias!",
             "sentText": "Tu opinión se ha enviado. Ayuda a ajustar el juego.",
             "close": "Cerrar",
-            "error": "No se ha podido enviar tu opinión. Comprueba tu conexión e inténtalo de nuevo."
+            "error": "No se ha podido enviar tu opinión. Inténtalo de nuevo más tarde."
         }
     },
     "showcase": {

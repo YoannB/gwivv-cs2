@@ -107,13 +107,19 @@
             "ruleHead": "Rapidez e tiros na cabeça multiplicam seus pontos; uma sequência de decisões certas os multiplica de novo.",
             "scoreHelpTitle": "Como funciona a pontuação?",
             "scoreHelp": [
-                "Cada hostil abatido vale {kill} pontos, mais {head} quando o último tiro acerta a cabeça.",
-                "A rapidez soma até {speed} pontos: o bônus completo se o abate vier em até {speedFloorMs} ms após a abertura, e depois cada vez menos, rápido no início, até 0 quando o alvo se fecha.",
+                "Cada hostil abatido vale {kill} pontos, mais {head} se o tiro que o abate acertar a cabeça.",
+                "A rapidez soma até {speed} pontos: o bônus completo se o alvo cair em até {speedFloorMs} ms após a sua abertura, e depois cada vez menos, rápido no início, até 0 quando a sua janela se fecha (a duração depende do nível, abaixo).",
                 "Cada decisão certa em sequência aumenta um multiplicador em {streakStep}%, até +{streakMax}% após {streakCap} seguidas, e ele multiplica cada abate.",
                 "Um chamariz deixado passar soma {rejected} pontos, também multiplicados, mas só dentro de uma sequência iniciada por um abate.",
                 "Atirar em um chamariz custa {decoy} pontos e atirar antes da abertura custa {early}, e os dois zeram a sequência; um hostil que escapa não custa pontos mas também a zera, e um tiro que não acerta nada custa {wasted}.",
                 "No final, a precisão e a precisão na cabeça somam cada uma até {precision} pontos se você abateu pelo menos um alvo. Sua nota não depende dos pontos: ela lê suas decisões, sua precisão, seus tiros na cabeça e seu tempo até o dano."
             ],
+            "scoreHelpLevelsTitle": "O que muda conforme o nível (os pontos são os mesmos):",
+            "scoreHelpLevel": {
+                "recruit": "{level}: alvos parados sem proteção, {bodyHits} tiro em qualquer lugar abate um hostil; janela de {window} ms; {decoyPercent}% de chamarizes, todos reconhecíveis desde o início.",
+                "regular": "{level}: alguns alvos se movem e usam colete, então {bodyHits} tiros no corpo ou {headHits} na cabeça; janela de {window} ms; {decoyPercent}% de chamarizes, dos quais {mimicPercent}% parecem hostis até abrirem.",
+                "elite": "{level}: todos os alvos se movem e usam colete e capacete, então {bodyHits} tiros no corpo e {headHits} na cabeça; janela de {window} ms, até {maxOpen} alvos abertos ao mesmo tempo; {decoyPercent}% de chamarizes, dos quais {mimicPercent}% parecem hostis até abrirem."
+            },
             "modeTitle": "Modo",
             "mode": {
                 "competitive": "Competitivo",
@@ -262,7 +268,7 @@
             "sentTitle": "Obrigado!",
             "sentText": "Sua opinião foi enviada. Ela ajuda a afinar o jogo.",
             "close": "Fechar",
-            "error": "Não foi possível enviar sua opinião. Verifique sua conexão e tente de novo."
+            "error": "Não foi possível enviar sua opinião. Tente de novo mais tarde."
         }
     },
     "showcase": {

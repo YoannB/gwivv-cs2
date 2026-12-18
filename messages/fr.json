@@ -107,13 +107,19 @@
             "ruleHead": "La vitesse et les tirs à la tête multiplient vos points ; une série de bonnes décisions les multiplie encore.",
             "scoreHelpTitle": "Comment marche le score ?",
             "scoreHelp": [
-                "Chaque hostile abattu rapporte {kill} points, plus {head} quand le dernier tir touche la tête.",
-                "La vitesse ajoute jusqu'à {speed} points : le bonus complet si l'élimination arrive dans les {speedFloorMs} ms après l'ouverture, puis de moins en moins, vite au début, jusqu'à 0 quand la cible se ferme.",
+                "Chaque hostile abattu rapporte {kill} points, plus {head} si le tir qui l'abat touche la tête.",
+                "La vitesse ajoute jusqu'à {speed} points : le bonus complet si la cible tombe dans les {speedFloorMs} ms après son ouverture, puis de moins en moins, vite au début, jusqu'à 0 quand sa fenêtre se ferme (sa durée dépend du niveau, ci-dessous).",
                 "Chaque bonne décision d'affilée augmente un multiplicateur de {streakStep} %, jusqu'à +{streakMax} % après {streakCap} d'affilée, et il multiplie chaque élimination.",
                 "Un leurre laissé passer rapporte {rejected} points, multipliés aussi, mais seulement pendant une série lancée par une élimination.",
                 "Tirer sur un leurre coûte {decoy} points et tirer avant l'ouverture coûte {early}, et les deux remettent la série à zéro ; un hostile qui s'échappe ne coûte pas de points mais remet aussi la série à zéro, et un tir dans le vide coûte {wasted}.",
                 "À la fin, la précision et la précision à la tête ajoutent chacune jusqu'à {precision} points si vous avez abattu au moins une cible. Votre note ne dépend pas des points : elle lit vos décisions, votre précision, vos tirs à la tête et votre temps jusqu'aux dégâts."
             ],
+            "scoreHelpLevelsTitle": "Ce qui change selon le niveau (les points restent les mêmes) :",
+            "scoreHelpLevel": {
+                "recruit": "{level} : cibles immobiles sans protection, {bodyHits} tir n'importe où abat un hostile ; fenêtre de {window} ms ; {decoyPercent} % de leurres, tous reconnaissables dès le départ.",
+                "regular": "{level} : certaines cibles bougent et portent un gilet, donc {bodyHits} tirs au corps ou {headHits} à la tête ; fenêtre de {window} ms ; {decoyPercent} % de leurres, dont {mimicPercent} % ont l'air hostiles jusqu'à leur ouverture.",
+                "elite": "{level} : toutes les cibles bougent et portent gilet et casque, donc {bodyHits} tirs au corps et {headHits} à la tête ; fenêtre de {window} ms, jusqu'à {maxOpen} cibles ouvertes à la fois ; {decoyPercent} % de leurres, dont {mimicPercent} % ont l'air hostiles jusqu'à leur ouverture."
+            },
             "modeTitle": "Mode",
             "mode": {
                 "competitive": "Compétitif",
@@ -262,7 +268,7 @@
             "sentTitle": "Merci !",
             "sentText": "Votre avis a bien été envoyé. Il aide à régler le jeu.",
             "close": "Fermer",
-            "error": "Votre avis n'a pas pu être envoyé. Vérifiez votre connexion et réessayez."
+            "error": "Votre avis n'a pas pu être envoyé. Réessayez plus tard."
         }
     },
     "showcase": {

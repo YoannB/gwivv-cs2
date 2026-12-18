@@ -164,6 +164,10 @@ html:has(.sr[data-phase="play"]) {
     outline-offset: 4px;
     border-radius: 4px;
 }
+.sr-score-help__levels {
+    margin: 12px 0 0;
+    font-weight: 600;
+}
 .sr-score-help ul {
     display: grid;
     gap: 8px;

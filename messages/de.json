@@ -107,13 +107,19 @@
             "ruleHead": "Tempo und Kopftreffer vervielfachen deine Punkte; eine Serie richtiger Entscheidungen noch einmal.",
             "scoreHelpTitle": "Wie funktioniert die Punktzahl?",
             "scoreHelp": [
-                "Jedes ausgeschaltete feindliche Ziel bringt {kill} Punkte, dazu {head}, wenn der letzte Treffer den Kopf trifft.",
-                "Tempo bringt bis zu {speed} Punkte: den vollen Bonus, wenn das Ziel innerhalb von {speedFloorMs} ms nach dem Öffnen fällt, danach immer weniger, anfangs schnell, bis 0, wenn sich das Ziel schließt.",
+                "Jedes ausgeschaltete feindliche Ziel bringt {kill} Punkte, dazu {head}, wenn der Schuss, der es ausschaltet, den Kopf trifft.",
+                "Tempo bringt bis zu {speed} Punkte: den vollen Bonus, wenn das Ziel innerhalb von {speedFloorMs} ms nach dem Öffnen fällt, danach immer weniger, anfangs schnell, bis 0, wenn sich sein Fenster schließt (dessen Dauer hängt von der Stufe ab, siehe unten).",
                 "Jede richtige Entscheidung in Folge erhöht einen Multiplikator um {streakStep} %, bis +{streakMax} % nach {streakCap} in Folge, und er vervielfacht jeden Abschuss.",
                 "Ein stehen gelassener Köder bringt {rejected} Punkte, ebenfalls vervielfacht, aber nur innerhalb einer Serie, die ein Abschuss begonnen hat.",
                 "Ein Schuss auf einen Köder kostet {decoy} Punkte und ein Schuss vor dem Öffnen {early}, und beide setzen die Serie zurück; ein entkommenes feindliches Ziel kostet keine Punkte, setzt sie aber auch zurück, und ein Schuss ins Leere kostet {wasted}.",
                 "Am Ende bringen Treffergenauigkeit und Kopftreffer-Anteil je bis zu {precision} Punkte, wenn du mindestens ein Ziel ausgeschaltet hast. Deine Note hängt nicht von den Punkten ab: Sie bewertet deine Entscheidungen, Genauigkeit, Kopftreffer und Zeit bis zum Schaden."
             ],
+            "scoreHelpLevelsTitle": "Was sich je nach Stufe ändert (die Punkte bleiben gleich):",
+            "scoreHelpLevel": {
+                "recruit": "{level}: stehende Ziele ohne Schutz, {bodyHits} Treffer irgendwo schaltet ein feindliches Ziel aus; Fenster von {window} ms; {decoyPercent} % Köder, alle von Anfang an erkennbar.",
+                "regular": "{level}: manche Ziele bewegen sich und tragen eine Weste, also {bodyHits} Treffer am Körper oder {headHits} am Kopf; Fenster von {window} ms; {decoyPercent} % Köder, davon sehen {mimicPercent} % bis zum Öffnen feindlich aus.",
+                "elite": "{level}: alle Ziele bewegen sich und tragen Weste und Helm, also {bodyHits} Treffer am Körper und {headHits} am Kopf; Fenster von {window} ms, bis zu {maxOpen} Ziele gleichzeitig offen; {decoyPercent} % Köder, davon sehen {mimicPercent} % bis zum Öffnen feindlich aus."
+            },
             "modeTitle": "Modus",
             "mode": {
                 "competitive": "Wettkampf",
@@ -262,7 +268,7 @@
             "sentTitle": "Danke!",
             "sentText": "Dein Feedback wurde gesendet. Es hilft, das Spiel abzustimmen.",
             "close": "Schließen",
-            "error": "Dein Feedback konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut."
+            "error": "Dein Feedback konnte nicht gesendet werden. Versuche es später noch einmal."
         }
     },
     "showcase": {
