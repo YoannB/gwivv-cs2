@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+    Netlify Forms detection only (never shown): Netlify finds forms in static HTML at deploy time, and
+    the React form of /range (app/[locale]/range/FeedbackForm.tsx) posts here as urlencoded. Keep the
+    name and the field names in step with lib/range-feedback.ts (FEEDBACK_FORM_NAME, FEEDBACK_FIELDS).
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="robots" content="noindex" />
+        <title>Sage Range feedback</title>
+    </head>
+    <body>
+        <form name="range-feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+            <input type="hidden" name="form-name" value="range-feedback" />
+            <input name="bot-field" />
+            <input name="feel" />
+            <input name="sensitivity" />
+            <input name="level" />
+            <textarea name="message"></textarea>
+            <input name="screen" />
+            <input name="locale" />
+        </form>
+    </body>
+</html>

@@ -105,6 +105,15 @@
             "ruleDecoy": "Blanco gris tachado: un señuelo. Dispararle cuesta caro; dejarlo pasar suma.",
             "ruleWait": "Anillo lleno significa listo, no abierto: el blanco se abre un instante después, en un momento imprevisible. Disparar antes penaliza, y algunos señuelos solo se revelan al abrirse.",
             "ruleHead": "La rapidez y los disparos a la cabeza multiplican tus puntos; una racha de buenas decisiones los multiplica aún más.",
+            "scoreHelpTitle": "¿Cómo funciona la puntuación?",
+            "scoreHelp": [
+                "Cada hostil que derribas vale {kill} puntos, más {head} si el último impacto da en la cabeza.",
+                "La rapidez suma hasta {speed} puntos: el bono completo si la eliminación llega en los {speedFloorMs} ms siguientes a la apertura, y después cada vez menos, rápido al principio, hasta 0 cuando el blanco se cierra.",
+                "Cada decisión correcta seguida sube un multiplicador un {streakStep} %, hasta +{streakMax} % tras {streakCap} seguidas, y multiplica cada eliminación.",
+                "Un señuelo que dejas pasar suma {rejected} puntos, también multiplicados, pero solo dentro de una racha iniciada por una eliminación.",
+                "Disparar a un señuelo cuesta {decoy} puntos y disparar antes de la apertura cuesta {early}, y ambos reinician la racha; un hostil que escapa no cuesta puntos pero también la reinicia, y un disparo que no da en nada cuesta {wasted}.",
+                "Al final, la precisión y la precisión a la cabeza suman cada una hasta {precision} puntos si has derribado al menos un blanco. Tu nota no depende de los puntos: lee tus decisiones, tu precisión, tus disparos a la cabeza y tu tiempo hasta el daño."
+            ],
             "modeTitle": "Modo",
             "mode": {
                 "competitive": "Competitivo",
@@ -175,6 +184,7 @@
             "ms": "{value} ms",
             "replay": "Volver a jugar",
             "returnToProfile": "Volver al perfil",
+            "feedback": "¿Tu opinión?",
             "nextLevel": "Pasar a {level}",
             "stepDown": "Volver a {level}",
             "topLevelGoal": "Nivel máximo alcanzado: supera tu récord.",
@@ -230,6 +240,29 @@
             "crosshairSize": "Tamaño",
             "sound": "Efectos de sonido",
             "settingsReset": "Restablecer"
+        },
+        "feedback": {
+            "title": "Tu opinión sobre Sage Range",
+            "intro": "Cuéntanos qué te parece el juego. Es anónimo: sin cuenta, sin nombre, sin e-mail.",
+            "feelLabel": "La sensibilidad de la mira te pareció",
+            "feel": {
+                "slow": "Demasiado lenta",
+                "right": "Correcta",
+                "fast": "Demasiado rápida"
+            },
+            "sensitivityLabel": "Tu sensibilidad de CS2",
+            "levelLabel": "Nivel jugado",
+            "messageLabel": "Tu mensaje (opcional)",
+            "messageHint": "Un fallo, una idea, lo que te gustó. Por favor, no incluyas datos personales.",
+            "honeypot": "Deja este campo vacío",
+            "anonymous": "Enviado de forma anónima a través de nuestro proveedor de alojamiento, Netlify, que registra la dirección IP y el navegador de cada envío.",
+            "privacyLink": "Política de privacidad",
+            "send": "Enviar",
+            "cancel": "Cancelar",
+            "sentTitle": "¡Gracias!",
+            "sentText": "Tu opinión se ha enviado. Ayuda a ajustar el juego.",
+            "close": "Cerrar",
+            "error": "No se ha podido enviar tu opinión. Comprueba tu conexión e inténtalo de nuevo."
         }
     },
     "showcase": {
@@ -448,11 +481,11 @@
                     "heading": "Datos recogidos",
                     "body": [
                         {
-                            "text": "Este sitio no recopila voluntariamente ningún dato personal identificativo en el servidor, salvo los elementos que usted transmite libremente para obtener una respuesta de IA y los datos de la clasificación de Sage Range descritos a continuación.",
+                            "text": "Este sitio no recopila voluntariamente ningún dato personal identificativo en el servidor, salvo los elementos que usted transmite libremente para obtener una respuesta de IA y los datos de la clasificación de Sage Range y de la opinión opcional descritos a continuación.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "Este sitio no recopila voluntariamente ningún dato personal identificativo en el servidor, salvo los datos de la clasificación de Sage Range descritos a continuación.",
+                            "text": "Este sitio no recopila voluntariamente ningún dato personal identificativo en el servidor, salvo los datos de la clasificación de Sage Range y de la opinión opcional descritos a continuación.",
                             "when": ["!ai"]
                         },
                         {
@@ -469,6 +502,7 @@
                         },
                         "Clasificación de Sage Range (el minijuego de la página /range): si decide enviar una puntuación, indica el enlace de su perfil de Steam. El servidor pide entonces a Steam (Valve) el nombre público de ese perfil, su avatar y su identificador de Steam (SteamID64). Esta información se guarda en el proveedor de alojamiento (Netlify Blobs) junto con la puntuación y algunas estadísticas de la sesión (precisión, proporción de disparos a la cabeza, tiempo de reacción, fecha), y se publica en la clasificación, visible para todos, con un enlace a su perfil de Steam. El perfil obtenido también se conserva en el servidor, solo mientras su entrada figure en la clasificación, para tramitar sus envíos posteriores sin depender de Steam; se elimina cuando su entrada sale de la clasificación.",
                         "La dirección IP de un envío de puntuación solo sirve para limitar el número de solicitudes, en memoria, y no se guarda.",
+                        "Opiniones sobre Sage Range (opcional): el formulario que abre el enlace \"¿Tu opinión?\" envía sus respuestas de forma anónima: cómo le pareció la sensibilidad, la sensibilidad de CS2 y el nivel indicados en el formulario, su mensaje si escribe uno y el idioma de la página. No pide ni nombre ni e-mail. El formulario lo gestiona el proveedor de alojamiento (Netlify Forms), que también registra la dirección IP y el navegador (user agent) de cada envío para proteger el formulario contra el spam y los abusos. Le rogamos que no escriba datos personales en el mensaje.",
                         "Los avatares de la clasificación se cargan directamente desde los servidores de imágenes de Steam (steamstatic.com): al mostrar la clasificación, su navegador les transmite su dirección IP y los datos técnicos habituales de una solicitud web.",
                         "El juego guarda en su navegador (localStorage) sus mejores puntuaciones y el código de esas sesiones, sus ajustes (sensibilidad, mira) y el último enlace de perfil de Steam introducido. Estos datos solo se envían al servidor cuando usted envía una puntuación.",
                         {
@@ -485,6 +519,7 @@
                             "list": [
                                 "el funcionamiento del sitio (ejecución del contrato / interés legítimo)",
                                 "la clasificación pública de Sage Range, cuando decide enviar una puntuación (ejecución del servicio solicitado)",
+                                "la mejora de Sage Range a partir de las opiniones que decide enviar (interés legítimo)",
                                 {
                                     "text": "la medición de audiencia (consentimiento)",
                                     "when": ["gtm"]
@@ -523,6 +558,7 @@
                         },
                         "Los datos del juego almacenados localmente (mejores puntuaciones, ajustes, enlace de perfil) se conservan mientras su navegador los conserve y hasta que usted los elimine.",
                         "Una entrada de la clasificación de Sage Range permanece publicada mientras se muestre la clasificación de la temporada en curso; con cada nueva temporada o cambio de reglas, una nueva clasificación vacía la sustituye. Puede solicitar en cualquier momento la supresión de su entrada en {contactEmail}; el perfil conservado en el servidor se elimina entonces con ella.",
+                        "Una opinión enviada mediante el formulario de Sage Range, con la dirección IP y el navegador registrados por Netlify, se elimina como máximo 12 meses después de su recepción. Puede solicitar su supresión antes en {contactEmail}: como no contiene ningún nombre, indique la fecha del envío y su contenido para poder encontrarla.",
                         "Los registros técnicos del alojamiento se conservan durante el período estrictamente necesario para operar y proteger el servicio."
                     ]
                 },
@@ -542,6 +578,7 @@
                             "when": ["comments"]
                         },
                         "Para la clasificación de Sage Range, Steam (Valve Corporation, Estados Unidos) recibe la solicitud de lectura del perfil cuyo enlace usted indica, y sus servidores de imágenes reciben la dirección IP de los visitantes que muestran los avatares.",
+                        "Las opiniones sobre Sage Range las conserva el proveedor de alojamiento, Netlify (Netlify, Inc., Estados Unidos), mediante su servicio Netlify Forms.",
                         "Si se produce alguna transferencia fuera de la Unión Europea, está amparada por garantías adecuadas (cláusulas contractuales tipo de la Comisión Europea o decisión de adecuación)."
                     ]
                 },

@@ -1,7 +1,8 @@
 import type { StorybookConfig } from "@storybook/nextjs-vite";
 
 const config: StorybookConfig = {
-    stories: ["../components/**/*.stories.@(ts|tsx)"],
+    // Components, plus the few host components that live next to their page (app/[locale]/range/).
+    stories: ["../components/**/*.stories.@(ts|tsx)", "../app/**/*.stories.@(ts|tsx)"],
     addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
     framework: { name: "@storybook/nextjs-vite", options: {} },
     // public/ (site assets) + Storybook-only assets served under /storybook-assets (stories must not

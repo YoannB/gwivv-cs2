@@ -1,7 +1,7 @@
 // @vitest-environment node
 // rng, config guards, summary and formatting helpers.
 import { describe, expect, it } from "vitest";
-import { BOARD_ID, POINTS, TICK_MS, isDifficulty } from "./config";
+import { BOARD_ID, POINTS, SCORE_FACTS, SPEED_FLOOR_TICKS, TICK_MS, isDifficulty } from "./config";
 import { createGame } from "./engine";
 import { fill, formatClock, formatNumber, formatPercent, utcDay } from "./format";
 import { chance, createRng, nextFloat, nextInt } from "./rng";
@@ -24,6 +24,17 @@ import {
     type SavedData,
 } from "./saved";
 import { GRADES, gradeAtLeast, gradeFor, summarize } from "./summary";
+
+describe("SCORE_FACTS (the numbers of the start screen's score help)", () => {
+    it("come from the rules, penalties as positive amounts", () => {
+        expect(SCORE_FACTS.speedFloorMs).toBe(Math.round(SPEED_FLOOR_TICKS * TICK_MS));
+        expect(SCORE_FACTS.streakMax).toBe(POINTS.streakCap * POINTS.streakStep);
+        expect(SCORE_FACTS.decoy).toBe(-POINTS.decoy);
+        expect(SCORE_FACTS.early).toBe(-POINTS.early);
+        expect(SCORE_FACTS.wasted).toBe(-POINTS.wasted);
+        for (const value of Object.values(SCORE_FACTS)) expect(value).toBeGreaterThan(0);
+    });
+});
 
 describe("rng", () => {
     it("replays the same sequence for a seed and stays in range", () => {

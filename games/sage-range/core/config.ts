@@ -66,6 +66,25 @@ export const POINTS = {
  */
 export const SPEED_FLOOR_TICKS = 9;
 
+/**
+ * The scoring values a player reads in "how does the score work" (start screen), all derived from
+ * the rules above so the explanation never drifts from them. Penalties are given as positive amounts.
+ */
+export const SCORE_FACTS = {
+    kill: POINTS.kill,
+    head: POINTS.headshot,
+    speed: POINTS.speed,
+    speedFloorMs: Math.round(SPEED_FLOOR_TICKS * TICK_MS),
+    streakStep: POINTS.streakStep,
+    streakCap: POINTS.streakCap,
+    streakMax: POINTS.streakCap * POINTS.streakStep,
+    rejected: POINTS.rejected,
+    decoy: -POINTS.decoy,
+    early: -POINTS.early,
+    wasted: -POINTS.wasted,
+    precision: POINTS.precisionBonus,
+} as const;
+
 export type Difficulty = "recruit" | "regular" | "elite";
 export const DIFFICULTIES: readonly Difficulty[] = ["recruit", "regular", "elite"];
 

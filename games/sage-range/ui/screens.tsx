@@ -1,7 +1,7 @@
 "use client";
 // The start screen, the results screen and the small-touch-screen notice.
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import type { Difficulty } from "../core/config";
+import { SCORE_FACTS, type Difficulty } from "../core/config";
 import type { GameState } from "../core/engine";
 import { fill, formatNumber, formatPercent } from "../core/format";
 import { qualifies, type Boards } from "../core/leaderboard";
@@ -42,6 +42,7 @@ export function StartScreen({
     onShowRun,
     onBestSubmitted,
     onSettings,
+    feedbackLink,
 }: {
     labels: SageRangeLabels;
     locale: string;
@@ -59,6 +60,8 @@ export function StartScreen({
     onShowRun: (code: string) => void;
     onBestSubmitted: (difficulty: Difficulty, code: string) => void;
     onSettings: (update: (current: Settings) => Settings) => void;
+    /** The host's feedback link, if any. */
+    feedbackLink?: ReactNode;
 }) {
     const best = saved?.best[difficulty];
     // The stored best can be sent to the leaderboard at any time, after as many tries as wanted.
@@ -109,6 +112,7 @@ export function StartScreen({
                         <span>{labels.ruleHead}</span>
                     </li>
                 </ul>
+                <ScoreHelp labels={labels} locale={locale} />
 
                 <SettingsPanel labels={labels} settings={saved?.settings ?? DEFAULT_SETTINGS} onChange={onSettings} />
             </div>
@@ -189,8 +193,26 @@ export function StartScreen({
                         <dd>{isRanked(mode) ? labels.controlAbandon : labels.controlPause}</dd>
                     </dl>
                 </section>
+                {feedbackLink ? <p className="sr-feedback">{feedbackLink}</p> : null}
             </aside>
         </div>
+    );
+}
+
+/** "How does the score work?": closed by default, every value filled from the rules (SCORE_FACTS). */
+function ScoreHelp({ labels, locale }: { labels: SageRangeLabels; locale: string }) {
+    const facts = Object.fromEntries(
+        Object.entries(SCORE_FACTS).map(([key, value]) => [key, formatNumber(value, locale)]),
+    );
+    return (
+        <details className="sr-score-help" data-testid="sr-score-help">
+            <summary>{labels.scoreHelpTitle}</summary>
+            <ul>
+                {labels.scoreHelp.map((sentence) => (
+                    <li key={sentence}>{fill(sentence, facts)}</li>
+                ))}
+            </ul>
+        </details>
     );
 }
 
@@ -245,6 +267,7 @@ export function ResultsScreen({
     onBoards,
     onIdentity,
     returnLink,
+    feedbackLink,
 }: {
     labels: SageRangeLabels;
     locale: string;
@@ -256,6 +279,8 @@ export function ResultsScreen({
     onBoards: (b: Boards) => void;
     onIdentity: (identity: string) => void;
     returnLink: ReactNode;
+    /** The host's feedback link, shown on the player's own results only. */
+    feedbackLink?: ReactNode;
 }) {
     const armed = useArmed();
     const ms = (v: number | null) => (v === null ? "-" : fill(labels.ms, { value: formatNumber(v, locale) }));
@@ -406,6 +431,7 @@ export function ResultsScreen({
                 />
                 {returnLink}
             </div>
+            {own && feedbackLink ? <p className="sr-feedback">{feedbackLink}</p> : null}
         </div>
     );
 }

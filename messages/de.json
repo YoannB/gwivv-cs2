@@ -105,6 +105,15 @@
             "ruleDecoy": "Graues, durchgestrichenes Ziel: ein Köder. Ein Treffer kostet viel; es stehen zu lassen bringt Punkte.",
             "ruleWait": "Ein voller Ring heißt bereit, nicht offen: Das Ziel öffnet sich einen Moment später, zu einem unvorhersehbaren Zeitpunkt. Ein Schuss davor wird bestraft, und manche Köder zeigen sich erst beim Öffnen.",
             "ruleHead": "Tempo und Kopftreffer vervielfachen deine Punkte; eine Serie richtiger Entscheidungen noch einmal.",
+            "scoreHelpTitle": "Wie funktioniert die Punktzahl?",
+            "scoreHelp": [
+                "Jedes ausgeschaltete feindliche Ziel bringt {kill} Punkte, dazu {head}, wenn der letzte Treffer den Kopf trifft.",
+                "Tempo bringt bis zu {speed} Punkte: den vollen Bonus, wenn das Ziel innerhalb von {speedFloorMs} ms nach dem Öffnen fällt, danach immer weniger, anfangs schnell, bis 0, wenn sich das Ziel schließt.",
+                "Jede richtige Entscheidung in Folge erhöht einen Multiplikator um {streakStep} %, bis +{streakMax} % nach {streakCap} in Folge, und er vervielfacht jeden Abschuss.",
+                "Ein stehen gelassener Köder bringt {rejected} Punkte, ebenfalls vervielfacht, aber nur innerhalb einer Serie, die ein Abschuss begonnen hat.",
+                "Ein Schuss auf einen Köder kostet {decoy} Punkte und ein Schuss vor dem Öffnen {early}, und beide setzen die Serie zurück; ein entkommenes feindliches Ziel kostet keine Punkte, setzt sie aber auch zurück, und ein Schuss ins Leere kostet {wasted}.",
+                "Am Ende bringen Treffergenauigkeit und Kopftreffer-Anteil je bis zu {precision} Punkte, wenn du mindestens ein Ziel ausgeschaltet hast. Deine Note hängt nicht von den Punkten ab: Sie bewertet deine Entscheidungen, Genauigkeit, Kopftreffer und Zeit bis zum Schaden."
+            ],
             "modeTitle": "Modus",
             "mode": {
                 "competitive": "Wettkampf",
@@ -175,6 +184,7 @@
             "ms": "{value} ms",
             "replay": "Nochmal spielen",
             "returnToProfile": "Zurück zum Profil",
+            "feedback": "Feedback?",
             "nextLevel": "Weiter zu {level}",
             "stepDown": "Zurück zu {level}",
             "topLevelGoal": "Höchste Stufe erreicht: Schlag deinen Bestwert.",
@@ -230,6 +240,29 @@
             "crosshairSize": "Größe",
             "sound": "Soundeffekte",
             "settingsReset": "Zurücksetzen"
+        },
+        "feedback": {
+            "title": "Feedback zu Sage Range",
+            "intro": "Sag uns, wie sich das Spiel anfühlt. Anonym: kein Konto, kein Name, keine E-Mail.",
+            "feelLabel": "Die Zielempfindlichkeit fühlte sich an",
+            "feel": {
+                "slow": "Zu langsam",
+                "right": "Passend",
+                "fast": "Zu schnell"
+            },
+            "sensitivityLabel": "Deine CS2-Empfindlichkeit",
+            "levelLabel": "Gespielte Stufe",
+            "messageLabel": "Deine Nachricht (optional)",
+            "messageHint": "Ein Fehler, eine Idee, was dir gefallen hat. Bitte keine personenbezogenen Daten.",
+            "honeypot": "Dieses Feld leer lassen",
+            "anonymous": "Anonym gesendet über unseren Hoster Netlify, der die IP-Adresse und den Browser jeder Einsendung speichert.",
+            "privacyLink": "Datenschutzerklärung",
+            "send": "Senden",
+            "cancel": "Abbrechen",
+            "sentTitle": "Danke!",
+            "sentText": "Dein Feedback wurde gesendet. Es hilft, das Spiel abzustimmen.",
+            "close": "Schließen",
+            "error": "Dein Feedback konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut."
         }
     },
     "showcase": {
@@ -448,11 +481,11 @@
                     "heading": "Erhobene Daten",
                     "body": [
                         {
-                            "text": "Diese Website erhebt serverseitig wissentlich keine personenbezogenen Identifikationsdaten, abgesehen von den Angaben, die Sie freiwillig übermitteln, um eine KI-Antwort zu erhalten, und den unten beschriebenen Daten der Sage-Range-Bestenliste.",
+                            "text": "Diese Website erhebt serverseitig wissentlich keine personenbezogenen Identifikationsdaten, abgesehen von den Angaben, die Sie freiwillig übermitteln, um eine KI-Antwort zu erhalten, und den unten beschriebenen Daten der Sage-Range-Bestenliste und des freiwilligen Feedbacks.",
                             "when": ["ai"]
                         },
                         {
-                            "text": "Diese Website erhebt serverseitig wissentlich keine personenbezogenen Identifikationsdaten, abgesehen von den unten beschriebenen Daten der Sage-Range-Bestenliste.",
+                            "text": "Diese Website erhebt serverseitig wissentlich keine personenbezogenen Identifikationsdaten, abgesehen von den unten beschriebenen Daten der Sage-Range-Bestenliste und des freiwilligen Feedbacks.",
                             "when": ["!ai"]
                         },
                         {
@@ -469,6 +502,7 @@
                         },
                         "Sage-Range-Bestenliste (das Minispiel auf der Seite /range): Wenn Sie eine Punktzahl senden, geben Sie den Link Ihres Steam-Profils an. Der Server fragt dann bei Steam (Valve) den öffentlichen Namen dieses Profils, seinen Avatar und seine Steam-Kennung (SteamID64) ab. Diese Angaben werden beim Hoster (Netlify Blobs) zusammen mit der Punktzahl und einigen Statistiken der Sitzung (Trefferquote, Anteil der Kopftreffer, Reaktionszeit, Datum) gespeichert und auf der für alle sichtbaren Bestenliste mit einem Link zu Ihrem Steam-Profil veröffentlicht. Das ermittelte Profil wird außerdem auf dem Server aufbewahrt, nur solange Ihr Eintrag in der Bestenliste steht, damit Ihre späteren Einsendungen nicht von Steam abhängen; es wird gelöscht, sobald Ihr Eintrag die Bestenliste verlässt.",
                         "Die IP-Adresse einer Punktzahl-Einsendung dient nur dazu, die Zahl der Anfragen im Arbeitsspeicher zu begrenzen, und wird nicht gespeichert.",
+                        "Feedback zu Sage Range (freiwillig): Das Formular hinter dem Link \"Feedback?\" sendet Ihre Antworten anonym: wie sich die Empfindlichkeit anfühlte, die CS2-Empfindlichkeit und die Stufe aus dem Formular, Ihre Nachricht, falls Sie eine schreiben, und die Sprache der Seite. Es fragt weder nach Namen noch nach E-Mail. Das Formular wird vom Hoster verarbeitet (Netlify Forms), der zudem die IP-Adresse und den Browser (User-Agent) jeder Einsendung speichert, um das Formular vor Spam und Missbrauch zu schützen. Bitte schreiben Sie keine personenbezogenen Daten in die Nachricht.",
                         "Die Avatare der Bestenliste werden direkt von den Bildservern von Steam (steamstatic.com) geladen: Wenn Sie die Bestenliste anzeigen, übermittelt Ihr Browser ihnen Ihre IP-Adresse und die üblichen technischen Angaben einer Webanfrage.",
                         "Das Spiel speichert in Ihrem Browser (localStorage) Ihre Bestwerte und den Code dieser Sitzungen, Ihre Einstellungen (Empfindlichkeit, Fadenkreuz) und den zuletzt eingegebenen Steam-Profil-Link. Diese Daten werden nur an den Server übermittelt, wenn Sie eine Punktzahl senden.",
                         {
@@ -485,6 +519,7 @@
                             "list": [
                                 "dem Betrieb der Website (Vertragserfüllung / berechtigtes Interesse)",
                                 "die öffentliche Sage-Range-Bestenliste, wenn Sie eine Punktzahl dorthin senden (Erbringung des angeforderten Dienstes)",
+                                "die Verbesserung von Sage Range anhand des Feedbacks, das Sie senden möchten (berechtigtes Interesse)",
                                 {
                                     "text": "der Reichweitenmessung (Einwilligung)",
                                     "when": ["gtm"]
@@ -523,6 +558,7 @@
                         },
                         "Lokal gespeicherte Spieldaten (Bestwerte, Einstellungen, Profil-Link) werden aufbewahrt, solange Ihr Browser sie speichert und bis Sie sie löschen.",
                         "Ein Eintrag der Sage-Range-Bestenliste bleibt veröffentlicht, solange die Bestenliste der laufenden Saison angezeigt wird; mit jeder neuen Saison oder Regeländerung ersetzt sie eine neue, leere Bestenliste. Sie können jederzeit unter {contactEmail} die Löschung Ihres Eintrags verlangen; das auf dem Server aufbewahrte Profil wird dann mit ihm gelöscht.",
+                        "Ein über das Sage-Range-Formular gesendetes Feedback wird mit der von Netlify gespeicherten IP-Adresse und dem Browser spätestens 12 Monate nach Eingang gelöscht. Sie können unter {contactEmail} eine frühere Löschung verlangen: Da es keinen Namen enthält, nennen Sie bitte Datum und Inhalt der Einsendung, damit es gefunden werden kann.",
                         "Technische Logs des Hosters werden nur für die Dauer aufbewahrt, die für Betrieb und Sicherheit des Dienstes strikt erforderlich ist."
                     ]
                 },
@@ -542,6 +578,7 @@
                             "when": ["comments"]
                         },
                         "Für die Sage-Range-Bestenliste erhält Steam (Valve Corporation, USA) die Anfrage zum Lesen des Profils, dessen Link Sie angeben, und seine Bildserver erhalten die IP-Adresse der Besucher, die die Avatare anzeigen.",
+                        "Feedback zu Sage Range wird vom Hoster Netlify (Netlify, Inc., USA) über seinen Dienst Netlify Forms gespeichert.",
                         "Sofern eine Übermittlung außerhalb der Europäischen Union erfolgt, wird sie durch geeignete Garantien abgesichert (Standardvertragsklauseln der Europäischen Kommission oder Angemessenheitsbeschluss)."
                     ]
                 },

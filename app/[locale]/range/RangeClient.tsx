@@ -10,9 +10,10 @@ import {
 } from "@/games/sage-range";
 import { Link } from "@/i18n/routing";
 import { LS_SAGE_RANGE, readLS, writeLS } from "@/lib/storage";
+import { FeedbackLink, type FeedbackLabels } from "./FeedbackForm";
 
-// What the site plugs into the game: its storage key, its leaderboard API, its backdrop picture
-// and its own localized link back to the profile.
+// What the site plugs into the game: its storage key, its leaderboard API, its backdrop picture,
+// its own localized link back to the profile and its anonymous feedback form (Netlify Forms).
 const storage: SageRangeStorage = {
     load: () => readLS<unknown>(LS_SAGE_RANGE, null),
     save: (value) => writeLS(LS_SAGE_RANGE, value),
@@ -56,7 +57,15 @@ const leaderboard: SageRangeLeaderboard = {
     },
 };
 
-export function RangeClient({ labels, locale }: { labels: SageRangeLabels; locale: string }) {
+export function RangeClient({
+    labels,
+    feedbackLabels,
+    locale,
+}: {
+    labels: SageRangeLabels;
+    feedbackLabels: FeedbackLabels;
+    locale: string;
+}) {
     return (
         <SageRange
             labels={labels}
@@ -68,6 +77,17 @@ export function RangeClient({ labels, locale }: { labels: SageRangeLabels; local
                 <Link href="/" className={className}>
                     {children}
                 </Link>
+            )}
+            renderFeedbackLink={({ className, children, context }) => (
+                <FeedbackLink
+                    className={className}
+                    context={context}
+                    labels={feedbackLabels}
+                    levels={labels.difficulty}
+                    locale={locale}
+                >
+                    {children}
+                </FeedbackLink>
             )}
         />
     );
