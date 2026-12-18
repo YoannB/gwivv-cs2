@@ -12,7 +12,14 @@ import {
     SOCIAL_LINKS,
     STEAM64_ID,
 } from "../../constants/site";
-import { acceptCookiesButton, cookieBanner, languageButton, languageOption, themeToggle } from "./support/home";
+import {
+    acceptCookiesButton,
+    cookieBanner,
+    languageButton,
+    languageOption,
+    showMainNav,
+    themeToggle,
+} from "./support/home";
 import { lpRe } from "./support/locale-path";
 
 test.describe("Home — structural smoke", () => {
@@ -122,6 +129,7 @@ test.describe("Home — structural smoke", () => {
 
         const nav = page.getByRole("navigation", { name: "Main" });
         const links = nav.getByRole("link");
+        await showMainNav(page);
         // Section anchors first, then the pages kept in the header (HEADER_NAV, e.g. the game).
         await expect(links).toHaveCount(HEADER_SECTIONS.length + HEADER_NAV.length);
         for (const [i, section] of HEADER_SECTIONS.entries()) {
@@ -130,9 +138,10 @@ test.describe("Home — structural smoke", () => {
         }
 
         const loadout = nav.getByRole("link", { name: "Loadout" });
-        if (!(await loadout.isVisible())) await page.locator(".menu-toggle").click();
         await loadout.click();
         await expect(page).toHaveURL(/#loadout$/);
+        // On mobile the click closes the menu: reopen it to read the mark, as a visitor would.
+        await showMainNav(page);
         await expect(loadout).toHaveAttribute("aria-current", "location");
     });
 
@@ -141,18 +150,19 @@ test.describe("Home — structural smoke", () => {
 
         const nav = page.getByRole("navigation", { name: "Main" });
         const loadout = nav.getByRole("link", { name: "Loadout" });
-        if (!(await loadout.isVisible())) await page.locator(".menu-toggle").click();
+        await showMainNav(page);
         await loadout.click();
         await expect(page).toHaveURL(/#loadout$/);
         // The section reaches the top (under the sticky header) instead of the page staying at the top.
         await expect
             .poll(async () => page.locator("#loadout").evaluate((el) => el.getBoundingClientRect().top))
             .toBeLessThan(200);
+        // On mobile the click closes the menu: reopen it to read the mark, as a visitor would.
+        await showMainNav(page);
         await expect(loadout).toHaveAttribute("aria-current", "location");
 
         // Scroll away, then click the link already in the URL: it scrolls back, the hash stays single.
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-        if (!(await loadout.isVisible())) await page.locator(".menu-toggle").click();
         await loadout.click();
         await expect
             .poll(async () => page.locator("#loadout").evaluate((el) => el.getBoundingClientRect().top))
