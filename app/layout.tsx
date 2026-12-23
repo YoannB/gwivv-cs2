@@ -9,6 +9,7 @@ import {
     SPLASH,
 } from "@/constants/site";
 import { LOCALES } from "@/i18n/locales";
+import { AXONS_VERSION } from "@/lib/axons";
 import { buildBootScript } from "@/lib/boot-script";
 import { siteVerificationMetadata } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
@@ -27,6 +28,8 @@ export const metadata = {
         template: `%s | ${SITE_NAME}`,
     },
     description: DEFAULT_DESCRIPTION,
+    // The Axons release the site runs (docs/architecture.md → Versions).
+    generator: `Axons ${AXONS_VERSION}`,
     openGraph: { siteName: SITE_NAME, type: "website", url: SITE_URL },
     // <meta name="google-site-verification"> on every page when GOOGLE_SITE_VERIFICATION is set.
     ...siteVerificationMetadata(GOOGLE_SITE_VERIFICATION),

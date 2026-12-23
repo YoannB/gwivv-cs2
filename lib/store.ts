@@ -3,6 +3,7 @@
 // no synchronous state update in a useEffect (see docs/react-effects.md).
 import { COOKIE_CONSENT, COOKIE_THEME, getCookie } from "./cookies";
 import { LS_THEME_MODE, LS_USAGE, readLS } from "./storage";
+import type { AvailableUpdate } from "./update-check";
 import { normalizeUsage, syncedUsage, todayISO, type UsageState } from "./usage";
 export type ThemeMode = "light" | "dark" | "system";
 export interface Consent {
@@ -36,6 +37,11 @@ export interface AppState {
     // getServerState() returns SERVER_DEFAULT (false) => SSR and hydration both render
     // "not closed" identically => no hydration mismatch.
     videoDismissed: boolean;
+    // Update notice (docs/architecture.md → Update notice), in memory only: the update found by the
+    // last check, and what holds the notice back on the current page (counts, see the hooks).
+    availableUpdate: AvailableUpdate | null;
+    updateHolds: number;
+    dirtyInputs: number;
 }
 const SERVER_DEFAULT: AppState = {
     themeMode: "system",
@@ -46,6 +52,9 @@ const SERVER_DEFAULT: AppState = {
     aiPendingSince: null,
     toasts: [],
     videoDismissed: false,
+    availableUpdate: null,
+    updateHolds: 0,
+    dirtyInputs: 0,
 };
 // Synchronous read of the persisted data when the store is created (external system read
 // during render, not an effect, no setState) → no cascade, no mismatch.
@@ -91,6 +100,11 @@ export interface Store {
     // Closes the pinned video for good for the current browsing session:
     // the player goes back to its place (flow) and is never re-pinned on scroll. Reset on reload.
     dismissVideo(): void;
+    setAvailableUpdate(update: AvailableUpdate | null): void;
+    /** Hides the update notice until the returned function is called (once; more calls do nothing). */
+    holdUpdateNotice(): () => void;
+    /** Declares a dirty input; the returned function withdraws it. */
+    addDirtyInput(): () => void;
 }
 export function createStore(init: Partial<AppState>): Store {
     let state: AppState = hydrateClient({ ...SERVER_DEFAULT, ...init });
@@ -109,6 +123,15 @@ export function createStore(init: Partial<AppState>): Store {
             }
         }
         set({ usage: next });
+    };
+    // +1 now, -1 when the returned function is first called.
+    const count = (key: "updateHolds" | "dirtyInputs") => {
+        let active = true;
+        set({ [key]: state[key] + 1 });
+        return () => {
+            if (active) set({ [key]: state[key] - 1 });
+            active = false;
+        };
     };
     return {
         getState: () => state,
@@ -136,5 +159,8 @@ export function createStore(init: Partial<AppState>): Store {
         },
         dismissToast: (id) => set({ toasts: state.toasts.filter((x) => x.id !== id) }),
         dismissVideo: () => set({ videoDismissed: true }),
+        setAvailableUpdate: (update) => set({ availableUpdate: update }),
+        holdUpdateNotice: () => count("updateHolds"),
+        addDirtyInput: () => count("dirtyInputs"),
     };
 }

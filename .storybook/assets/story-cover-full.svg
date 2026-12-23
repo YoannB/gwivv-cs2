@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1700" viewBox="0 0 1080 1700" role="img" aria-label="Portrait">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#6366f1" />
+            <stop offset="1" stop-color="#22d3ee" />
+        </linearGradient>
+    </defs>
+    <rect width="1080" height="1700" fill="#0b1020" />
+    <rect width="1080" height="1700" fill="url(#bg)" opacity="0.18" />
+    <rect x="60" y="60" width="960" height="1580" rx="32" fill="#111a33" stroke="url(#bg)" stroke-width="4" />
+    <g font-family="ui-monospace, Menlo, Consolas, monospace">
+        <text x="110" y="170" font-size="54" font-weight="700" fill="#e6ecff">Portrait</text>
+        <text x="110" y="292" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 1: small text, readable once zoomed in</text>
+        <text x="110" y="334" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 2: small text, readable once zoomed in</text>
+        <text x="110" y="376" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 3: small text, readable once zoomed in</text>
+        <text x="110" y="418" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 4: small text, readable once zoomed in</text>
+        <text x="110" y="460" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 5: small text, readable once zoomed in</text>
+        <text x="110" y="502" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 6: small text, readable once zoomed in</text>
+        <text x="110" y="544" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 7: small text, readable once zoomed in</text>
+        <text x="110" y="586" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 8: small text, readable once zoomed in</text>
+        <text x="110" y="628" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 9: small text, readable once zoomed in</text>
+        <text x="110" y="670" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 10: small text, readable once zoomed in</text>
+        <text x="110" y="712" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 11: small text, readable once zoomed in</text>
+        <text x="110" y="754" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 12: small text, readable once zoomed in</text>
+        <text x="110" y="796" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 13: small text, readable once zoomed in</text>
+        <text x="110" y="838" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 14: small text, readable once zoomed in</text>
+        <text x="110" y="880" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 15: small text, readable once zoomed in</text>
+        <text x="110" y="922" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 16: small text, readable once zoomed in</text>
+        <text x="110" y="964" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 17: small text, readable once zoomed in</text>
+        <text x="110" y="1006" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 18: small text, readable once zoomed in</text>
+        <text x="110" y="1048" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 19: small text, readable once zoomed in</text>
+        <text x="110" y="1090" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 20: small text, readable once zoomed in</text>
+        <text x="110" y="1132" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 21: small text, readable once zoomed in</text>
+        <text x="110" y="1174" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 22: small text, readable once zoomed in</text>
+        <text x="110" y="1216" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 23: small text, readable once zoomed in</text>
+        <text x="110" y="1258" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 24: small text, readable once zoomed in</text>
+        <text x="110" y="1300" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 25: small text, readable once zoomed in</text>
+        <text x="110" y="1342" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 26: small text, readable once zoomed in</text>
+        <text x="110" y="1384" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 27: small text, readable once zoomed in</text>
+        <text x="110" y="1426" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 28: small text, readable once zoomed in</text>
+        <text x="110" y="1468" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 29: small text, readable once zoomed in</text>
+        <text x="110" y="1510" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 30: small text, readable once zoomed in</text>
+        <text x="110" y="1552" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 31: small text, readable once zoomed in</text>
+        <text x="110" y="1594" font-size="24" fill="#9fb0d0" xml:space="preserve">Line 32: small text, readable once zoomed in</text>
+    </g>
+</svg>

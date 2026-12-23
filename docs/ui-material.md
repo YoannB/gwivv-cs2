@@ -87,6 +87,20 @@ without the `disabled` attribute; clicks, Enter and Space are swallowed (`preven
 - Dialog close icon: a dedicated `crossDraw` keyframe (1 → 0, `forwards`) so the X draws and
   stays; never reuse the looping icon `draw` keyframe (it ends at `dashoffset:1` = erased).
 
+## Dialog sizes
+
+- `size="sm"` (default): the text dialog (600px max, padded content between dividers).
+- `size="media"`: for an image. The paper hugs its content up to the viewport minus a 16px margin
+  (that margin keeps "click outside to close" possible on a phone), without padding or scrolling of
+  its own. The content bounds itself with `--dialog-max-w` / `--dialog-max-h` (set by `.dialog-media`
+  in `material/index.css`) and leaves the top-right corner to the close button. No `title` nor
+  `footer` (their height is not deducted): name it with `ariaLabel`.
+- `returnFocusRef`: the element focused on close, with `preventScroll`. Use it when the opener can be
+  taller than the visible area or is a link: MUI's own restore scrolls a partly visible opener into
+  view, and finds nothing to restore in Safari, which does not focus a clicked link.
+- `dismissible={false}`: no close button, and Escape or an outside click does nothing. Only for a dialog
+  whose `footer` always offers the way out (the blocking update notice).
+
 ## Chips
 
 In a CSS grid, force `justifySelf`/`alignSelf: start` so a chip does not stretch to 100% of

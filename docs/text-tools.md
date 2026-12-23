@@ -59,7 +59,8 @@ not here.
 
 - `useDirtyGuard(isDirty)` — `run(action)` executes now, or opens a confirmation when the
   input is dirty; wire `open/confirm/cancel` to `<ConfirmDialog>`. `isDirty` is derived at
-  render by the caller (e.g. `input.trim() !== "" && input !== loadedExample`).
+  render by the caller (e.g. `input.trim() !== "" && input !== loadedExample`). It also tells the update
+  notice, which then never blocks and confirms before reloading (docs/architecture.md → Update notice).
 - `useElapsedSeconds(since)` — whole seconds since a `Date.now()` value; pair it with
   `useAiPendingSince()` (set by `store.setAiPending`) to show the wait on a pending button.
   A clock read through `useSyncExternalStore`: no setState in an effect.

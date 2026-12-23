@@ -47,6 +47,20 @@ describe("parseArticleFile — success", () => {
         expect(parseArticleFile(file("demo", "en"))).not.toHaveProperty("archived");
     });
 
+    it("reads imageFull and an explicit imageFrame, and omits both when absent", () => {
+        const image = "/articles/demo/c.png";
+        const article = parseArticleFile(
+            file("demo", "en", { image, imageFull: "/articles/demo/full.png", imageFrame: "false" }),
+        );
+        expect(article.imageFull).toBe("/articles/demo/full.png");
+        expect(article.imageFrame).toBe(false);
+        expect(article).not.toHaveProperty("extra");
+        expect(parseArticleFile(file("demo", "en", { image, imageFrame: "true" })).imageFrame).toBe(true);
+        const plain = parseArticleFile(file("demo", "en", { image }));
+        expect(plain).not.toHaveProperty("imageFull");
+        expect(plain).not.toHaveProperty("imageFrame");
+    });
+
     it("keeps unknown front-matter fields, unvalidated, in `extra`", () => {
         const article = parseArticleFile(
             file("demo", "en", { status: "draft", link: "https://example.com", tags: "[a, b]", count: "3" }),
@@ -123,6 +137,26 @@ describe("parseArticleFile — errors", () => {
 
     it("rejects an empty image", () => {
         expect(() => parseArticleFile(file("demo", "en", { image: '""' }))).toThrow(/"image" required/);
+    });
+
+    it("rejects a relative or empty imageFull", () => {
+        const image = "/articles/demo/c.png";
+        expect(() => parseArticleFile(file("demo", "en", { image, imageFull: "full.png" }))).toThrow(
+            'imageFull "full.png" must be an absolute site path (/...)',
+        );
+        expect(() => parseArticleFile(file("demo", "en", { image, imageFull: '""' }))).toThrow(/"imageFull" required/);
+    });
+
+    it("rejects an imageFull without an image", () => {
+        expect(() => parseArticleFile(file("demo", "en", { imageFull: "/articles/demo/full.png" }))).toThrow(
+            /"imageFull" requires "image"/,
+        );
+    });
+
+    it("rejects a non-boolean imageFrame", () => {
+        expect(() => parseArticleFile(file("demo", "en", { imageFrame: '"no"' }))).toThrow(
+            /"imageFrame" must be true or false \(got "no"\)/,
+        );
     });
 
     it("rejects a non-boolean archived flag", () => {

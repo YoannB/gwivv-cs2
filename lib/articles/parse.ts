@@ -13,6 +13,12 @@ export interface Article {
     date: string;
     // Site-absolute public path (e.g. /articles/<id>/cover.svg), optional.
     image?: string;
+    // Site-absolute path of the image the entry page's cover opens in a modal (any ratio, unlike the
+    // cropped cover), optional. Only with `image`.
+    imageFull?: string;
+    // Front-matter `imageFrame` (only when set): false drops the border and rounded corners of the
+    // entry page's cover. Absent = framed.
+    imageFrame?: boolean;
     // Front-matter `archived` (only when set): true/false overrides the collection's archiveBefore
     // rule for this translation (lib/articles/status.ts).
     archived?: boolean;
@@ -46,7 +52,16 @@ export interface ListedArticle {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 // Front-matter keys Axons reads itself; every other key lands in `Article.extra`.
-const RESERVED_FIELDS: readonly string[] = ["title", "slug", "date", "description", "image", "archived"];
+const RESERVED_FIELDS: readonly string[] = [
+    "title",
+    "slug",
+    "date",
+    "description",
+    "image",
+    "imageFull",
+    "imageFrame",
+    "archived",
+];
 
 function fail(file: string, message: string): never {
     throw new Error(`Article ${file}: ${message}`);
@@ -56,6 +71,21 @@ function requiredString(data: Record<string, unknown>, key: string, file: string
     const value = data[key];
     if (typeof value !== "string" || !value.trim()) fail(file, `field "${key}" required (non-empty text).`);
     return value.trim();
+}
+
+// Optional site-absolute path of a file in public/.
+function optionalPath(data: Record<string, unknown>, key: string, file: string): string | undefined {
+    if (data[key] === undefined) return undefined;
+    const value = requiredString(data, key, file);
+    if (!value.startsWith("/")) fail(file, `${key} "${value}" must be an absolute site path (/...).`);
+    return value;
+}
+
+function optionalBoolean(data: Record<string, unknown>, key: string, file: string): boolean | undefined {
+    const value = data[key];
+    if (value !== undefined && typeof value !== "boolean")
+        fail(file, `field "${key}" must be true or false (got ${JSON.stringify(value)}).`);
+    return value;
 }
 
 export function isValidIsoDate(value: string): boolean {
@@ -74,14 +104,11 @@ export function parseArticleFile({ id, locale, raw, collection }: ArticleFile): 
     const date = requiredString(fields, "date", file);
     if (!isValidIsoDate(date)) fail(file, `invalid date "${date}" (expected: YYYY-MM-DD, quoted or not).`);
 
-    let image: string | undefined;
-    if (fields.image !== undefined) {
-        image = requiredString(fields, "image", file);
-        if (!image.startsWith("/")) fail(file, `image "${image}" must be an absolute site path (/...).`);
-    }
-    const archived = fields.archived;
-    if (archived !== undefined && typeof archived !== "boolean")
-        fail(file, `field "archived" must be true or false (got ${JSON.stringify(archived)}).`);
+    const image = optionalPath(fields, "image", file);
+    const imageFull = optionalPath(fields, "imageFull", file);
+    if (imageFull && !image) fail(file, 'field "imageFull" requires "image" (the cover that opens it).');
+    const imageFrame = optionalBoolean(fields, "imageFrame", file);
+    const archived = optionalBoolean(fields, "archived", file);
     if (!body) fail(file, "empty Markdown body.");
     const extraEntries = Object.entries(fields).filter(([key]) => !RESERVED_FIELDS.includes(key));
 
@@ -93,6 +120,8 @@ export function parseArticleFile({ id, locale, raw, collection }: ArticleFile): 
         description: requiredString(fields, "description", file),
         date,
         ...(image ? { image } : {}),
+        ...(imageFull ? { imageFull } : {}),
+        ...(imageFrame === undefined ? {} : { imageFrame }),
         ...(archived === undefined ? {} : { archived }),
         ...(extraEntries.length ? { extra: Object.fromEntries(extraEntries) } : {}),
         body,

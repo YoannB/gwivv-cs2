@@ -14,6 +14,8 @@ slug: translated-kebab-slug # last URL segment, unique per locale
 date: 2026-11-10 # publication day YYYY-MM-DD (quoted or not: YAML 1.2 keeps it a string)
 description: "One sentence: meta description, listing summary, social cards."
 image: /articles/<id>/cover.png # optional, site-absolute, file in public/articles/<id>/
+imageFull: /articles/<id>/full.png # optional, site-absolute, needs `image`: the cover opens it in a modal
+imageFrame: false # optional boolean (default true): false = no border, square corners on the entry page cover
 archived: true # optional boolean: Archive badge; false exempts this translation from archiveBefore
 ---
 ```
@@ -30,11 +32,11 @@ thumbnail when it is PNG, JPEG or SVG (other formats are skipped); see docs/seo-
 Social images.
 
 Validation is fail-fast at build time (`lib/articles/parse.ts`): a missing/empty field, a bad
-slug or date, a non-boolean `archived`, a relative image, an empty body, an unclosed header or a slug used twice in the
+slug or date, a non-boolean `archived` or `imageFrame`, a relative `image` or `imageFull`, an `imageFull` without `image`, an empty body, an unclosed header or a slug used twice in the
 same locale throws with the file path. Never "fix" a failing build by catching that error.
 
-Extra fields: any front-matter key other than `title`, `slug`, `date`, `description`, `image` and
-`archived` is copied, as YAML parsed it, into `article.extra` (`Readonly<Record<string, unknown>>`).
+Extra fields: any front-matter key other than `title`, `slug`, `date`, `description`, `image`,
+`imageFull`, `imageFrame` and `archived` is copied, as YAML parsed it, into `article.extra` (`Readonly<Record<string, unknown>>`).
 Axons does not validate, sort on, render or serialize them; narrowing them is the derived site's
 job. When a file has no such key, `extra` is absent (not `undefined`, not `{}`). Every Axons output
 (pages, JSON-LD, sitemap, social images) picks fields explicitly, so `extra` only surfaces where a
@@ -162,6 +164,42 @@ localized key `"/<route>/page/[n]"` in `i18n/pathnames.ts` (its segment before `
 redirected from `/1`), and `app/[locale]/<route>/page/[n]/page.tsx` delegating to
 `collectionListingPage("<id>")` (same 3 lines as the articles one). A listing at the root
 (`href: "/"`) can use `"/page/[n]"`.
+
+## Cover image (entry page)
+
+The entry page shows `image` cropped to 1200x630 (`.article__cover`). Two optional fields change that
+cover only; listing cards, teasers, social images and JSON-LD keep using `image` alone.
+
+- **`imageFrame: false`** drops the border and the rounded corners (`.article__cover--bare`).
+- **`imageFull`** is a separate file because it can have any ratio (a portrait infographic with small
+  text). The page wraps the server-rendered cover in `components/content/CoverZoom.tsx` (client), a
+  real `<a href={imageFull}>`: without JS, or with a Ctrl/Cmd/Shift/Alt/middle click
+  (`lib/plain-click.ts`, shared with the pager), the browser opens the file. A plain click opens the
+  neutral `Dialog` (`size="media"`, docs/ui-material.md → Dialog sizes) and only then requests the
+  image. Closing (cross, Escape, click outside) gives the focus back to the cover without moving
+  the page.
+- **Zoom**: the image opens fitted to the screen. The zoom button, or a click on the image (which
+  centres the clicked point), shows it at its own pixel size and at least twice the fitted size;
+  `.image-viewer__scroll` then scrolls both ways, the page never does. So export the file at the
+  size its smallest text is comfortable to read (e.g. 1080px wide), and give an SVG a `width` and a
+  `height`.
+- **Copy**: `entryCover` in `messages/<locale>.json`, translated by the server and passed as props
+  (nothing to add to `CLIENT_MESSAGES`). The full image's alt text is the entry's title.
+
+Tests: `tests/unit/cover-zoom.test.tsx`, `tests/unit/collection-entry-cover.test.tsx`,
+`tests/e2e/article-cover.spec.ts` (on the demo article `writing-articles`).
+
+### Derived-site upgrade
+
+Nothing changes until an entry uses the fields. Then:
+
+1. Put the large image in `public/articles/<id>/` and add `imageFull: /articles/<id>/<file>` (and
+   `imageFrame: false` if wanted) to each `<locale>.md`; remove any "see it large" link from the body.
+2. A site with its own locale files adds the `entryCover` messages (`open`, `dialog`, `zoomIn`,
+   `zoomOut`).
+3. A site that already used a front-matter key named `imageFull` or `imageFrame` for itself no longer
+   finds it in `article.extra`: read `article.imageFull` / `article.imageFrame`.
+4. A site that replaced the demo articles rewrites or deletes `tests/e2e/article-cover.spec.ts`.
 
 ## Cards without an image
 
@@ -423,5 +461,5 @@ collection="<id>" />` (section id `latest-<id>`), or a plain list with
 Create `content/articles/<id>/` with one `<locale>.md` per supported locale (translate the
 `slug`, keep `date` identical), put any image in `public/articles/<id>/`, run the Definition of
 done, open a PR. The article is online after the Netlify redeploy of `main` (a few minutes),
-not on a simple refresh. The E2E `tests/e2e/articles.spec.ts` (and `comments.spec.ts`) rely on the two demo
+not on a simple refresh. The E2E `tests/e2e/articles.spec.ts` (and `comments.spec.ts`, `article-cover.spec.ts`) rely on the two demo
 articles (`writing-articles`, `architecture-tour`): replacing the demo content means updating those specs.

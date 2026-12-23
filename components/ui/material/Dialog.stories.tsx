@@ -76,6 +76,19 @@ const meta = {
             table: { disable: true },
             description: "Main dialog content.",
         },
+        ariaLabel: {
+            control: "text",
+            description: "Accessible name when there is no visible title.",
+        },
+        size: {
+            control: "inline-radio",
+            options: ["sm", "media"],
+            description: "`sm` (default): text dialog. `media`: hugs its content up to the viewport, no padding.",
+        },
+        returnFocusRef: {
+            table: { disable: true },
+            description: "Element focused on close without scrolling the page (default: the opener).",
+        },
         footer: {
             table: { disable: true },
             description: "Optional actions area, usually made of neutral buttons.",
@@ -119,6 +132,24 @@ export const WithoutFooter: Story = {
     args: {
         footer: undefined,
         children: "No footer action is provided. Closing happens via the cross, the backdrop or the Escape key.",
+    },
+};
+
+/** No title (named by `ariaLabel`), no footer, no padding: see Content/CoverZoom for the real use. */
+export const Media: Story = {
+    args: {
+        size: "media",
+        title: undefined,
+        ariaLabel: "Picture",
+        footer: undefined,
+        children: (
+            // eslint-disable-next-line @next/next/no-img-element -- static Storybook asset
+            <img
+                src="/storybook-assets/story-cover.svg"
+                alt="Story cover"
+                style={{ maxWidth: "var(--dialog-max-w)", maxHeight: "var(--dialog-max-h)" }}
+            />
+        ),
     },
 };
 

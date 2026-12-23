@@ -1,6 +1,6 @@
 import type { Link } from "@/i18n/routing";
 import type { DiffOp } from "@/lib/text/diff";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 // Clean application types: no sx, classes or MUI types cross this API.
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -83,6 +83,21 @@ export interface AppDialogProps {
     open: boolean;
     onClose: () => void;
     title?: ReactNode;
+    /** Accessible name when there is no visible `title`. */
+    ariaLabel?: string;
+    /**
+     * `sm` (default): the usual text dialog. `media`: hugs its content up to the viewport minus a
+     * margin, without padding (an image). The content bounds itself with the CSS variables
+     * `--dialog-max-w` / `--dialog-max-h` and handles its own scrolling.
+     */
+    size?: "sm" | "media";
+    /**
+     * Gets the focus back on close, without scrolling the page to it. Default: the element focused
+     * before opening (the browser may then scroll it fully into view).
+     */
+    returnFocusRef?: RefObject<HTMLElement | null>;
+    /** Default true. false = no close button, Escape and outside clicks do nothing: `footer` must act. */
+    dismissible?: boolean;
     children?: ReactNode;
     footer?: ReactNode;
 }
@@ -195,7 +210,8 @@ export type IconName =
     | "check"
     | "rocket"
     | "link"
-    | "code";
+    | "code"
+    | "expand";
 export interface AppIconProps {
     name: IconName;
     size?: number;

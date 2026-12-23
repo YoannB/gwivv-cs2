@@ -1,3 +1,4 @@
+import { GAME_VERSION } from "../games/sage-range/version";
 import { LOCALES as SERVED_LOCALES } from "../i18n/locales";
 import {
     findCollection,
@@ -29,6 +30,7 @@ import {
 import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
 import { validateSplash, type SplashConfig } from "../lib/splash";
+import type { SiteModule, UpdateNoticeMode } from "../lib/update-check";
 
 // Relative imports only (never `@/`): next.config.ts imports this file, and the config loader
 // does not resolve `@/` aliases in the files it imports.
@@ -91,6 +93,25 @@ export const GOOGLE_SITE_VERIFICATION: string = parseSiteVerification(process.en
 // still list every page) and the GitHub links.
 export const HEADER_NAV_ENABLED: boolean = true;
 export const GITHUB_LINK_ENABLED: boolean = false;
+// Versions (docs/architecture.md → Versions). SITE_VERSION = this site's package.json `version`,
+// inlined by next.config.ts (empty outside Next: unit tests, Storybook).
+export const SITE_VERSION: string = process.env.NEXT_PUBLIC_SITE_VERSION ?? "";
+export interface SiteVersionDisplay {
+    readonly enabled: boolean;
+    /** Where the version links to; null = plain text. */
+    readonly href: string | null;
+}
+/** Discreet site version in the footer: plain text, since this site pushes tags but publishes no GitHub release. */
+export const SITE_VERSION_DISPLAY: SiteVersionDisplay = { enabled: true, href: null };
+/** "Made with Axons" credit in the footer: off, the footer notice (`footer.notice`) already links to Axons. */
+export const MADE_WITH_AXONS: boolean = false;
+// Notice shown in a tab left open when another deploy is published (docs/architecture.md → Update
+// notice). "off" = no check; "banner" = a bar that cannot be closed and never blocks; "blocking" = a
+// dialog the visitor must click, except during a game, unsaved input or an AI call.
+export const UPDATE_NOTICE: UpdateNoticeMode = "banner";
+// Standalone modules with their own version: the notice names the new one (messages
+// `update.modules.<id>`). Sage Range has no patch notes page yet: no link (docs/sage-range.md).
+export const MODULES: readonly SiteModule[] = [{ id: "sage-range", version: GAME_VERSION, notesHref: null }];
 /** Brand word: SITE_NAME[0..BRAND_ACCENT_FROM) plain, the rest accented ("Gwivv " white, "CS2" orange). */
 export const BRAND_ACCENT_FROM: number = 6;
 

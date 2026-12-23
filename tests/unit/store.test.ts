@@ -174,3 +174,25 @@ describe("createStore — consent, toasts, video", () => {
         expect(s.getState().videoDismissed).toBe(true);
     });
 });
+
+describe("createStore — update notice", () => {
+    it("keeps the update found, and starts without any", () => {
+        const s = createStore({});
+        expect(s.getState().availableUpdate).toBeNull();
+        const update = { deployId: "b", module: null, retried: false };
+        s.setAvailableUpdate(update);
+        expect(s.getState().availableUpdate).toBe(update);
+        expect(s.getServerState().availableUpdate).toBeNull();
+    });
+    it("counts holds and dirty inputs; releasing twice counts once", () => {
+        const s = createStore({});
+        const release = s.holdUpdateNotice();
+        s.holdUpdateNotice();
+        const clean = s.addDirtyInput();
+        expect(s.getState()).toMatchObject({ updateHolds: 2, dirtyInputs: 1 });
+        release();
+        release();
+        clean();
+        expect(s.getState()).toMatchObject({ updateHolds: 1, dirtyInputs: 0 });
+    });
+});

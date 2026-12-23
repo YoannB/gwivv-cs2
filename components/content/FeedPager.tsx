@@ -7,6 +7,7 @@ import {
     navigateTo,
     readFeedFragment,
 } from "@/lib/feed-fragment";
+import { isPlainClick } from "@/lib/plain-click";
 import { useRef, useState, type MouseEvent } from "react";
 
 export interface FeedPagerProps {
@@ -32,9 +33,6 @@ interface Chunk {
     href: string;
     html: string;
 }
-
-// A plain click (no modifier, main button): anything else is left to the browser (new tab…).
-const isPlainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 // Focus target in an appended chunk: its first focusable link (the first card's title link; the
 // decorative thumb link has tabindex=-1).

@@ -18,6 +18,7 @@ const ICON_NAMES: IconName[] = [
     "rocket",
     "link",
     "code",
+    "expand",
 ];
 
 const meta = {

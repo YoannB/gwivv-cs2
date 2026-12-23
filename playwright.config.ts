@@ -45,6 +45,8 @@ export default defineConfig({
             env: {
                 OPENROUTER_BASE_URL: `http://127.0.0.1:${MOCK_OPENROUTER_PORT}/api/v1`,
                 COLLECTION_PAGE_SIZE: String(E2E_PAGE_SIZE),
+                // Under `next dev` only (CI inlines it at build): turns the update checks on.
+                DEPLOY_ID: "e2e-deploy",
             },
         },
     ],

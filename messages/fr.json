@@ -373,7 +373,9 @@
         "tagline": "Joueur Counter-Strike 2. La patience est une arme.",
         "rights": "© {year} {site}. Tous droits réservés.",
         "builtWith": "Construit avec Next.js, Material UI, next-intl et OpenRouter",
-        "notice": "Site de fan personnel et non commercial, réalisé pour présenter le boilerplate <axons>Axons</axons>. Counter-Strike est une marque de Valve Corporation. L'illustration est un fan art : les personnages appartiennent à leurs ayants droit respectifs."
+        "notice": "Site de fan personnel et non commercial, réalisé pour présenter le boilerplate <axons>Axons</axons>. Counter-Strike est une marque de Valve Corporation. L'illustration est un fan art : les personnages appartiennent à leurs ayants droit respectifs.",
+        "madeWith": "Fait avec <axons>Axons</axons>",
+        "version": "Version {version}"
     },
     "cookie": {
         "message": "Ce site utilise des cookies et des services tiers soumis à votre consentement, pour les finalités ci-dessous. Vous pouvez les accepter ou les refuser.",
@@ -708,6 +710,12 @@
             "description": "Gwivv, joueur Counter-Strike 2 : profil, statistiques, highlights, loadout et le mini-jeu Sage Range."
         }
     },
+    "entryCover": {
+        "open": "Agrandir l'image",
+        "dialog": "Image agrandie",
+        "zoomIn": "Zoomer",
+        "zoomOut": "Ajuster à l'écran"
+    },
     "entryStatus": {
         "new": "Nouveau",
         "archive": "Archive",
@@ -731,5 +739,17 @@
         "show": "Afficher les commentaires",
         "always": "Toujours afficher les commentaires",
         "loading": "Chargement des commentaires..."
+    },
+    "update": {
+        "title": "Mise à jour disponible",
+        "message": "Une nouvelle version est disponible.",
+        "reload": "Actualiser",
+        "notes": "Nouveautés",
+        "confirmTitle": "Actualiser la page ?",
+        "confirmMessage": "Le texte non enregistré sur cette page sera perdu.",
+        "cancel": "Annuler",
+        "modules": {
+            "sage-range": "Nouvelle version de Sage Range : {version}."
+        }
     }
 }

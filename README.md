@@ -214,6 +214,9 @@ tags (Axons has a `v0.1.0` too). The `upstream` remote is set once with
 Never push the `axons/*` tags to `origin`: no `git push --tags`, push a site release by name
 (`git push origin v0.2.0`).
 
+The merge updates `lib/axons.ts`, the Axons version the site runs (also shown by `/version.json`): never edit
+it by hand; the site's own version stays in its `package.json`.
+
 Resolve every conflict on purpose: **identity** (the files of _Where things live_, content, deleted demo)
 keeps this site's version, then port by hand any new key or constant the release added;
 **engine** (everything else) takes the upstream change unless this site deliberately changed that code.

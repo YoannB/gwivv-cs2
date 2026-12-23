@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
+import { useDirtyInput } from "./use-update-check";
 
 // Asks before an action would discard unsaved user input (load an example, reset a form,
 // switch a preset). `isDirty` is derived by the caller at render (e.g. input !== source), so
@@ -9,8 +10,10 @@ import { useCallback, useState } from "react";
 //   <Button onClick={() => guard.run(() => load(example))} />
 //   <ConfirmDialog open={guard.open} onClose={guard.cancel} onConfirm={guard.confirm} ... />
 //
-// Everything is event-driven: no effect, nothing persisted.
+// The guard itself is event-driven, nothing is persisted. The dirty state is also declared to the
+// update notice, which then never blocks the page and confirms before reloading it.
 export function useDirtyGuard(isDirty: boolean) {
+    useDirtyInput(isDirty);
     const [pending, setPending] = useState<(() => void) | null>(null);
 
     const run = useCallback(
