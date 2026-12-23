@@ -13,3 +13,4 @@ export type {
 export { DIFFICULTIES, RULES_VERSION, type Difficulty } from "./core/config";
 export { parseBoards, type BoardEntry, type Boards } from "./core/leaderboard";
 export type { SubmissionPayload } from "./core/submission";
+export { GAME_VERSION } from "./version";

@@ -8,8 +8,10 @@ import {
     type SubmissionPayload,
     type SubmitResult,
 } from "@/games/sage-range";
+import { useCheckForUpdate, useUpdateHold } from "@/hooks/use-update-check";
 import { Link } from "@/i18n/routing";
 import { LS_SAGE_RANGE, readLS, writeLS } from "@/lib/storage";
+import { useState } from "react";
 import { FeedbackLink, type FeedbackLabels } from "./FeedbackForm";
 
 // What the site plugs into the game: its storage key, its leaderboard API, its backdrop picture,
@@ -66,6 +68,10 @@ export function RangeClient({
     feedbackLabels: FeedbackLabels;
     locale: string;
 }) {
+    // Update notice (docs/architecture.md → Update notice): checked before a session, hidden during it.
+    const checkForUpdate = useCheckForUpdate();
+    const [playing, setPlaying] = useState(false);
+    useUpdateHold(playing);
     return (
         <SageRange
             labels={labels}
@@ -73,6 +79,8 @@ export function RangeClient({
             storage={storage}
             leaderboard={leaderboard}
             backdropSrc="/images/range-band.webp"
+            beforeStart={checkForUpdate}
+            onPlayingChange={setPlaying}
             renderReturnLink={({ className, children }) => (
                 <Link href="/" className={className}>
                     {children}

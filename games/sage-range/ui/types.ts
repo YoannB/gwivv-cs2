@@ -191,6 +191,17 @@ export interface SageRangeProps {
         children: ReactNode;
         context: SageRangeFeedbackContext;
     }) => ReactNode;
+    /**
+     * Optional: awaited before every session (first start, restart, challenge); the session starts
+     * only on `true`. It should answer fast: past a few seconds the browser no longer lets the start
+     * click capture the mouse. A rejection starts the session.
+     */
+    beforeStart?: () => Promise<boolean>;
+    /**
+     * Optional: `true` when a session starts (its countdown included), `false` when it ends (results,
+     * abandon, back to the menu, unmount). A pause is still playing.
+     */
+    onPlayingChange?: (playing: boolean) => void;
 }
 
 /** What the game tells the host's feedback link: where it is shown and what the player plays with. */
