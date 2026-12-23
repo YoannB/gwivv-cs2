@@ -283,10 +283,10 @@ export function SageRange({
     // Tells the host when a session starts and ends (unmount included). In a ref: a host passing a
     // new function on each render does not end and restart the session.
     const onPlayingChangeRef = useRef(onPlayingChange);
-    useEffect(() => {
+    useLayoutEffect(() => {
         onPlayingChangeRef.current = onPlayingChange;
     }, [onPlayingChange]);
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!playing) return;
         onPlayingChangeRef.current?.(true);
         return () => onPlayingChangeRef.current?.(false);
@@ -321,8 +321,10 @@ export function SageRange({
 
     // Training: Esc pauses and resumes; leaving the tab or the window pauses. Competitive: Esc or a
     // hidden tab (the animation stops there: a de facto pause) abandons; a window that loses focus
-    // while still shown does not (the run goes on). Back ends the session in both.
-    useEffect(() => {
+    // while still shown does not (the run goes on). Back ends the session in both. A layout effect: a
+    // session started after `beforeStart` is no longer rendered inside the click, so a plain effect would
+    // run after the first paint and an Esc pressed right then would be lost.
+    useLayoutEffect(() => {
         if (!playing) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key !== "Escape") return;
