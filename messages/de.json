@@ -373,7 +373,9 @@
         "tagline": "Counter-Strike-2-Spieler. Geduld ist eine Waffe.",
         "rights": "© {year} {site}. Alle Rechte vorbehalten.",
         "builtWith": "Erstellt mit Next.js, Material UI, next-intl und OpenRouter",
-        "notice": "Private, nicht kommerzielle Fan-Website, erstellt als Demo des <axons>Axons</axons>-Boilerplates. Counter-Strike ist eine Marke der Valve Corporation. Die Illustration ist Fan-Art: Die Figuren gehören ihren jeweiligen Rechteinhabern."
+        "notice": "Private, nicht kommerzielle Fan-Website, erstellt als Demo des <axons>Axons</axons>-Boilerplates. Counter-Strike ist eine Marke der Valve Corporation. Die Illustration ist Fan-Art: Die Figuren gehören ihren jeweiligen Rechteinhabern.",
+        "madeWith": "Erstellt mit <axons>Axons</axons>",
+        "version": "Version {version}"
     },
     "cookie": {
         "message": "Diese Website verwendet Cookies und Dienste Dritter, die deine Einwilligung erfordern, für die unten genannten Zwecke. Du kannst sie akzeptieren oder ablehnen.",
@@ -708,6 +710,12 @@
             "description": "Gwivv, Counter-Strike-2-Spieler: Profil, Statistiken, Highlights, Loadout und das Minispiel Sage Range."
         }
     },
+    "entryCover": {
+        "open": "Bild vergrößern",
+        "dialog": "Vergrößertes Bild",
+        "zoomIn": "Hineinzoomen",
+        "zoomOut": "An Bildschirm anpassen"
+    },
     "entryStatus": {
         "new": "Neu",
         "archive": "Archiv",
@@ -731,5 +739,17 @@
         "show": "Kommentare anzeigen",
         "always": "Kommentare immer anzeigen",
         "loading": "Kommentare werden geladen..."
+    },
+    "update": {
+        "title": "Update verfügbar",
+        "message": "Eine neue Version ist verfügbar.",
+        "reload": "Aktualisieren",
+        "notes": "Neuerungen",
+        "confirmTitle": "Seite aktualisieren?",
+        "confirmMessage": "Nicht gespeicherter Text auf dieser Seite geht verloren.",
+        "cancel": "Abbrechen",
+        "modules": {
+            "sage-range": "Neue Version von Sage Range: {version}."
+        }
     }
 }

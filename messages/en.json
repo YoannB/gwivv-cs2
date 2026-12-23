@@ -373,7 +373,9 @@
         "tagline": "Counter-Strike 2 player. Patience is a weapon.",
         "rights": "© {year} {site}. All rights reserved.",
         "builtWith": "Built with Next.js, Material UI, next-intl and OpenRouter",
-        "notice": "Non-commercial personal fan site, built to showcase the <axons>Axons</axons> boilerplate. Counter-Strike is a trademark of Valve Corporation. The illustration is fan art: the characters belong to their respective rights holders."
+        "notice": "Non-commercial personal fan site, built to showcase the <axons>Axons</axons> boilerplate. Counter-Strike is a trademark of Valve Corporation. The illustration is fan art: the characters belong to their respective rights holders.",
+        "madeWith": "Made with <axons>Axons</axons>",
+        "version": "Version {version}"
     },
     "cookie": {
         "message": "This site uses cookies and third-party services that require your consent, for the purposes below. You can accept or refuse them.",
@@ -708,6 +710,12 @@
             "description": "Gwivv, Counter-Strike 2 player: profile, statistics, highlights, loadout and the Sage Range mini-game."
         }
     },
+    "entryCover": {
+        "open": "Enlarge the image",
+        "dialog": "Enlarged image",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Fit to screen"
+    },
     "entryStatus": {
         "new": "New",
         "archive": "Archive",
@@ -731,5 +739,17 @@
         "show": "Show comments",
         "always": "Always show comments",
         "loading": "Loading comments..."
+    },
+    "update": {
+        "title": "Update available",
+        "message": "A new version is available.",
+        "reload": "Refresh",
+        "notes": "What's new",
+        "confirmTitle": "Refresh the page?",
+        "confirmMessage": "The text you have not saved on this page will be lost.",
+        "cancel": "Cancel",
+        "modules": {
+            "sage-range": "New Sage Range version: {version}."
+        }
     }
 }

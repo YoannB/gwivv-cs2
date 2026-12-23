@@ -22,3 +22,20 @@ export const LS_USAGE = "usage";
 export const LS_THEME_MODE = "theme-mode";
 // SAGE RANGE: personal bests and the last leaderboard tag (games/sage-range/core/saved.ts).
 export const LS_SAGE_RANGE = "sage-range";
+// sessionStorage (one tab, survives a reload): the deploy the visitor last reloaded for, so an old
+// version coming back is never blocking twice (docs/architecture.md → Update notice).
+const SS_UPDATE_TARGET = "update-target";
+export function readUpdateTarget(): string | null {
+    try {
+        return window.sessionStorage.getItem(SS_UPDATE_TARGET);
+    } catch {
+        return null;
+    }
+}
+export function writeUpdateTarget(deployId: string) {
+    try {
+        window.sessionStorage.setItem(SS_UPDATE_TARGET, deployId);
+    } catch {
+        /* private mode */
+    }
+}

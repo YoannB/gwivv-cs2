@@ -12,7 +12,8 @@ own modules: ESLint (`app/sage-range-boundary` in `eslint.config.mjs`) rejects `
 `next-intl*`, `@mui/*` and relative imports out of the folder. Whatever is site-specific comes in
 through props (`ui/types.ts` → `SageRangeProps`): translated labels, the locale, a storage adapter,
 a leaderboard adapter, the backdrop URL, a `renderReturnLink` for the host's own link and an optional
-`renderFeedbackLink` (see Host side: feedback).
+`renderFeedbackLink` (see Host side: feedback), and the optional session callbacks `beforeStart` and
+`onPlayingChange` (see Host side: update notice).
 
 | Path                         | Role                                                                                                                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,12 +29,21 @@ a leaderboard adapter, the backdrop URL, a `renderReturnLink` for the host's own
 | `render/`                    | Canvas drawing, effects and sounds (render-only, real time, never part of a replay)                                                                                                 |
 | `ui/`                        | React: start screen, `PlayField` (rAF loop + HUD), pause, results, touch notice                                                                                                     |
 | `sage-range.css`             | The game's stylesheet (`.sr`, `.sr-*`), imported by the `app/globals.css` manifest; the host may set `--sr-*` custom properties (fonts, `--sr-scroll-offset` for its sticky header) |
+| `version.ts`                 | `GAME_VERSION`, the version players see (see Game version)                                                                                                                          |
 | `index.ts` / `server.ts`     | Public entries: client (component, types) / server (verify and rank, no React)                                                                                                      |
 
 `core/` is framework-free and covered at 100% branches by `core/*.test.ts` (collected by Vitest
 through `games/**` in `vitest.config.ts`). Keep it free of DOM, React and floating-point maths
 whose result could differ between engines (no `Math.sin` in the simulation): the browser and the
 server must replay the same session bit for bit.
+
+## Game version
+
+`GAME_VERSION` (`version.ts`, exported by `index.ts`) is the version of the game for its players, `X.Y.Z`. Bump it
+in every change of the game a player can notice. The site declares it in `constants/site.ts` → `MODULES`
+(id `sage-range`), so a tab left open says "New Sage Range version: X.Y.Z." (`update.modules.sage-range` in
+`messages/<locale>.json`) instead of the generic message. It is not `RULES_VERSION` nor `BOARD_SEASON`: bumping it
+resets nothing. There are no patch notes yet, hence `notesHref: null`; once a page exists, put its route there.
 
 ## Gameplay and scoring
 
@@ -148,6 +158,14 @@ buttons stay inert for 900 ms so a late in-game click cannot skip them.
   Submissions appear in Netlify > Forms once "Form detection" is on; the privacy page states what
   Netlify records (IP address, user agent) and the 12-month retention. Form copy: `range.feedback` in
   `messages/<locale>.json`, read by `page.tsx` and passed as props (not in `CLIENT_MESSAGES`).
+- Update notice (docs/architecture.md → Update notice): `RangeClient.tsx` passes `beforeStart={checkForUpdate}`
+  and `onPlayingChange={setPlaying}` (`useUpdateHold(playing)`). The game awaits `beforeStart` before EVERY
+  session (first start, restart, challenge) and starts only on `true`; a rejection starts it. While it waits, another
+  start click is ignored, the level and mode of the click are kept, and leaving the screen cancels the start. The
+  check takes 1.5 s at most: past a few seconds the browser no longer accepts the start click as the gesture that
+  captures the mouse. `onPlayingChange` says `true` when the session starts (countdown included) and `false` when it
+  ends (results, abandon, menu, Back, unmount); a pause is still playing. So the bar never shows during a session,
+  and a waiting one appears after it. Tests: `tests/unit/range-update-notice.test.tsx`, `tests/e2e/range.spec.ts`.
 - Touch-only devices (`(hover: none) and (pointer: coarse)`) get an explanatory screen; the switch
   is CSS-only (no hydration mismatch).
 - Tests: `tests/e2e/range.spec.ts` uses the test hook `window.__SAGE_RANGE_TEST__` (seed, short

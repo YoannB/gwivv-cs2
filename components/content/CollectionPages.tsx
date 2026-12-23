@@ -2,6 +2,7 @@ import { ArticleBody } from "@/components/content/ArticleBody";
 import { ArticleFeed } from "@/components/content/ArticleFeed";
 import { badgesFor, EntryBadges } from "@/components/content/EntryBadges";
 import { EntryComments } from "@/components/content/EntryComments";
+import { CoverZoom } from "@/components/content/CoverZoom";
 import { StaticPage } from "@/components/content/StaticPage";
 import { FeedPager } from "@/components/content/FeedPager";
 import {
@@ -13,6 +14,7 @@ import {
     SITE_NAME,
 } from "@/constants/site";
 import { getPathname } from "@/i18n/routing";
+import { cn } from "@/lib/cn";
 import { collectionToday, getEntries, getEntry } from "@/lib/articles/source";
 import type { CollectionConfig } from "@/lib/articles/collections";
 import { paginate, parsePageParam } from "@/lib/articles/pagination";
@@ -198,6 +200,7 @@ export function collectionEntry(id: string) {
             timeZone: "UTC",
         });
         const tb = await getTranslations({ locale, namespace: "entryStatus" });
+        const tc = await getTranslations({ locale, namespace: "entryCover" });
         const status = entryStatus(article, collectionRules(collection), await collectionToday(locale));
         const badges = badgesFor(status, { new: tb("new"), archive: tb("archive") });
         const jsonLd = articleJsonLd(entry, locale, SITE_NAME, { itemHref, schemaType: collection.schemaType });
@@ -216,6 +219,15 @@ export function collectionEntry(id: string) {
                       }),
                   }
                 : null;
+
+        const cover = article.image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- static public asset of unknown size
+            <img
+                src={article.image}
+                alt=""
+                className={cn("article__cover", article.imageFrame === false && "article__cover--bare")}
+            />
+        ) : null;
 
         return (
             <>
@@ -239,10 +251,22 @@ export function collectionEntry(id: string) {
                                 {status.isArchived ? (
                                     <p className="article__archive-notice">{tb("archiveNotice")}</p>
                                 ) : null}
-                                {article.image ? (
-                                    // eslint-disable-next-line @next/next/no-img-element -- static public asset of unknown size
-                                    <img src={article.image} alt="" className="article__cover" />
-                                ) : null}
+                                {article.imageFull ? (
+                                    <CoverZoom
+                                        href={article.imageFull}
+                                        alt={article.title}
+                                        labels={{
+                                            open: tc("open"),
+                                            dialog: tc("dialog"),
+                                            zoomIn: tc("zoomIn"),
+                                            zoomOut: tc("zoomOut"),
+                                        }}
+                                    >
+                                        {cover}
+                                    </CoverZoom>
+                                ) : (
+                                    cover
+                                )}
                                 <ArticleBody markdown={article.body} />
                             </article>
                             {comments ? (

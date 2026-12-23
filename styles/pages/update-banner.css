@@ -1,0 +1,33 @@
+/* ===== Update notice bar ===== */
+/* In the flow and sticky under the 64px header: at the top of the page it pushes the content instead
+   of covering it. Below the header (40) and its menus; the bottom belongs to the cookie banner, the
+   pinned video and the desktop toasts. Empty (no height) until an update is found. */
+.update-bar-region {
+    position: sticky;
+    top: 64px;
+    z-index: 39;
+    flex-shrink: 0;
+}
+.update-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    padding: 8px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border-2);
+    box-shadow: var(--shadow-1);
+}
+.update-bar__text {
+    margin: 0;
+    min-width: 0;
+    font-size: 0.92rem;
+    color: var(--text-1);
+}
+.update-bar button {
+    flex-shrink: 0;
+}
+.update-bar__link {
+    color: var(--accent-2-text);
+    text-decoration: underline;
+}

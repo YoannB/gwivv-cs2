@@ -309,6 +309,8 @@ HTML sitemap page still list every page), `GITHUB_LINK_ENABLED` (header and foot
 footer). Optional messages: `nav.tagline` (+ `nav.taglineSub`) render a two-line tagline after
 the brand (`.brand-tagline`, hidden below 760px); `footer.poweredBy` (rich tags `<next>`,
 `<netlify>`) adds a credits line in the footer meta column. Absent keys render nothing (`t.has`).
+`SITE_VERSION_DISPLAY` (site version in the footer, optional link) and `MADE_WITH_AXONS` (credit
+link, off by default): docs/architecture.md → Versions.
 
 Header links: `HEADER_SECTIONS` (anchors `/#<id>` to the home sections, labels `nav.<key>`) come
 first, then the pages of `HEADER_NAV` (here none: every page is `header: false` and lives in the

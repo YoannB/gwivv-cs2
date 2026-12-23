@@ -19,6 +19,11 @@ IDENTITY-AGNOSTIC: tests check that an identity value reaches its consumer (`PAL
 drawing): a site rewrites them, and a test pinning them would fail for no reason (see
 `tests/unit/site-identity.test.tsx`). Specs that check the demo content (article titles in
 `tests/e2e/articles.spec.ts`) are part of the demo and are rewritten with it.
+`tests/unit/axons-version.test.ts` compares `AXONS_VERSION` with `package.json` only when the package is
+named `axons` (docs/architecture.md → Versions).
+
+The update checks need a deploy id: CI builds with a fake `DEPLOY_ID`, and `playwright.config.ts` gives it
+to `next dev`. `tests/e2e/update-banner.spec.ts` skips itself on a server started without one.
 
 Client AI credit logic (the browser half of the quota) is unit-tested to 100% branch too, with a
 real store and a real React root in jsdom and only the boundary mocked: `lib/api.ts` (`fetch`

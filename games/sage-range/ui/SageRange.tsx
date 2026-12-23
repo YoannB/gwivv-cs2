@@ -128,6 +128,8 @@ export function SageRange({
     backdropSrc,
     renderReturnLink,
     renderFeedbackLink,
+    beforeStart,
+    onPlayingChange,
 }: SageRangeProps) {
     const [store] = useState(() => createSavedStore(storage));
     const saved = useSyncExternalStore(store.subscribe, store.get, serverSaved);
@@ -181,8 +183,8 @@ export function SageRange({
         };
     }, [leaderboard]);
 
-    const start = useCallback(
-        (level: Difficulty = difficulty) => {
+    const launch = useCallback(
+        (level: Difficulty, played: Mode) => {
             const hook = testHook();
             setDifficulty(level);
             setPaused(false);
@@ -195,12 +197,41 @@ export function SageRange({
                     seed: hook?.seed ?? randomSeed(),
                     durationTicks: hook?.durationTicks,
                 }),
-                mode: store.get().mode,
+                mode: played,
                 countdownMs: hook?.countdownMs ?? COUNTDOWN_MS,
                 pointerLock: hook?.pointerLock !== false,
             });
         },
-        [difficulty, setDifficulty, store],
+        [setDifficulty],
+    );
+
+    // The host may hold the start back (`beforeStart`). While it answers, another start click is
+    // ignored, and leaving the screen (Back, menu, a shown run, unmount) cancels the start.
+    const pendingStart = useRef<symbol | null>(null);
+    const cancelStart = useCallback(() => {
+        pendingStart.current = null;
+    }, []);
+    useEffect(() => {
+        const unsubscribe = subscribeLocation(cancelStart);
+        return () => {
+            unsubscribe();
+            cancelStart();
+        };
+    }, [cancelStart]);
+    const start = useCallback(
+        async (level: Difficulty = difficulty) => {
+            // The level and the mode are the ones shown when the player clicked.
+            const played = store.get().mode;
+            if (!beforeStart) return launch(level, played);
+            if (pendingStart.current) return;
+            const token = Symbol();
+            pendingStart.current = token;
+            const go = await beforeStart().catch(() => true);
+            if (pendingStart.current !== token) return;
+            pendingStart.current = null;
+            if (go) launch(level, played);
+        },
+        [difficulty, store, beforeStart, launch],
     );
 
     const finish = useCallback(
@@ -243,11 +274,23 @@ export function SageRange({
     );
 
     const toMenu = useCallback(() => {
+        cancelStart();
         setScreen({ kind: "idle" });
         if (runCodeFromHash(window.location.hash)) goTo("");
-    }, []);
+    }, [cancelStart]);
 
     const playing = screen.kind === "play";
+    // Tells the host when a session starts and ends (unmount included). In a ref: a host passing a
+    // new function on each render does not end and restart the session.
+    const onPlayingChangeRef = useRef(onPlayingChange);
+    useLayoutEffect(() => {
+        onPlayingChangeRef.current = onPlayingChange;
+    }, [onPlayingChange]);
+    useLayoutEffect(() => {
+        if (!playing) return;
+        onPlayingChangeRef.current?.(true);
+        return () => onPlayingChangeRef.current?.(false);
+    }, [playing]);
     const competitive = screen.kind === "play" && isRanked(screen.mode);
 
     // Competitive has no pause: Esc or a focus loss abandons the run (a finished one is kept: its
@@ -278,8 +321,10 @@ export function SageRange({
 
     // Training: Esc pauses and resumes; leaving the tab or the window pauses. Competitive: Esc or a
     // hidden tab (the animation stops there: a de facto pause) abandons; a window that loses focus
-    // while still shown does not (the run goes on). Back ends the session in both.
-    useEffect(() => {
+    // while still shown does not (the run goes on). Back ends the session in both. A layout effect: a
+    // session started after `beforeStart` is no longer rendered inside the click, so a plain effect would
+    // run after the first paint and an Esc pressed right then would be lost.
+    useLayoutEffect(() => {
         if (!playing) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key !== "Escape") return;

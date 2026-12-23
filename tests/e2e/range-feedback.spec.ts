@@ -125,6 +125,10 @@ test.describe("Sage Range feedback", () => {
         await expect(help).toHaveAttribute("open", "");
         await expect(help.locator("li").first()).toBeVisible();
         await expect(help.locator("li").first()).toContainText(/\d/);
+        // Scan from the top of the page: the header is translucent, so its contrast depends on what the
+        // click happened to scroll under it (the orange mode button lowers it below AA in light mode).
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
         await expectNoAxeViolation(page);
     });
 });

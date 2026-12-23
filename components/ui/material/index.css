@@ -101,6 +101,27 @@
     border-radius: var(--radius-lg) !important;
 }
 
+/* Dialog size="media": hugs its content up to the viewport minus a 16px margin (which stays clickable
+   to close), no padding. The content bounds itself with the two variables (paper border deducted)
+   and scrolls on its own. Two classes: wins over the Emotion rules whatever the injection order. */
+.MuiDialog-paper.dialog-media {
+    --dialog-max-w: calc(100vw - 34px);
+    --dialog-max-h: calc(100dvh - 34px);
+    margin: 16px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow: hidden;
+}
+.dialog-media > .MuiDialogContent-root {
+    padding: 0;
+    overflow: hidden;
+}
+.dialog-media > .dialog-close {
+    top: 8px;
+    width: 40px;
+    height: 40px;
+}
+
 /* ===== Dialog close button: dedicated keyframe that ends visible ===== */
 .dialog-close {
     position: absolute;

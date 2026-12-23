@@ -202,6 +202,96 @@
     border: 1px solid var(--border-1);
     margin-bottom: 18px;
 }
+/* Front matter `imageFrame: false`. */
+.article__cover--bare {
+    border: 0;
+    border-radius: 0;
+}
+/* Cover with an `imageFull`: a link that opens it large (components/content/CoverZoom.tsx). */
+.article__cover-link {
+    position: relative;
+    display: block;
+    max-width: 720px;
+    margin-bottom: 18px;
+    cursor: zoom-in;
+}
+.article__cover-link .article__cover {
+    margin-bottom: 0;
+}
+.article__cover-hint {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-2);
+    border-radius: 50%;
+    background: var(--surface-1);
+    color: var(--text-1);
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+.article__cover-link:hover .article__cover-hint,
+.article__cover-link:focus-visible .article__cover-hint {
+    color: var(--accent-2-text);
+    border-color: var(--accent-2-text);
+}
+/* The full image inside the neutral Dialog, size="media" (--dialog-max-*: its available box). Only
+   .image-viewer__scroll scrolls, never the page nor the dialog. */
+.image-viewer {
+    --viewer-bar: 56px;
+    --viewer-max-h: calc(var(--dialog-max-h) - var(--viewer-bar));
+    min-width: min(260px, var(--dialog-max-w));
+}
+.image-viewer__bar {
+    display: flex;
+    align-items: center;
+    height: var(--viewer-bar);
+    padding: 0 60px 0 12px;
+}
+.image-viewer__zoom {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-1);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.image-viewer__zoom:hover {
+    border-color: var(--accent-2-text);
+}
+.image-viewer__scroll {
+    min-height: min(200px, var(--viewer-max-h));
+    max-width: var(--dialog-max-w);
+    max-height: var(--viewer-max-h);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+/* The vertical bar's width counts in the hugged size: no sideways scroll when the width fits. */
+.image-viewer__scroll.is-zoomed {
+    scrollbar-gutter: stable;
+}
+.image-viewer__scroll:focus-visible {
+    outline-offset: -2px;
+}
+.image-viewer__img {
+    max-width: var(--dialog-max-w);
+    max-height: var(--viewer-max-h);
+    margin-inline: auto;
+    cursor: zoom-in;
+}
+.image-viewer__img.is-zoomed {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+}
 .article-body {
     line-height: 1.7;
 }

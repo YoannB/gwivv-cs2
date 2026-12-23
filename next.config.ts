@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { readFileSync } from "node:fs";
+import { resolveDeployId } from "./lib/deploy-id";
 import { buildSecurityHeaders, parseFrameAncestors } from "./lib/security-headers";
 import { COMMENTS_ENABLED } from "./constants/site";
 
@@ -17,12 +19,18 @@ const securityHeaders = buildSecurityHeaders({
     comments: COMMENTS_ENABLED,
 });
 
+// The site's own version (package.json), read at build time.
+const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
+
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     // Inlined into the client bundle: only a boolean derived from the key's presence, never the
     // key. No key at build time => the AI layer is hidden (constants/site.ts AI_ENABLED).
     env: {
         NEXT_PUBLIC_AI_ENABLED: process.env.OPENROUTER_API_KEY?.trim() ? "true" : "false",
+        // /version.json and the footer (docs/architecture.md → Versions).
+        NEXT_PUBLIC_SITE_VERSION: version,
+        NEXT_PUBLIC_DEPLOY_ID: resolveDeployId(process.env.DEPLOY_ID),
     },
     async headers() {
         return [{ source: "/:path*", headers: securityHeaders }];

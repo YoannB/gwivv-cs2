@@ -52,6 +52,9 @@ jobs:
             # Consequence: the server quota is not enforced here (no `quota` field in replies);
             # the refund is proven by the quota unit tests and by the E2E under `next dev`.
             AI_QUOTA_FAIL_MODE: "open"
+            # Netlify's build variable: without a deploy id the update checks are off
+            # (tests/e2e/update-banner.spec.ts).
+            DEPLOY_ID: "e2e-deploy"
         steps:
             - uses: actions/checkout@v7
 

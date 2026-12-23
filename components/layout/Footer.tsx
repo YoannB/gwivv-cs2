@@ -6,12 +6,31 @@ import {
     CONSENT_REQUIRED,
     GITHUB_LINK_ENABLED,
     GITHUB_URL,
+    MADE_WITH_AXONS,
     NAV,
     SITE_NAME,
+    SITE_VERSION,
+    SITE_VERSION_DISPLAY,
 } from "@/constants/site";
 import { useCookieConsent } from "@/hooks/use-consent";
 import { Link } from "@/i18n/routing";
+import { AXONS_URL } from "@/lib/axons";
 import { useTranslations } from "next-intl";
+
+// Site version, discreet: a link when SITE_VERSION_DISPLAY.href is set, else plain text.
+function SiteVersion() {
+    const t = useTranslations("footer");
+    const { enabled, href } = SITE_VERSION_DISPLAY;
+    if (!enabled || SITE_VERSION === "") return null;
+    const label = t("version", { version: SITE_VERSION });
+    return href === null ? (
+        <span className="muted">{label}</span>
+    ) : (
+        <a href={href} target="_blank" rel="noopener noreferrer">
+            {label}
+        </a>
+    );
+}
 
 // `footer.poweredBy` (optional message, rich tags <next> and <netlify>) adds a credits line.
 export function Footer() {
@@ -61,6 +80,18 @@ export function Footer() {
                             })}
                         </span>
                     ) : null}
+                    {MADE_WITH_AXONS ? (
+                        <span className="muted">
+                            {t.rich("madeWith", {
+                                axons: (c) => (
+                                    <a href={AXONS_URL} target="_blank" rel="noopener noreferrer">
+                                        {c}
+                                    </a>
+                                ),
+                            })}
+                        </span>
+                    ) : null}
+                    <SiteVersion />
                     <span className="muted">{t("rights", { year: new Date().getFullYear(), site: SITE_NAME })}</span>
                 </div>
             </div>

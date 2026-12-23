@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { UPDATE_NOTICE } from "../../constants/site";
 import { BOARD_ID } from "../../games/sage-range/core/config";
 import { createGame, stepGame } from "../../games/sage-range/core/engine";
 import { encodeRun, runFromGame } from "../../games/sage-range/core/share";
@@ -141,6 +142,50 @@ test.describe("Sage Range", () => {
         // Restart plays the same level again, still competitive.
         await page.locator(".sr-abandoned .sr-btn--primary").click();
         await expect(game).toHaveAttribute("data-phase", "play");
+    });
+
+    test("update notice: checked before a session, hidden during it, shown under the header after it", async ({
+        page,
+        isMobile,
+        request,
+    }) => {
+        test.skip(isMobile, "touch devices get the explanatory screen");
+        test.skip(UPDATE_NOTICE !== "banner", "this site does not use the banner mode (UPDATE_NOTICE)");
+        const running = (await (await request.get("/version.json")).json()).deployId;
+        test.skip(running === "local", "the server was started without DEPLOY_ID: update checks are off");
+        // The published deploy is faked: another one, with a newer game. No answer until the test gives it.
+        let publish = () => {};
+        const published = new Promise<void>((resolve) => (publish = resolve));
+        await page.route("**/version.json", async (route) => {
+            await published;
+            await route.fulfill({ json: { deployId: "other-deploy", modules: { "sage-range": "99.0.0" } } });
+        });
+        await page.addInitScript(() => {
+            (window as { __SAGE_RANGE_TEST__?: object }).__SAGE_RANGE_TEST__ = {
+                seed: 7,
+                durationTicks: 60,
+                countdownMs: 500,
+                pointerLock: false,
+            };
+        });
+        await page.goto(RANGE);
+        const game = page.locator(".sr");
+        const bar = page.locator(".update-bar");
+        const checked = page.waitForRequest("**/version.json");
+        await page.locator(".sr-start__go").click();
+        await checked;
+        await expect(game).toHaveAttribute("data-phase", "menu");
+        publish();
+        await expect(game).toHaveAttribute("data-phase", "play");
+        await expect(bar).toHaveCount(0);
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".sr-pause")).toBeVisible();
+        await expect(bar).toHaveCount(0);
+        await page.keyboard.press("Escape");
+        await expect(game).toHaveAttribute("data-phase", "results", { timeout: 15_000 });
+        await expect(bar).toContainText("99.0.0");
+        const header = (await page.locator(".site-header").boundingBox())!;
+        expect((await bar.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height - 2);
     });
 
     test("narrow window: back to the range from a shared session lands below the header", async ({

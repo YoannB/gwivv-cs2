@@ -3,7 +3,9 @@ import { Footer } from "@/components/layout/Footer";
 import { GtmScript } from "@/components/layout/GtmScript";
 import { Header } from "@/components/layout/Header";
 import { SiteBackground } from "@/components/layout/SiteBackground";
+import { UpdateBanner } from "@/components/layout/UpdateBanner";
 import { SplashLoader } from "@/components/ui";
+import { UPDATE_NOTICE } from "@/constants/site";
 import { CLIENT_MESSAGES } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
 import { pickMessages, type Messages } from "@/lib/client-messages";
@@ -47,6 +49,7 @@ export default async function LocaleLayout({
             {/* Fixed site background of the wide page mode (null unless SITE_BACKGROUND is set). */}
             <SiteBackground />
             <Header />
+            {UPDATE_NOTICE === "off" ? null : <UpdateBanner mode={UPDATE_NOTICE} />}
             <main id={MAIN_ID} tabIndex={-1}>
                 {children}
             </main>
